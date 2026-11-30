@@ -8,7 +8,31 @@ Benzinga webhooks eliminate polling by posting real-time market events directly 
 ## Available webhook services
 
 - **Data Webhook Engine**: Real-time calendar and signal data (earnings, dividends, ratings, option activity, WIIMs, and more) with configurable filters and optional payload transformations. Read the full guide in [Data Webhook Engine](./webhook-engine).
+- **News webhooks**: Real-time news articles as they are published, updated or removed. See [News webhooks](#news-webhooks).
 - Additional webhook configurations can be scoped to your account. Contact your Benzinga representative to enable specific datasets or to register new webhook URLs.
+
+## News webhooks
+
+News deliveries have `kind` set to `News/v1`, and the article is in `data.content`. `data.content.language` is the language of the article as a BCP 47 tag ([RFC 5646](https://www.rfc-editor.org/rfc/rfc5646)), such as `en`, `ja` or `zh-Hans`. The field is omitted when the language is not known. See [Article Language](/api-reference/news-api/overview#article-language) for the supported tags.
+
+```json Abridged news delivery
+{
+  "id": "3f1c2e4a-7b8d-4e2f-9a1c-5d6e7f8a9b0c",
+  "api_version": "webhook/v1",
+  "kind": "News/v1",
+  "data": {
+    "action": "Created",
+    "id": 1234567890,
+    "content": {
+      "id": 49917339,
+      "revision_id": 51234567,
+      "type": "story",
+      "language": "en",
+      "title": "MediCapture Launches aiScope Pilot for Veterinary Sciences at VMX 2026"
+    }
+  }
+}
+```
 
 ## Integration flow
 

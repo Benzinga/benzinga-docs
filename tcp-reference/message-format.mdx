@@ -17,7 +17,8 @@ description: "All messages from the Benzinga TCP stream are delivered as JSON ob
   "channels": ["Options"],
   "tickers": [{"name": "GOOG", "primary": false, "sentiment": 0}],
   "status": "Published",
-  "link": null
+  "link": null,
+  "language": "en"
 }
 ```
 
@@ -35,6 +36,7 @@ description: "All messages from the Benzinga TCP stream are delivered as JSON ob
 | `tickers` | Array | Associated stock symbols with metadata |
 | `status` | String | Publication status (typically "Published") |
 | `link` | String/null | URL to full article on Benzinga (if available) |
+| `language` | String | Language of the content as a BCP 47 tag ([RFC 5646](https://www.rfc-editor.org/rfc/rfc5646)), such as `en`, `ja` or `zh-Hans`. Empty string (`""`) when the language is not known. See [Article Language](/api-reference/news-api/overview#article-language) for the supported tags. |
 
 ### Ticker Object
 
@@ -67,7 +69,8 @@ description: "All messages from the Benzinga TCP stream are delivered as JSON ob
   "channels": ["Options"],
   "tickers": [{"name": "GOOG", "primary": false, "sentiment": 0}],
   "status": "Published",
-  "link": null
+  "link": null,
+  "language": "en"
 }
 ```
 
@@ -84,7 +87,8 @@ description: "All messages from the Benzinga TCP stream are delivered as JSON ob
   "channels": [],
   "tickers": [{"name": "TOGI", "primary": false, "sentiment": 0}],
   "status": "Published",
-  "link": null
+  "link": null,
+  "language": "en"
 }
 ```
 
@@ -101,7 +105,8 @@ description: "All messages from the Benzinga TCP stream are delivered as JSON ob
   "channels": ["Press Releases"],
   "tickers": [],
   "status": "Published",
-  "link": "http://www.benzinga.com/node/49917339"
+  "link": "http://www.benzinga.com/node/49917339",
+  "language": "en"
 }
 ```
 
@@ -118,7 +123,8 @@ description: "All messages from the Benzinga TCP stream are delivered as JSON ob
   "channels": [],
   "tickers": [{"name": "WSHP", "primary": false, "sentiment": 0}],
   "status": "Published",
-  "link": null
+  "link": null,
+  "language": "en"
 }
 ```
 
@@ -135,7 +141,8 @@ description: "All messages from the Benzinga TCP stream are delivered as JSON ob
   "channels": ["News", "Price Target", "Hot", "Analyst Ratings"],
   "tickers": [{"name": "PG", "primary": true, "sentiment": 0}],
   "status": "Published",
-  "link": null
+  "link": null,
+  "language": "en"
 }
 ```
 
