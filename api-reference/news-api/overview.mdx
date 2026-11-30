@@ -22,3 +22,63 @@ Returns a list of all available news channels for filtering.
 ### [Get Removed News](/api-reference/news-api/get-removed-news)
 Returns news items that have been removed or corrected.
 
+
+## Article Language
+
+News items include a `language` field with the language the article is written in. It is a [BCP 47](https://www.rfc-editor.org/info/bcp47) language tag ([RFC 5646](https://www.rfc-editor.org/rfc/rfc5646)), such as `en`, `ja` or `zh-Hans`. The field is additive. No existing field changes, so current integrations keep working.
+
+| Delivery | Field | When the language is not known |
+|----------|-------|--------------------------------|
+| [News REST API](/api-reference/news-api/get-news-items) (JSON) | `language` on each news item | The field is omitted |
+| [News WebSocket](/ws-reference/data-websocket/get-news-stream) | `data.content.language` | The field is omitted |
+| [News webhooks](/webhook-reference/overview#news-webhooks) | `data.content.language` | The field is omitted |
+| [TCP feed](/tcp-reference/message-format) | `language` on each message | Empty string (`""`) |
+
+The REST API's XML output does not include `language`.
+
+Older articles may not have a language. Treat a missing or empty `language` as unknown.
+
+<Accordion title="Supported language tags">
+
+| Tag | Language |
+|-----|----------|
+| `ar` | Arabic |
+| `cs` | Czech |
+| `da` | Danish |
+| `de` | German |
+| `el` | Greek |
+| `en` | English |
+| `es` | Spanish |
+| `et` | Estonian |
+| `fi` | Finnish |
+| `fr` | French |
+| `he` | Hebrew |
+| `hi` | Hindi |
+| `hu` | Hungarian |
+| `id` | Indonesian |
+| `is` | Icelandic |
+| `it` | Italian |
+| `ja` | Japanese |
+| `ko` | Korean |
+| `lt` | Lithuanian |
+| `lv` | Latvian |
+| `ms` | Malay |
+| `nl` | Dutch |
+| `no` | Norwegian |
+| `pl` | Polish |
+| `pt` | Portuguese |
+| `ro` | Romanian |
+| `sk` | Slovak |
+| `sl` | Slovenian |
+| `sv` | Swedish |
+| `th` | Thai |
+| `tr` | Turkish |
+| `vi` | Vietnamese |
+| `zh-Hans` | Chinese (Simplified) |
+| `zh-Hant` | Chinese (Traditional) |
+
+</Accordion>
+
+<Note>
+  Benzinga adds languages as it adds news sources. Accept any valid BCP 47 tag, not only the tags listed above.
+</Note>
