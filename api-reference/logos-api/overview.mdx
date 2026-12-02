@@ -5,14 +5,14 @@ description: "Comprehensive guide to searching and retrieving company, fund, and
 
 ## Introduction
 
-The Benzinga Logos API provides access to high-quality logos for companies, funds, and cryptocurrencies. You can search for logos using multiple identifier types including symbols, CIK numbers, ISIN codes, CUSIP, FIGI, and more.
+The Benzinga Logos API provides access to high-quality logos for companies, funds, and cryptocurrencies. You can search for logos by symbol (including exchange-, country-, and crypto-qualified symbols), CIK, ISIN, or CUSIP.
 
 ## Available Endpoints
 
-### `/logos/search`
-Search for logos using various identifiers. Returns logo URLs, security details, and metadata.
+### `GET /api/v2/logos/search`
+Search for logos using various identifiers. Returns logo URLs and metadata. Add `securities=true` to also return security details.
 
-### `/logos/sync`
+### `GET /api/v2.1/logos/sync`
 Bulk synchronization endpoint for retrieving multiple logos with pagination support.
 
 ## Search Filters
@@ -66,20 +66,7 @@ Search using International Securities Identification Number.
 GET /api/v2/logos/search?search_keys=US0378331005&search_keys_type=isin&fields=logo_light,logo_dark
 ```
 
-### 4. Filter by FIGI Share Class
-
-Search using Bloomberg's Financial Instrument Global Identifier for share classes.
-
-**Parameters:**
-- `search_keys`: FIGI Share Class ID (e.g., `BBG001SQKGD7`)
-- `search_keys_type`: `figi_share_class`
-
-**Example:**
-```
-GET /api/v2/logos/search?search_keys=BBG001SQKGD7&search_keys_type=figi_share_class&fields=logo_light,logo_dark
-```
-
-### 5. Filter by CUSIP
+### 4. Filter by CUSIP
 
 Search using Committee on Uniform Securities Identification Procedures number.
 
@@ -92,7 +79,7 @@ Search using Committee on Uniform Securities Identification Procedures number.
 GET /api/v2/logos/search?search_keys=88160R101&search_keys_type=cusip&fields=logo_light,logo_dark
 ```
 
-### 6. Filter by Symbol with Currency & Country
+### 5. Filter by Symbol with Currency & Country
 
 Qualify symbols with country or currency codes using colon (`:`) or period (`.`) as delimiter.
 
@@ -107,7 +94,7 @@ GET /api/v2/logos/search?search_keys=AAPL:USD&search_keys_type=symbol&fields=log
 GET /api/v2/logos/search?search_keys=AAPL.US&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-### 7. Filter by Exchange and Symbol
+### 6. Filter by Exchange and Symbol
 
 Search by combining exchange code with symbol. Supports both Bloomberg-style (legacy) and LSEG-style formats.
 
@@ -125,33 +112,31 @@ GET /api/v2/logos/search?search_keys=NASDAQ:AAPL&search_keys_type=symbol&fields=
 GET /api/v2/logos/search?search_keys=NSQ:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-### 8. Filter by ISO MIC and Symbol
+### 7. Filter by ISO MIC and Symbol
 
 Search using ISO Market Identifier Code combined with symbol.
 
 **Parameters:**
-- `search_keys`: MIC code and symbol (e.g., `XYNS:AAPL`)
+- `search_keys`: MIC code and symbol (e.g., `XNAS:AAPL`, `XNYS:IBM`)
 - `search_keys_type`: `symbol`
 
 **Example:**
 ```
-GET /api/v2/logos/search?search_keys=XYNS:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
+GET /api/v2/logos/search?search_keys=XNAS:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-### 9. Crypto Logo Filters
+### 8. Crypto Logo Filters
 
 Search for cryptocurrency logos using various formats. The API automatically recognizes crypto formats even when `search_keys_type` is not specified.
 
 **Supported formats:**
 - `CRYPTO:BTC`
-- `CRYPTO/BTC`
 - `$BTC`
 - `BTC/USD`
 
 **Examples:**
 ```
 GET /api/v2/logos/search?search_keys=CRYPTO:BTC&fields=logo_light,logo_dark
-GET /api/v2/logos/search?search_keys=CRYPTO/BTC&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=$BTC&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=BTC/USD&fields=logo_light,logo_dark
 ```
@@ -187,7 +172,7 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 - `composite_radius` - Border radius for composite images (integer, range `0-50`)
 - `composite_auto` - Automatically generate composite images (boolean)
 
-### Pagination (bulk-sync only)
+### Pagination (sync only)
 
 - `page` - Page number (integer)
 - `pagesize` - Number of results per page (integer)
@@ -195,11 +180,13 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 
 ### Security Details
 
-- `securities` - Include detailed security information in the response (boolean)
+- `securities` - Set to `true` to include a `securities` array with security details for each result. Without it, the response has no `securities` field.
 
 ## Response Examples
 
 ### 200 Success Response
+
+Response to `GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark&securities=true` (shortened: the live response lists every security for the company, such as other listings and depositary receipts, and `files` URLs are truncated):
 
 ```json
 {
@@ -221,6 +208,7 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
           "country": "US",
           "figi_share_class": "BBG001SQKGD7",
           "figi": "BBG000N9MNX3",
+          "name_short": "Tesla",
           "security_type": "Common Stock"
         }
       ],
@@ -242,9 +230,9 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
   "ok": false,
   "errors": [
     {
+      "id": "U5bE6rCevyGmDPXtE7WmfD",
       "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Invalid or missing authentication token"
+      "value": "authentication failed"
     }
   ]
 }
@@ -257,9 +245,9 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
   "ok": false,
   "errors": [
     {
+      "id": "oAfHe9xkvVxEERXy75SwfY",
       "code": "no_data_found",
-      "id": "not_found",
-      "value": "No logos found for the specified search key"
+      "value": "lookup failed for given search keys"
     }
   ]
 }
@@ -292,7 +280,7 @@ All Logos API endpoints require authentication via API key. Include your token a
 
 1. **Specify search_keys_type** - While the API defaults to `symbol`, explicitly specifying the type improves clarity and performance
 2. **Request only needed fields** - Only request the logo types you need to minimize response size and improve performance
-3. **Use bulk-sync for large datasets** - When retrieving multiple logos, use the `/logos/bulk-sync` endpoint with pagination
+3. **Use sync for large datasets** - When retrieving many logos, use the `/api/v2.1/logos/sync` endpoint with pagination
 4. **Cache responses** - Logo URLs include expiration timestamps; cache appropriately to reduce API calls
 5. **Handle errors gracefully** - Always check the `ok` field in responses and handle error cases appropriately
 
