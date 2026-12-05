@@ -26,9 +26,14 @@ Finally, we highly recommend employing deltas while using the Calendar, Signals,
 
 ## Max Offset
 
-Pagination for the News, Calendar, and Signals APIs cannot return result sets with more than 10,000 items. That is, if your page size is 1,000, you cannot request page 10.
+The News, Calendar, and Signals APIs limit how deep you can page into a result set. The limit is checked against `page` multiplied by the page size, and it differs by API:
 
-To work around this limitation, you should adjust the query size. For instance, you can restrict to a specific date range or ticker set that includes fewer than 10,000 items. After doing so, you can adjust your query to include another date range or ticker set that includes fewer than 10,000 items, combine the sets, and repeat until you obtain the entire result set that you seek.
+| API | Limit | Example | Error when exceeded |
+| :-- | :---- | :------ | :------------------ |
+| News (`/api/v2/news`, `/api/v2/news-removed`) | `pageSize` × `page` must not exceed **10,000** | With `pageSize=100`, the last page you can request is `page=100` | `400`: `Pagination not supported for result sets larger than 10000 (pageSize x page/offset), reduce query range.` |
+| Calendar (`/api/v2/calendar/*`, `/api/v2.1/calendar/*`) and Signals (`/api/v1/signal/*`) | `pagesize` × `page` must be less than **100,000** | With `pagesize=1000`, the last page you can request is `page=99` | `400`: `Pagination is limited to 100000 results, page * limit must be < 100000` |
+
+To work around this limit, make each query smaller. For example, restrict it to a date range or ticker set that falls under the limit. Then run the same query for the next date range or ticker set, combine the results, and repeat until you have the full result set.
 
 ## Return Format
 
