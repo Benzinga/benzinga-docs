@@ -21,49 +21,86 @@ The following table lists the standard status codes you may encounter.
 | :--- | :--- | :--- |
 | **200** | `OK` | The request was successful. |
 | **400** | `Bad Request` | The request was unacceptable, often due to a missing or invalid parameter. |
-| **401** | `Unauthorized` | No valid API Key provided. Check your `Authorization` header or `token` parameter. |
+| **401** | `Unauthorized` | No valid API Key provided. Check your `Authorization` header or `token` parameter. Some APIs (for example Fundamentals, Bars, and Delayed Quotes) also return `401` when the key is valid but your plan does not include that API. |
 | **402** | `Request Failed` | The parameters were valid but the request failed for business logic reasons. |
 | **403** | `Forbidden` | The API Key is valid, but you do not have permission to access this resource. |
-| **404** | `Not Found` | The requested resource (e.g., ID, endpoint) does not exist. |
+| **404** | `Not Found` | The requested resource (e.g., ID, endpoint) does not exist. A query that matches no records usually returns `200` with an empty array (`[]`), not `404`. |
 | **429** | `Too Many Requests` | You have exceeded your rate limit. |
 | **500** | `Internal Server Error` | Something went wrong on Benzinga's servers. These are rare. |
 | **503** | `Service Unavailable` | The service is temporarily unavailable (e.g., maintenance). |
 
 ## Error Response Bodies
 
-While the HTTP Status Code is the primary indicator of an error, the response body often contains details to help you debug. The format of this body can vary depending on which API you are calling.
+While the HTTP Status Code is the primary indicator of an error, the response body often contains details to help you debug. The format of this body depends on which API you are calling, and it is not always JSON.
 
-### Format 1: Simple Error Message
+### Format 1: Plain-Text Message
 
-Many endpoints (like the News API) return a simple string or a flat JSON object with a message.
+The News, Calendar, and Signals APIs return `400` and `500` errors as plain text (`Content-Type: text/plain`), not JSON. The message often includes extra detail about the parameter that failed.
 
-```json
-"Invalid or Missing Query Parameters"
+```text
+Invalid or Missing Query Parameters: strconv.ParseInt: parsing "abc": invalid syntax
 ```
 
-OR
+```text
+Pagination not supported for result sets larger than 10000 (pageSize x page/offset), reduce query range.
+```
+
+```text
+Internal Error
+```
+
+For `401` and `403` responses, these APIs return a JSON array containing one message string:
 
 ```json
-{
-  "message": "Invalid page size"
-}
+["Access denied for user 0 \"anonymous\""]
 ```
+
+```json
+["Unauthorized for Route"]
+```
+
+<Note>
+  If you don't send `accept: application/json`, these APIs return the `401` error as XML: `<error><message>Access denied for user 0 "anonymous"</message></error>`.
+</Note>
 
 ### Format 2: Structured Error Object
 
-Newer APIs (like the Data API Proxy / Fundamentals) return a structured object containing a list of errors.
+Newer APIs, such as Logos and the Data API Proxy (Fundamentals, Bars, Delayed Quotes), return a structured object containing a list of errors.
 
 ```json
 {
-  "data": null,
+  "ok": false,
   "errors": [
     {
-      "code": "database_query_error",
-      "id": "ERR_12345",
-      "value": "Unable to fetch data for symbol: INVALID"
+      "id": "whpXXmwywBH8hPNrsj6Cca",
+      "code": "bad_request",
+      "value": "given field 'mark' not supported"
     }
-  ],
-  "ok": false
+  ]
+}
+```
+
+Common `code` values include `bad_request` (400), `auth_failed` (401), and `no_data_found` (404).
+
+### Format 3: Error and Message Object
+
+The Transcripts API (`/api/v1/transcripts/*`) returns an object with an `error` code and a `message`.
+
+```json
+{
+  "error": "call_not_found",
+  "message": "No call exists with this ID"
+}
+```
+
+### Gateway Errors
+
+Errors produced by the API gateway, before your request reaches a Benzinga service, return a JSON object with a `message`. Examples include a `404` for a path that does not exist and a `503` when a service is unavailable.
+
+```json
+{
+  "message": "no Route matched with those values",
+  "request_id": "53ed475c3bb69f0539b7e179e56e4a04"
 }
 ```
 
