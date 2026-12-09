@@ -35,7 +35,7 @@ To work around this limitation, you should adjust the query size. For instance, 
 **Always send an `accept: application/json` header.** The default format is not the same across Benzinga APIs:
 
 - The News API (`/api/v2/news`), most Calendar endpoints (`/api/v2/calendar/*` and `/api/v2.1/calendar/*`, such as ratings, earnings, dividends, splits, and IPOs), and Option Activity (`/api/v1/signal/option_activity`) return **XML** when the request has no `accept` header, or has `accept: */*` (the default for cURL and many HTTP clients).
-- Newer APIs, such as Logos, Transcripts, Consensus Ratings, Block Trades, and Halt/Resume, always return `JSON`.
+- Newer APIs, such as Logos, Transcripts, Consensus Ratings, Block Trades, and Halt/Resume, return `JSON` for successful responses.
 
 You can request `JSON` by setting the `accept` header to `application/json`. Endpoints that support XML return it for `application/xml`. Endpoints that are JSON-only ignore that header and return `JSON`.
 
