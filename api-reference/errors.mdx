@@ -60,12 +60,15 @@ For `401` and `403` responses, these APIs return a JSON array containing one mes
 ```
 
 <Note>
-  If you don't send `accept: application/json`, these APIs return the `401` error as XML: `<error><message>Access denied for user 0 "anonymous"</message></error>`.
+  If you don't send `accept: application/json`, these APIs return the `401` error as XML instead. The XML shape differs by API:
+
+  - News: `<error><message>Access denied for user 0 "anonymous"</message></error>`
+  - Calendar: `<?xml version="1.0" encoding="utf-8"?><result>Access denied for user 0 "anonymous"</result>`
 </Note>
 
 ### Format 2: Structured Error Object
 
-Newer APIs, such as Logos and the Data API Proxy (Fundamentals, Bars, Delayed Quotes), return a structured object containing a list of errors.
+Newer APIs, such as Logos, Transcripts, and the Data API Proxy (Fundamentals, Bars, Delayed Quotes), return a structured object containing a list of errors.
 
 ```json
 {
@@ -84,7 +87,7 @@ Common `code` values include `bad_request` (400), `auth_failed` (401), and `no_d
 
 ### Format 3: Error and Message Object
 
-The Transcripts API (`/api/v1/transcripts/*`) returns an object with an `error` code and a `message`.
+For Transcripts-specific errors, such as `call_not_found`, the Transcripts API (`/api/v1/transcripts/*`) returns an object with an `error` code and a `message`.
 
 ```json
 {
@@ -103,6 +106,8 @@ Errors produced by the API gateway, before your request reaches a Benzinga servi
   "request_id": "53ed475c3bb69f0539b7e179e56e4a04"
 }
 ```
+
+Some paths that do not exist return a plain-text `404 page not found` instead, for example `/api/v2.1/calendar/fundamentals`.
 
 ### Handling Errors Programmatically
 
