@@ -28,13 +28,6 @@ paths:
           required: true
           schema:
             type: string
-        - description: 'Data source filter for trend calculation. Supported values:
-            all (all sources combined), clickstream (user interaction data), logo
-            (logo request data).'
-          in: query
-          name: source
-          schema:
-            type: string
         - description: Time window for trend analysis. Optional custom timeframe specification
             for filtering results by specific date ranges.
           in: query
@@ -61,7 +54,7 @@ paths:
                 $ref: '#/components/schemas/api_httpapi.tickerTrendAPIResponse'
         '400':
           description: Bad request - missing or invalid required parameters (interval
-            or tickers), or an invalid source
+            or tickers)
           content:
             application/json:
               schema:
@@ -94,13 +87,6 @@ paths:
             If omitted, returns all trending tickers.
           in: query
           name: tickers
-          schema:
-            type: string
-        - description: 'Data source filter for trend calculation. Supported values:
-            all (all sources combined), clickstream (user interaction data), logo
-            (logo request data).'
-          in: query
-          name: source
           schema:
             type: string
         - description: 'Time interval for trend aggregation. Supported values: 10m
@@ -152,8 +138,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/models.TrendingTickersListAPIResponse'
         '400':
-          description: Bad request - invalid source parameter, or invalid date/time
-            format
+          description: Bad request - invalid date/time format
           content:
             application/json:
               schema:
