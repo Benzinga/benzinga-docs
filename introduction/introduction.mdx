@@ -40,8 +40,14 @@ You can request `JSON` by setting the `accept` header to `application/json` or `
 
 ### Example
 
-```JSON
-curl -X GET \
-'http://api.benzinga.com/api/v2/calendar/ratings?token=YOUR_TOKEN_HERE&ratings=Upgrades' \
+The following request returns analyst upgrades from the Ratings calendar as JSON:
+
+```bash
+curl -g -X GET \
+'https://api.benzinga.com/api/v2/calendar/ratings?token=YOUR_TOKEN_HERE&parameters[action]=Upgrades' \
 -H 'accept: application/json'
 ```
+
+<Note>
+  `-g` stops cURL from treating the square brackets in `parameters[action]` as a glob pattern. You can also URL-encode them as `parameters%5Baction%5D`.
+</Note>
