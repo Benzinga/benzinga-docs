@@ -4,7 +4,7 @@ openapi: /openapi/logo-api.spec.yml GET /api/v2/logos/search
 ---
 
 <ResponseExample>
-```json Response (200 OK)
+```json Response (200 OK, with securities=true)
 {
   "ok": true,
   "data": [
@@ -70,7 +70,7 @@ openapi: /openapi/logo-api.spec.yml GET /api/v2/logos/search
     {
       "id": "SJDc8MzKTqNZkd8KsQYhfv",
       "code": "bad_request",
-      "value": "invalid search_keys_type: must be one of symbol, cik, cusip, isin"
+      "value": "invalid search_keys_type: must be one of symbol, cik, cusip, isin, company_id"
     }
   ]
 }
