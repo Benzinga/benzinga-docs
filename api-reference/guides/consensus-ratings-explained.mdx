@@ -11,7 +11,7 @@ Consensus ratings provide a consolidated view of analyst sentiment on a stock by
 
 ### Step 1: Collecting Analyst Ratings
 
-We gather all available analyst ratings for a given stock. Each rating includes:
+We take the most recent analyst ratings for a given stock. By default the calculation uses the **50 most recent ratings**; you can change this with the `pagesize` query parameter. Because the window is a fixed number of ratings, a larger `pagesize` reaches further back in time and can change the result. Each rating includes:
 
 - **Analyst Name** and **Firm Name**
 - **Rating** (e.g., Strong Buy, Buy, Hold, Sell, Strong Sell)
@@ -52,6 +52,8 @@ We count how many analysts fall into each category.
 - Strong Sell: 1 analyst
 
 **Total:** 28 unique analysts
+
+In the API response, categories with no analysts are omitted from `aggregate_ratings`. For example, if no analyst rates the stock Strong Sell, there is no `strong_sell` key.
 
 ### Step 5: Calculating the Consensus Rating Value
 
@@ -137,8 +139,8 @@ These provide a range showing the spectrum of analyst expectations.
 
 ### Total Analyst Count vs. Unique Analyst Count
 
-- **Total Analyst Count:** All ratings collected (may include multiple ratings from the same analyst)
-- **Unique Analyst Count:** The number of distinct analyst-firm combinations (used for calculations)
+- **Total Analyst Count** (`total_analyst_count`): The number of ratings considered, which is the `pagesize` window (50 by default) when the stock has at least that many ratings. It can include multiple ratings from the same analyst.
+- **Unique Analyst Count** (`unique_analyst_count`): The number of distinct analyst-firm combinations within that window (used for calculations)
 
 The unique count ensures each analyst's voice is counted only once, providing a more accurate consensus.
 
@@ -148,7 +150,7 @@ The unique count ensures each analyst's voice is counted only once, providing a 
 
 ### Rating Freshness
 
-Consensus ratings reflect the most recent analyst opinions. The **Updated At** timestamp indicates when the consensus was last calculated.
+Consensus ratings reflect the most recent analyst opinions within the `pagesize` window. The consensus is calculated from the latest ratings when a response is generated, and responses may be cached for up to 4 hours. The `updated_at` timestamp shows when the response was generated, not when the most recent rating was published.
 
 ### Coverage Depth
 
@@ -208,18 +210,29 @@ Let's walk through a complete example for **XYZ Corporation**:
 
 ### Final Consensus Rating Output
 
+The API (`GET /api/v1/consensus-ratings`) would return this result as:
+
 ```json
 {
-  "consensusRating": "BUY",
-  "consensusRatingValue": 3.9,
-  "consensusPriceTarget": 153.30,
-  "priceTargetLow": 130,
-  "priceTargetHigh": 170,
-  "totalAnalysts": 10,
-  "uniqueAnalysts": 10,
-  "lastUpdated": "2026-01-16T10:30:00Z"
+  "aggregate_ratings": {
+    "strong_buy": 3,
+    "buy": 4,
+    "hold": 2,
+    "sell": 1
+  },
+  "aggregate_type": "number",
+  "low_price_target": 130,
+  "high_price_target": 170,
+  "consensus_price_target": 153.3,
+  "consensus_rating_val": 3.9,
+  "consensus_rating": "BUY",
+  "updated_at": "2026-01-16T10:30:00Z",
+  "total_analyst_count": 10,
+  "unique_analyst_count": 10
 }
 ```
+
+Because no analyst rated XYZ Strong Sell, `strong_sell` is omitted from `aggregate_ratings`. With `aggregate_type=percentage`, `aggregate_ratings` holds whole-number percentages instead of counts, and with `simplify=true` it uses only `buy`, `hold`, and `sell`.
 
 ---
 
@@ -227,11 +240,11 @@ Let's walk through a complete example for **XYZ Corporation**:
 
 <AccordionGroup>
   <Accordion title="Why might the total and unique analyst counts differ?">
-    If an analyst from the same firm updates their rating multiple times, the total count includes all instances, but only the most recent is used in calculations (reflected in the unique count).
+    The total count is the number of ratings in the `pagesize` window. If an analyst from the same firm updates their rating multiple times within that window, the total count includes every instance, but only the most recent is used in calculations (reflected in the unique count).
   </Accordion>
 
   <Accordion title="How often are consensus ratings updated?">
-    Consensus ratings are recalculated whenever new analyst ratings are published or existing ratings are updated.
+    The consensus is calculated from the latest ratings each time a response is generated. Responses may be cached for up to 4 hours, so a new or updated analyst rating can take up to that long to appear.
   </Accordion>
 
   <Accordion title="What happens if there are no analyst ratings?">
@@ -239,7 +252,7 @@ Let's walk through a complete example for **XYZ Corporation**:
   </Accordion>
 
   <Accordion title="Can the consensus rating change without new analyst ratings?">
-    No. The consensus only changes when analysts issue new ratings or update existing ones.
+    For the same request parameters, the consensus only changes when analysts issue new ratings or update existing ones. Changing `pagesize` changes how many recent ratings are included, so it can change the consensus even when no new ratings were published.
   </Accordion>
 </AccordionGroup>
 
@@ -248,10 +261,10 @@ Let's walk through a complete example for **XYZ Corporation**:
 ## Related Endpoints
 
 <CardGroup cols={2}>
-  <Card title="Consensus Ratings API" icon="chart-bar" href="/api-reference/calendar-api/consensus_ratings/returns-analyst-ratings-consensus-data">
+  <Card title="Consensus Ratings API" icon="chart-bar" href="/api-reference/calendar-api/get-consensus-ratings">
     Get consensus rating data for stocks
   </Card>
-  <Card title="Analyst Ratings API" icon="users" href="/api-reference/calendar-api/ratings/returns-analyst-ratings-data">
+  <Card title="Analyst Ratings API" icon="users" href="/api-reference/calendar-api/get-ratings">
     Get individual analyst ratings
   </Card>
 </CardGroup>
