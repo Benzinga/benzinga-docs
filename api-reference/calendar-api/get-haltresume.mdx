@@ -5,7 +5,22 @@ openapi: /openapi/calendar-api.spec.yml GET /api/v1/signal/halt_resume
 
 <ResponseExample>
     ```json Response (200 OK)
-    {}
+    {
+      "halt_resume": [
+        {
+          "count": 11,
+          "date": "2026-12-02",
+          "description": "Trading Halt: Halted at 2:08:25 p.m. ET - Volatility Trading Pause: Volatility Trading Pause",
+          "exchange": "NASDAQ",
+          "halt_type": "HALTED",
+          "id": "6b106ca9b9596af756676b87",
+          "name": "ReTo Eco-Solutions",
+          "ticker": "RETO",
+          "time": "14:08:25",
+          "updated": 1796238505
+        }
+      ]
+    }
     ```
     ```json Response (401 Unauthorized)
     {
