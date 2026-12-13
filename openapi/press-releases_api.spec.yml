@@ -9,8 +9,8 @@ paths:
     get:
       description: This REST API returns structured data for press releases. For optimal
         performance, limit the scope of the query using parameters such as
-        tickers, date, and channels, or use updatedSince for deltas. Page
-        offsets are limited from 0 - 100000.
+        tickers, date, and channels, or use updatedSince for deltas. pageSize
+        x page must not exceed 10,000.
       operationId: get-press-releases
       parameters:
         - description: Specify return format
@@ -24,7 +24,7 @@ paths:
               - application/xml
             default: application/json
         - description: Page offset. For optimization, performance and technical reasons,
-            page offsets are limited from 0 - 100000. Limit the query results by
+            pageSize x page must not exceed 10,000. Limit the query results by
             other parameters such as date.
           in: query
           name: page
