@@ -67,8 +67,8 @@ object that bundles everything about the call:
 | `call_id` | Unique identifier for the call — the key you use everywhere. |
 | `symbol`, `name`, `exchange` | The company the call belongs to. |
 | `start_time`, `end_time`, `duration`, `status` | Call timing and lifecycle state. |
-| `transcripts[]` | The transcript text, broken into `segments` with `speaker`, timestamps, `confidence`, and per-segment `sentiment`. |
-| `recordings[].formats[]` | Audio files — HLS (live + recorded) and MP3 (recorded). Each has a `file_link`, `content_type`, and `quality`. |
+| `transcripts[]` | The transcript text, broken into `segments` with `speaker`, timestamps, `confidence`, and per-segment `sentiment`. Segment `start_time` and `end_time` are strings holding milliseconds from the start of the call (for example, `"1600"` and `"486590"`), not `HH:MM:SS`. |
+| `recordings[].formats[]` | Audio files — HLS (live + recorded) and MP3 (recorded). With `pdf=true`, the PDF transcript is also returned here, as an extra `recordings` entry whose format has `content_type` `application/pdf` and `quality` `transcript`. Each format has a `file_link`, `content_type`, and `quality`. |
 | `summary` | AI-generated summary of the call plus an overall `sentiment` score. |
 | `participants[]` | Identified speakers with their `name`, `role`, `organization`, and mention count. |
 
@@ -77,8 +77,9 @@ of each call: the call details and its transcript text, without `segments`, `rec
 `summary`, or `participants`. Fetch a call by ID to get those.
 
 <Note>
-  Fetch Call by ID includes audio URLs by default. Pass `audio=false` to leave the
-  `recordings` block out of the response.
+  Fetch Call by ID includes audio URLs by default. Pass `audio=false` to leave the audio out
+  of the response. Without `pdf=true`, that removes the `recordings` block entirely. With
+  `pdf=true`, `recordings` is still returned and contains only the PDF transcript.
 </Note>
 
 ## Live audio (HLS)
@@ -146,7 +147,7 @@ two ways to get the audio URL.
 
     <Warning>
       Listing calls never returns audio URLs, and `audio=false` on Fetch Call by ID omits the
-      `recordings` block entirely. These are the reasons audio appears "missing" from a response.
+      audio from the `recordings` block (and omits the block entirely unless you also pass `pdf=true`). These are the reasons audio appears "missing" from a response.
     </Warning>
   </Tab>
 </Tabs>
