@@ -1,0 +1,74 @@
+---
+title: "Story Lens"
+description: "Seamlessly ingest news articles, broker research commentary, and editorial pieces to generate executive summaries, match relevant Market Pulse nuggets, and create high-converting follow-up questions directly inside your user experience."
+---
+
+## Article Follow-Ups & Content Digestion API
+
+`POST <CLOUDBRIDGE_PROXY_URL>/digest`
+
+<ParamField header="Authorization" type="string" required>
+  Bearer `<USER_SESSION_JWT>` (or Bearer `<YOUR_CLIENT_TOKEN>`). Validated at CloudBridge perimeter.
+</ParamField>
+
+<ParamField header="Content-Type" type="string" required>
+  `application/json`
+</ParamField>
+
+<ParamField body="client_id" type="string" required>
+  Assigned institutional tenant key. Can be sent as a header or in the body.
+</ParamField>
+
+<ParamField body="article_metadata" type="object" required>
+  Article content container object.
+
+  <Expandable title="properties">
+    <ParamField body="id" type="string" required>
+      Unique article canonical identifier or URL.
+    </ParamField>
+    <ParamField body="title" type="string" required>
+      Headline of the article or research publication.
+    </ParamField>
+    <ParamField body="body" type="string" required>
+      Full text body or report content to be analyzed.
+    </ParamField>
+    <ParamField body="language" type="string">
+      Two-letter language ISO (e.g. "EN", "DE", "FR", "JA", "ZH"). Default: "EN".
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField body="tasks" type="string[]">
+  Modular tags to trigger specific processing flows: summary, gen_investment_ideas, followup_questions. Also accepted as `tags`.
+
+  - "gen_investment_ideas" (or "article_ideas"): Structured trade/investment ideas with symbol, sentiment (BULLISH/BEARISH), timeframe, thesis, and generated 3D visual narrative cards.
+
+  <Note>
+    **Client Routing:** Default English (EN) triggers all flows automatically. Localized workflows generate 5 localized questions directly in the target language (e.g. DE, FR, JA, HE, KO). New institutional clients strictly execute only requested tags.
+  </Note>
+</ParamField>
+
+<ParamField body="user_id" type="string">
+  Pseudonymous customer identifier to personalize follow-up questions to customer holdings without exposing PII.
+</ParamField>
+
+<RequestExample>
+```bash Direct Conversational Streaming API
+curl -X POST "<CLOUDBRIDGE_PROXY_URL>/digest" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <USER_SESSION_JWT>" \
+  -d '{
+    "client_id": "<YOUR_CLIENT_ID>",
+    "user_id": "<USER_ID>",
+    "tasks": ["summary", "gen_investment_ideas", "followup_questions"],
+    "article_metadata": {
+      "id": "art_materials_momentum_9918",
+      "title": "Four Materials Stocks Flashing Key Momentum...",
+      "body": "As of Sept. 27, four stocks in the materials...",
+      "author": "Jane Doe",
+      "source": "Benzinga",
+      "language": "EN"
+    }
+  }'
+```
+</RequestExample>

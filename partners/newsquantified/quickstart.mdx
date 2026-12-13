@@ -1,0 +1,35 @@
+---
+title: "Quickstart"
+description: "Pull NewsQuantified analytics for a list of tickers with the Benzinga API."
+---
+
+Pull NewsQuantified analytics for a list of tickers.
+
+## Steps
+
+<Steps>
+  <Step title="Copy your API key">
+    Log in to your Benzinga dashboard and copy your API key. Confirm NewsQuantified is enabled on your plan.
+  </Step>
+  <Step title="Choose tickers and dates">
+    Pass `symbols` as a comma-separated list, plus a single `date` or a `date_from` / `date_to` range.
+  </Step>
+  <Step title="Make the request">
+    Call `/api/v2/newsquantified`. Results come back newest first, up to 1,000 per page.
+  </Step>
+</Steps>
+
+## Example Request
+
+```bash cURL
+curl --request GET \
+  --url 'https://api.benzinga.com/api/v2/newsquantified?symbols=AAPL,MSFT&date_from=2024-01-01&date_to=2024-01-31&pagesize=100' \
+  --header 'Authorization: <api-key>'
+```
+
+## Best Practices
+
+- For real-time ingestion, use `updated_since` (Unix seconds, UTC) so you only fetch new records.
+- Use `page` (zero-indexed) to paginate through large date ranges.
+
+See the [Newsquantified Data](/api-reference/newsquantified-api/get-newsquantified-data) reference for every parameter and the full response.
