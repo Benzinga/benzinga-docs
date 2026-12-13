@@ -82,8 +82,8 @@ Each guidance record may include:
 |-------|-------------|
 | `eps_guidance_min` | Minimum EPS projection |
 | `eps_guidance_max` | Maximum EPS projection |
-| `eps_guidance_est` | Estimates midpoint EPS |
-| `eps_type` | Accounting basis (GAAP or Adjusted) |
+| `eps_guidance_est` | EPS estimate for the period. This is **not** the midpoint of `eps_guidance_min` and `eps_guidance_max`, and it can fall outside that range. To get the midpoint, calculate `(min + max) / 2`. |
+| `eps_type` | Accounting basis: `GAAP`, `Adj` (adjusted), `FFO` (funds from operations), or empty when not specified |
 
 ### Revenue Guidance
 
@@ -93,8 +93,8 @@ Each guidance record may include:
 |-------|-------------|
 | `revenue_guidance_min` | Minimum revenue projection |
 | `revenue_guidance_max` | Maximum revenue projection |
-| `revenue_guidance_est` | Estimates midpoint revenue |
-| `revenue_type` | Accounting basis (GAAP or Adjusted) |
+| `revenue_guidance_est` | Revenue estimate for the period. This is **not** the midpoint of `revenue_guidance_min` and `revenue_guidance_max`, and it can fall outside that range. To get the midpoint, calculate `(min + max) / 2`. |
+| `revenue_type` | Accounting basis: `GAAP`, `Adj` (adjusted), `FFO` (funds from operations), or empty when not specified |
 
 ### Prior vs Current Guidance
 
@@ -119,7 +119,7 @@ Compare current guidance with prior projections to see if management has raised,
 | `period_year` | Fiscal year |
 | `date` and `time` | Announcement date and time |
 | `updated` | Last update timestamp (Unix UTC) |
-| `prelim` | Preliminary indicator |
+| `prelim` | Y/N – Preliminary indicator |
 
 ---
 
@@ -129,7 +129,7 @@ Compare current guidance with prior projections to see if management has raised,
 
 | Field | Description |
 |-------|-------------|
-| `is_primary` | Y/N – Marks the default record when multiple guidance entries exist for the same company/date |
+| `is_primary` | Y/N – Marks the default record when multiple guidance entries exist for the same company/date. The API returns only primary records (`Y`) by default; pass `parameters[is_primary]=All` (or `N`) to include others. |
 
 <Note>
 Adjusted guidance is prioritized over GAAP for primary selection.
@@ -178,7 +178,7 @@ This ensures accurate mapping of guidance to the correct company and security.
 
 | Scenario | Behavior |
 |----------|----------|
-| No data returned | Empty guidance array |
+| No data returned | `200` with an empty array (`[]`), with no `guidance` wrapper |
 | Missing min/max values | Estimate-only guidance |
 | Multiple records without a primary flag | Resolve using `is_primary` |
 
