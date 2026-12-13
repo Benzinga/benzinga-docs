@@ -13,47 +13,66 @@ You can view and manage your API Key in your [Benzinga Developer Console](https:
 
 ## Authentication Methods
 
-The Benzinga API supports two methods for authentication. We strongly recommend using the **HTTP Header** method for production applications as it is more secure and prevents your key from appearing in URL logs.
+The Benzinga API supports two ways to send your API key. We recommend the **HTTP header** method for production applications, because it keeps your key out of URLs and server logs.
+
+### HTTP Header (recommended)
+
+Send your key as the value of the `Authorization` header. Send the key on its own, with no `token` or `Bearer` prefix.
+
+```http
+GET /api/v2/news?pageSize=1 HTTP/1.1
+Host: api.benzinga.com
+Authorization: <YOUR_API_KEY>
+Accept: application/json
+```
+
+<Warning>
+  Do not add a prefix to the header value. `Authorization: token <YOUR_API_KEY>` and `Authorization: Bearer <YOUR_API_KEY>` are rejected with `401`, even if you also send a valid `token` query parameter.
+</Warning>
 
 ### Query Parameter
 
-For quick testing or when header modification isn't possible, you can pass your key as a query parameter named `token`.
+For quick testing, or when you can't set headers, pass your key in a query parameter named `token`.
 
 ```http
-https://api.benzinga.com/api/v2/news?token=<YOUR_API_KEY>
+https://api.benzinga.com/api/v2/news?pageSize=1&token=<YOUR_API_KEY>
 ```
 
 ## Code Examples
 
-Here are production-ready examples for connecting to the Benzinga API in common languages.
-
 <CodeGroup>
 
 ```bash cURL
-# Alternative: Query Parameter
-curl -L 'https://api.benzinga.com/api/v2/news?pageSize=1&token=YOUR_API_KEY'
+# Recommended: header authentication
+curl 'https://api.benzinga.com/api/v2/news?pageSize=1' \
+  -H 'Authorization: YOUR_API_KEY' \
+  -H 'Accept: application/json'
+
+# Alternative: query parameter
+curl 'https://api.benzinga.com/api/v2/news?pageSize=1&token=YOUR_API_KEY' \
+  -H 'Accept: application/json'
 ```
 
 
 ```python Python
 import requests
 
+API_KEY = "YOUR_API_KEY"
 url = "https://api.benzinga.com/api/v2/news"
 
-# Recommended: Header Authentication
+# Recommended: header authentication
 headers = {
-    "Authorization": "token YOUR_API_KEY",
-    "Accept": "application/json"
+    "Authorization": API_KEY,
+    "Accept": "application/json",
 }
 
 params = {
-	"token": YOUR_API_KEY
-    "pageSize": 1
+    "pageSize": 1,
 }
 
 try:
     response = requests.get(url, headers=headers, params=params)
-    response.raise_for_status() # Raise detailed error for 4xx/5xx responses
+    response.raise_for_status()  # Raise detailed error for 4xx/5xx responses
     data = response.json()
     print(data)
 except requests.exceptions.RequestException as e:
@@ -64,20 +83,21 @@ except requests.exceptions.RequestException as e:
 ```javascript Node.js
 const axios = require('axios');
 
-const url = 'https://api.benzinga.com/api/v2/news?token=YOUR_API_KEY';
 const apiKey = 'YOUR_API_KEY';
+const url = 'https://api.benzinga.com/api/v2/news';
 
 async function getNews() {
   try {
     const response = await axios.get(url, {
       headers: {
+        'Authorization': apiKey,
         'Accept': 'application/json'
       },
       params: {
         pageSize: 1
       }
     });
-    
+
     console.log(response.data);
   } catch (error) {
     if (error.response) {
@@ -100,18 +120,19 @@ package main
 
 import (
 	"fmt"
-	"io/ioutil"
+	"io"
 	"net/http"
 )
 
 func main() {
-	url := "https://api.benzinga.com/api/v2/news?pageSize=1&apiKey=YOUR_API_KEY"
+	url := "https://api.benzinga.com/api/v2/news?pageSize=1"
 
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		panic(err)
 	}
 
+	req.Header.Add("Authorization", "YOUR_API_KEY")
 	req.Header.Add("Accept", "application/json")
 
 	client := &http.Client{}
@@ -126,7 +147,7 @@ func main() {
 		return
 	}
 
-	body, err := ioutil.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
 	if err != nil {
 		panic(err)
 	}
@@ -139,10 +160,10 @@ func main() {
 
 ## Troubleshooting
 
-Common authentication errors and how to resolve them.
+Common authentication errors and how to resolve them. The exact response body depends on the API you call; see [Errors](./errors) for details.
 
-| Status Code | Message        | Possible Cause           | Resolution                                                                                                                             |
-| :---------- | :------------- | :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| **401**     | `Unauthorized` | Invalid API Key          | Check that your API key is correct and has not been regenerated. ensure no extra spaces are copied.                                    |
-| **401**     | `Unauthorized` | Missing API Key          | Ensure the `Authorization` header is formatted correctly as `token <KEY>` or the `token` parameter is present.                         |
-| **403**     | `Forbidden`    | Insufficient Permissions | Your API key is valid, but your plan does not include access to the requested endpoint. Contact sales or support to upgrade your plan. |
+| Status Code | Example response body | Possible Cause | Resolution |
+| :---------- | :-------------------- | :------------- | :--------- |
+| **401** | `["Access denied for user 0 \"anonymous\""]` | Missing, invalid, or wrongly formatted API key | Check that the key is correct and has not been regenerated, with no extra spaces. If you use the header, send the bare key (`Authorization: <KEY>`) with no `token` or `Bearer` prefix. Otherwise make sure the `token` query parameter is present. |
+| **401** | `{"ok":false,"errors":[{"code":"auth_failed","value":"authentication failed", ...}]}` | Key is missing or invalid, or your plan does not include this API | Some APIs (for example Fundamentals, Bars, and Delayed Quotes) return `401` both for an invalid key and for a valid key without access to that API. If your key works on other endpoints, contact sales or support about access. |
+| **403** | `["Unauthorized for Route"]` | Insufficient permissions | Your API key is valid, but your plan does not include access to the requested endpoint. Contact sales or support to upgrade your plan. |
