@@ -77,7 +77,7 @@ export const PartnerCatalog = () => {
 
       {visible.length === 0 ? (
         <div className="bz-partner-empty">
-          No partners match your search. <a href="/partners/become-a-partner">Suggest a partner</a>
+          No partners match your search.
         </div>
       ) : (
         <div className="bz-partner-grid">
