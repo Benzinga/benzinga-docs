@@ -2,8 +2,7 @@ export const PartnerCatalog = () => {
   const partners = [
     {
       name: "NewsQuantified",
-      initial: "N",
-      color: "#0f766e",
+      logo: "/images/partners/newsquantified.svg",
       category: "data",
       label: "Data partner",
       description:
@@ -15,15 +14,14 @@ export const PartnerCatalog = () => {
     },
     {
       name: "Winston AI",
-      initial: "W",
-      color: "#7c3aed",
+      logo: "/images/partners/wnstn.svg",
       category: "ai",
       label: "AI partner",
       description:
-        "Benzinga AI, powered by WNSTN: Copilot, the compliance-first AI co-pilot, and the Content API for AI-driven content and insights.",
+        "Powered by WNSTN: Copilot, the compliance-first AI co-pilot, and the Content API for AI-driven content and insights.",
       tags: ["Copilot", "Content API"],
       href: "/partners/winston-ai/introduction",
-      keywords: "wnstn benzinga ai artificial intelligence copilot digest story lens summaries questions investment ideas sdk",
+      keywords: "wnstn winston artificial intelligence copilot digest story lens summaries questions investment ideas sdk",
     },
   ];
 
@@ -84,9 +82,13 @@ export const PartnerCatalog = () => {
           {visible.map((p) => (
             <a key={p.name} className="bz-partner-card" href={p.href}>
               <div className="bz-partner-head">
-                <span className="bz-partner-icon" style={{ background: p.color }}>
-                  {p.initial}
-                </span>
+                {p.logo ? (
+                  <img className="bz-partner-logo" src={p.logo} alt={p.name + " logo"} />
+                ) : (
+                  <span className="bz-partner-icon" style={{ background: p.color }}>
+                    {p.initial}
+                  </span>
+                )}
                 <div>
                   <div className="bz-partner-name">{p.name}</div>
                   <div className="bz-partner-label">{p.label}</div>
