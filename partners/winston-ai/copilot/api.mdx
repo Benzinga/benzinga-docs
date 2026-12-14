@@ -1,63 +1,8 @@
 ---
 title: "API"
 description: "Real-time Server-Sent Events (SSE) progressive streaming endpoint delivering financial market analytics, charts, and follow-up prompts."
+openapi: /openapi/wnstn-api.spec.yml POST /conversation-stream
 ---
-
-```http
-POST https://cloud-bridge-gcp.wnstn.ai/conversation-stream
-```
-
-## API Request Payload & Security Headers
-
-`POST <CLOUDBRIDGE_PROXY_URL>/conversation-stream`
-
-<ParamField body="messages" type="array[object]" required>
-  Array of message objects containing content, language, client_id, user_id, and optional contextual metadata.
-</ParamField>
-
-<ParamField body="client_id" type="string" required>
-  Assigned institutional tenant key. Also accepted as the `clientId` query parameter.
-</ParamField>
-
-<ParamField body="user_id" type="string" required>
-  Pseudonymous customer identifier to preserve thread memory without exposing PII.
-</ParamField>
-
-<ParamField header="Authorization" type="string" required>
-  Bearer `<USER_SESSION_JWT>` issued by your internal IdP. Validated at CloudBridge perimeter.
-</ParamField>
-
-<ParamField header="Accept" type="string" required>
-  `text/event-stream` for chunked SSE token streaming, or `application/json` for batch response.
-</ParamField>
-
-<ParamField header="Content-Type" type="string" required>
-  `application/json`
-</ParamField>
-
-<ParamField body="user_class" type="string" required>
-  User entitlement tier (e.g. "PRO", "WEALTH").
-</ParamField>
-
-<ParamField body="message_id" type="string" required>
-  Inside `messages`. Monotonically increasing sequence ID for message turn tracking.
-</ParamField>
-
-<ParamField body="session_id" type="string" required>
-  Inside `messages`. Unique conversation thread UUID to preserve multi-turn dialogue context.
-</ParamField>
-
-<ParamField body="workflow_id" type="string">
-  Inside `messages`. Specialized financial analysis workflow ID to trigger tailored multi-step analytical reasoning.
-</ParamField>
-
-<ParamField body="nugget_id" type="string">
-  Inside `messages`. Market Pulse discovery card UUID to ground the conversational AI response directly on a specific market catalyst card.
-</ParamField>
-
-<ParamField body="stream" type="boolean">
-  Inside `messages`. Set to true (default) for Server-Sent Events progressive token streaming.
-</ParamField>
 
 ## SSE Wire Protocol & Stream Statuses (status_code)
 
@@ -191,18 +136,18 @@ SESSION_ID="sess_$(uuidgen 2>/dev/null || date +%s)"
 MESSAGE_ID="1" # Sequential turn counter
 USER_CLASS="default" # User tier
 
-curl -N -X POST 'https://cloud-bridge-gcp.wnstn.ai/conversation-stream' \
+curl -N -X POST 'https://api.benzinga.com/conversation-stream' \
   -H "Content-Type: application/json" \
   -H "Accept: text/event-stream" \
-  -H "client_id: <YOUR_CLIENT_ID>" \
-  -H "Authorization: Bearer <USER_SESSION_JWT>" \
+  -H "Authorization: <api-key>" \
   --data '{
-    "client_id": "<YOUR_CLIENT_ID>",
-    "user_id": "<USER_ID>",
-    "user_class": "'"$USER_CLASS"'",
     "prompt_type": "text",
     "messages": [{
       "content": "What is Petrobras (PBR) current dividend yield?",
+      "session_id": "'"$SESSION_ID"'",
+      "message_id": "'"$MESSAGE_ID"'",
+      "user_id": "<USER_ID>",
+      "user_class": "'"$USER_CLASS"'",
       "language": "EN",
       "stream": true
     }]

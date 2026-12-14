@@ -1,0 +1,251 @@
+openapi: 3.0.0
+info:
+  title: Benzinga AI (powered by WNSTN)
+  version: 0.1.0-draft
+  description: |
+    Benzinga AI, powered by WNSTN. Call these endpoints with your Benzinga API key.
+servers:
+  - url: https://api.benzinga.com
+    description: Benzinga API
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: Copilot
+    description: Real-time Server-Sent Events (SSE) progressive streaming endpoint delivering financial market analytics, charts, and follow-up prompts.
+  - name: Content API
+    description: Article digests, investment ideas and follow-up questions.
+paths:
+  /conversation-stream:
+    post:
+      tags:
+        - Copilot
+      summary: Chat
+      operationId: conversationStream
+      description: |
+        Real-time Server-Sent Events (SSE) progressive streaming endpoint delivering
+        financial market analytics, charts, and follow-up prompts.
+
+        Send `Accept: text/event-stream`. The Benzinga proxy passes SSE frames
+        through without buffering.
+      parameters:
+        - name: Accept
+          in: header
+          required: true
+          schema:
+            type: string
+            enum:
+              - text/event-stream
+            default: text/event-stream
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConversationStreamRequest'
+            example:
+              prompt_type: text
+              messages:
+                - content: What is Petrobras (PBR) current dividend yield?
+                  session_id: sess_c9182a4
+                  message_id: '1'
+                  user_id: <USER_ID>
+                  user_class: default
+                  language: EN
+                  stream: true
+      responses:
+        '200':
+          description: Stream of Server-Sent Events. Each `data:` line holds one JSON event.
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/ConversationStreamEvent'
+              example: |
+                data: {"client_id":"<YOUR_CLIENT_ID>","user_id":"<USER_ID>","session_id":"sess_c9182a4","formatted_response":"Petroleo Brasileiro S.A. - Petrobras **PBR** currently carries an attractive trailing dividend yield of approximately **8.17%** with an active payout structure.","status_code":"PROCESS"}
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /digest:
+    post:
+      tags:
+        - Content API
+      summary: Digest
+      operationId: digest
+      description: |
+        Ingest an article to generate an executive summary, structured
+        investment ideas (Story Lens) and follow-up questions.
+
+        Use `summary` and `followup_questions` for Digest, and
+        `gen_investment_ideas` for Story Lens.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DigestRequest'
+            examples:
+              digest:
+                summary: Digest (summary and follow-up questions)
+                value:
+                  user_id: <USER_ID>
+                  tasks:
+                    - summary
+                    - followup_questions
+                  article_metadata:
+                    id: art_materials_momentum_9918
+                    title: Four Materials Stocks Flashing Key Momentum...
+                    body: As of Sept. 27, four stocks in the materials...
+                    language: EN
+              story_lens:
+                summary: Story Lens (investment ideas)
+                value:
+                  user_id: <USER_ID>
+                  tasks:
+                    - gen_investment_ideas
+                  article_metadata:
+                    id: art_materials_momentum_9918
+                    title: Four Materials Stocks Flashing Key Momentum...
+                    body: As of Sept. 27, four stocks in the materials...
+                    language: EN
+      responses:
+        '200':
+          description: Digest result.
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: Authorization
+      description: Your Benzinga API key.
+  responses:
+    Unauthorized:
+      description: Missing or invalid Benzinga API key.
+    TooManyRequests:
+      description: Rate limit or maximum number of calls for this API key exceeded.
+  schemas:
+    ConversationStreamRequest:
+      type: object
+      required:
+        - messages
+      properties:
+        prompt_type:
+          type: string
+          default: text
+        messages:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+    Message:
+      type: object
+      required:
+        - content
+        - session_id
+        - message_id
+        - user_id
+        - user_class
+      properties:
+        content:
+          type: string
+          description: The user's prompt.
+        session_id:
+          type: string
+          description: Unique conversation thread UUID to preserve multi-turn dialogue context.
+        message_id:
+          type: string
+          description: Monotonically increasing sequence ID for message turn tracking.
+        user_id:
+          type: string
+          description: Pseudonymous customer identifier to preserve thread memory without exposing PII.
+        user_class:
+          type: string
+          description: User entitlement tier (e.g. "PRO", "WEALTH").
+        stream:
+          type: boolean
+          default: true
+          description: Set to true (default) for Server-Sent Events progressive token streaming.
+        language:
+          type: string
+          description: Language of the conversation (e.g. "EN").
+        offset_from_utc:
+          type: integer
+          description: The user's offset from UTC.
+        workflow_id:
+          type: string
+          description: Specialized financial analysis workflow ID to trigger tailored multi-step analytical reasoning.
+        nugget_id:
+          type: string
+          description: Market Pulse discovery card UUID to ground the conversational AI response directly on a specific market catalyst card.
+    ConversationStreamEvent:
+      type: object
+      properties:
+        client_id:
+          type: string
+        user_id:
+          type: string
+        session_id:
+          type: string
+        formatted_response:
+          description: Markdown token chunk, or an action payload when status_code is ACTION.
+          oneOf:
+            - type: string
+            - type: object
+              additionalProperties: true
+        status_code:
+          type: string
+          enum:
+            - ACTION
+            - PROCESS
+            - DONE
+            - ERROR
+            - REFRAME
+            - PARAGRAPH_UPDATE
+        paragraph_idx:
+          type: integer
+          description: Present with PARAGRAPH_UPDATE. Index of the paragraph to replace.
+    DigestRequest:
+      type: object
+      required:
+        - article_metadata
+      properties:
+        article_metadata:
+          type: object
+          required:
+            - id
+            - title
+            - body
+          properties:
+            id:
+              type: string
+              description: Unique article canonical identifier or URL.
+            title:
+              type: string
+              description: Headline of the article or research publication.
+            body:
+              type: string
+              description: Full text body or report content to be analyzed.
+            language:
+              type: string
+              description: Two-letter language ISO (e.g. "EN", "DE", "FR", "JA", "ZH"). Default "EN".
+        tasks:
+          type: array
+          items:
+            type: string
+            enum:
+              - summary
+              - article_digest
+              - gen_investment_ideas
+              - article_ideas
+              - followup_questions
+              - article_questions
+        user_id:
+          type: string
+          description: Pseudonymous customer identifier to personalize follow-up questions to customer holdings without exposing PII.
