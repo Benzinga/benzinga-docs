@@ -17,6 +17,7 @@ export const PartnerCatalog = () => {
       logo: "/images/partners/wnstn.svg",
       category: "ai",
       label: "AI partner",
+      status: "Coming soon",
       description:
         "Powered by WNSTN: Copilot, the compliance-first AI co-pilot, and the Content API for AI-driven content and insights.",
       tags: ["Copilot", "Content API"],
@@ -91,7 +92,10 @@ export const PartnerCatalog = () => {
                 )}
                 <div>
                   <div className="bz-partner-name">{p.name}</div>
-                  <div className="bz-partner-label">{p.label}</div>
+                  <div className="bz-partner-label">
+                    {p.label}
+                    {p.status && <span className="bz-partner-status">{p.status}</span>}
+                  </div>
                 </div>
               </div>
               <p className="bz-partner-desc">{p.description}</p>
