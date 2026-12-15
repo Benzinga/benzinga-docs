@@ -21,13 +21,13 @@ https://api.benzinga.com/api/v5/fundamentals
 
 ## Authentication
 
-Pass your API key in the `token` query parameter:
+Pass your API key in the `Authorization` header:
 
 ```bash
-curl "https://api.benzinga.com/api/v5/fundamentals/financials?symbols=AAPL&token=YOUR_API_KEY"
+curl -H "Authorization: YOUR_API_KEY" "https://api.benzinga.com/api/v5/fundamentals/financials?symbols=AAPL"
 ```
 
-The key needs access to fundamentals. You can also send it in the `apikey` query parameter or the `Authorization` header.
+The key needs access to fundamentals. The `token` query parameter also works.
 
 ## Endpoints
 
