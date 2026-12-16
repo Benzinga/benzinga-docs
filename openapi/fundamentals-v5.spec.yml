@@ -3190,7 +3190,7 @@ components:
           description: "Number of institutions holding the security, counted from distinct 13-F filers for the period."
         institutionPercentHeld:
           type: "number"
-          description: "Share of stock held by institutions. Identical to institution_percent_held_13f by construction: sub-threshold managers file no 13F, so no wider figure is observable."
+          description: "Share of stock held by institutions, as a fraction."
         institutionPercentHeld13f:
           type: "number"
           description: "Share of stock held by 13F filers: summed 13F share holdings over shares outstanding."
@@ -3231,7 +3231,7 @@ components:
           description: "Short interest at the previous FINRA settlement."
         shortInterestsPercentageChange:
           type: "number"
-          description: "Change in short interest between the two most recent FINRA settlements, as a fraction. Pends on a company's first reported settlement, which has no prior."
+          description: "Change in short interest between the two most recent FINRA settlements, as a fraction. Empty for a company's first reported settlement."
         shortPercentageOfFloat:
           type: "number"
           description: "Short interest as a fraction of free float."
