@@ -2,3 +2,166 @@
 title: "Balance Sheet"
 openapi: /openapi/fundamentals-v5.spec.yml GET /api/v5/fundamentals/balance-sheet
 ---
+
+<ResponseExample>
+```json Response (200 OK)
+{
+  "result": [
+    {
+      "company": {
+        "businessCountryId": "USA",
+        "cik": "320193",
+        "companyId": "BZC0000503906",
+        "companyStatus": "U",
+        "countryId": "USA",
+        "cusip": "037833100",
+        "fiscalYearEnd": 9,
+        "industryTemplateCode": "N",
+        "isLimitedLiabilityCompany": false,
+        "isLimitedPartnership": false,
+        "isReit": false,
+        "isin": "US0378331005",
+        "legalName": "Apple Inc",
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "longDescription": "Apple is among the largest companies in the world, with a broad portfolio of hardware and software products targeted at consumers and businesses. Apple's iPhone accounts for the majority of the firm's sales, and Apple's other products, such as the Mac, iPad, and Watch, are designed around the iPhone as the focal point of an expansive software ecosystem. Apple has progressively worked to add new applications, such as streaming video, subscription bundles, and augmented reality. The firm designs its own software and semiconductors and works with subcontractors such as Foxconn and TSMC to build its products and chips. Slightly less than half of Apple's sales come directly through its flagship stores, with the majority coming indirectly through partnerships and distribution.",
+        "primaryExchange": "NAS",
+        "primaryMic": "XNAS",
+        "primaryShareClassId": "BBG001S5N8V8",
+        "primarySymbol": "AAPL",
+        "shortName": "Apple",
+        "standardName": "Apple",
+        "yearofEstablishment": 1977
+      },
+      "financials": [
+        {
+          "aorOrRestate": "AOR",
+          "asOf": "2026-09-30",
+          "balanceSheet": {
+            "accessionNumber": "0000320193-26-000026",
+            "accountsPayable": 82252000000,
+            "accountsReceivable": 43817000000,
+            "accumulatedDepreciation": -77851000000,
+            "aorOrRestate": "AOR",
+            "asOf": "2026-09-30",
+            "availableForSaleSecurities": 80213000000,
+            "capitalStock": 104815000000,
+            "cashAndCashEquivalents": 36305000000,
+            "cashCashEquivalentsAndMarketableSecurities": 56722000000,
+            "cik": "320193",
+            "commercialPaper": 1997000000,
+            "commonStock": 104815000000,
+            "commonStockEquity": 112093000000,
+            "companyId": "BZC0000503906",
+            "currencyId": "USD",
+            "currentAccruedExpenses": 6994000000,
+            "currentAssets": 173857000000,
+            "currentDebt": 11903000000,
+            "currentDebtAndCapitalLeaseObligation": 11903000000,
+            "currentDeferredLiabilities": 9636000000,
+            "currentDeferredRevenue": 9636000000,
+            "currentLiabilities": 169915000000,
+            "fiscalYearEnd": 9,
+            "formType": "10-K",
+            "gainsLossesNotAffectingRetainedEarnings": -6422000000,
+            "grossPpe": 129935000000,
+            "id": {
+              "aorOrRestate": "AOR",
+              "asOf": "2026-09-30",
+              "companyId": "BZC0000503906",
+              "period": "3M",
+              "reportType": "A"
+            },
+            "inventory": 14541000000,
+            "investedCapital": 192204000000,
+            "investmentinFinancialAssets": 80213000000,
+            "investmentsAndAdvances": 80213000000,
+            "longTermDebt": 68208000000,
+            "longTermDebtAndCapitalLeaseObligation": 68208000000,
+            "netDebt": 43806000000,
+            "netPpe": 52084000000,
+            "netTangibleAssets": 112093000000,
+            "nonCurrentDeferredTaxesAssets": 20379000000,
+            "ordinarySharesNumber": 14532259000,
+            "otherCurrentAssets": 18881000000,
+            "otherCurrentBorrowings": 9906000000,
+            "otherCurrentLiabilities": 53843000000,
+            "otherEquityAdjustments": -6422000000,
+            "otherIntangibleAssets": 20278000000,
+            "otherNonCurrentAssets": 57737000000,
+            "otherNonCurrentLiabilities": 54332000000,
+            "otherReceivables": 39896000000,
+            "otherShortTermInvestments": 20417000000,
+            "payables": 87539000000,
+            "payablesAndAccruedExpenses": 94533000000,
+            "period": "3M",
+            "periodEndingDate": "2026-09-26",
+            "periodType": "Quarter",
+            "primarySymbol": "AAPL",
+            "receivables": 83713000000,
+            "reportType": "A",
+            "retainedEarnings": 13700000000,
+            "shareIssued": 14532259000,
+            "stockholdersEquity": 112093000000,
+            "tangibleBookValue": 112093000000,
+            "totalAssets": 404548000000,
+            "totalCapitalization": 180301000000,
+            "totalDebt": 80111000000,
+            "totalEquity": 112093000000,
+            "totalEquityAsReported": 112093000000,
+            "totalEquityGrossMinorityInterest": 112093000000,
+            "totalLiabilities": 292455000000,
+            "totalLiabilitiesAsReported": 292455000000,
+            "totalLiabilitiesNetMinorityInterest": 292455000000,
+            "totalNonCurrentAssets": 230691000000,
+            "totalNonCurrentLiabilities": 122540000000,
+            "totalNonCurrentLiabilitiesNetMinorityInterest": 122540000000,
+            "workingCapital": 3942000000
+          },
+          "period": "3M",
+          "reportType": "A"
+        }
+      ],
+      "id": "AAPL",
+      "idType": "SYMBOL",
+      "symbol": "AAPL"
+    }
+  ]
+}
+```
+```json Response (400 Bad Request)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "QMubd4McTAaffXdmXRzMe7",
+      "code": "bad_request",
+      "value": "invalid period \"7M\": want one of 3M, 6M, 9M, 12M, TR (a transition-period report; earningRatios and operationRatios also 1Y, 3Y, 5Y; alphaBeta: 36M, 48M, 60M, 120M)"
+    }
+  ]
+}
+```
+```json Response (401 Unauthorized)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "tyQqZCKKq7uzAfV23WAzZ4",
+      "code": "auth_failed",
+      "value": "Access denied for user 0 \"anonymous\""
+    }
+  ]
+}
+```
+```json Response (404 Not Found)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "nnVjEENaiH6PpRQtDiQTxS",
+      "code": "no_matching_endpoint",
+      "value": "code=404, message=Not Found"
+    }
+  ]
+}
+```
+</ResponseExample>

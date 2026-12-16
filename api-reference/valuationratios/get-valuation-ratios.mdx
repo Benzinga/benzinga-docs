@@ -2,3 +2,120 @@
 title: "Valuation Ratios"
 openapi: /openapi/fundamentals-v5.spec.yml GET /api/v5/fundamentals/valuationRatios
 ---
+
+<ResponseExample>
+```json Response (200 OK)
+{
+  "result": [
+    {
+      "company": {
+        "businessCountryId": "USA",
+        "cik": "320193",
+        "companyId": "BZC0000503906",
+        "companyStatus": "U",
+        "countryId": "USA",
+        "cusip": "037833100",
+        "fiscalYearEnd": 9,
+        "industryTemplateCode": "N",
+        "isLimitedLiabilityCompany": false,
+        "isLimitedPartnership": false,
+        "isReit": false,
+        "isin": "US0378331005",
+        "legalName": "Apple Inc",
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "longDescription": "Apple is among the largest companies in the world, with a broad portfolio of hardware and software products targeted at consumers and businesses. Apple's iPhone accounts for the majority of the firm's sales, and Apple's other products, such as the Mac, iPad, and Watch, are designed around the iPhone as the focal point of an expansive software ecosystem. Apple has progressively worked to add new applications, such as streaming video, subscription bundles, and augmented reality. The firm designs its own software and semiconductors and works with subcontractors such as Foxconn and TSMC to build its products and chips. Slightly less than half of Apple's sales come directly through its flagship stores, with the majority coming indirectly through partnerships and distribution.",
+        "primaryExchange": "NAS",
+        "primaryMic": "XNAS",
+        "primaryShareClassId": "BBG001S5N8V8",
+        "primarySymbol": "AAPL",
+        "shortName": "Apple",
+        "standardName": "Apple",
+        "yearofEstablishment": 1977
+      },
+      "id": "AAPL",
+      "idType": "SYMBOL",
+      "symbol": "AAPL",
+      "valuationRatios": [
+        {
+          "bookValuePerShare": 7.713432160428489,
+          "bookValueYield": 0.023539526856776394,
+          "buyBackYield": 0.01814189757751967,
+          "cfYield": 0.030080957781741254,
+          "cfoPerShare": 9.856928245920974,
+          "companyId": "BZC0000503906",
+          "currencyId": "USD",
+          "date": "2026-12-15",
+          "earningYield": 0.027374267578124997,
+          "enterpriseValue": 4805711397760,
+          "evToEbitda": 27.833380040310438,
+          "fcfPerShare": 9.242742644072752,
+          "fcfRatio": 35.45268029399659,
+          "fcfYield": 0.028206612072975926,
+          "forwardDividend": 1.08,
+          "forwardDividendYield": 0.0032958984375,
+          "forwardEpsGrowth": 0.052223787068004644,
+          "forwardEpsTtm": 9.43844737,
+          "forwardPeRatio": 34.717574528362285,
+          "id": {
+            "date": "2026-12-15",
+            "shareClassId": "BBG001S5N8V8"
+          },
+          "marketCap": 4761905397760,
+          "payoutRatio": 0.11817168338907469,
+          "pbRatio": 42.481737465854245,
+          "pcfRatio": 33.24362233595457,
+          "peRatio": 36.53065774804906,
+          "pegRatio": 6.995022727953386,
+          "price": 327.68,
+          "pricetoEbitda": 27.57966754175837,
+          "primarySymbol": "AAPL",
+          "psRatio": 10.073532518743448,
+          "salesPerShare": 32.52880748538787,
+          "salesYield": 0.09927004237484091,
+          "shareClassId": "BBG001S5N8V8",
+          "tangibleBookValue": 91815000000,
+          "tangibleBookValuePerShare": 6.318046388353793,
+          "trailingDividendYield": 0.003265380859375
+        }
+      ]
+    }
+  ]
+}
+```
+```json Response (400 Bad Request)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "QMubd4McTAaffXdmXRzMe7",
+      "code": "bad_request",
+      "value": "invalid period \"7M\": want one of 3M, 6M, 9M, 12M, TR (a transition-period report; earningRatios and operationRatios also 1Y, 3Y, 5Y; alphaBeta: 36M, 48M, 60M, 120M)"
+    }
+  ]
+}
+```
+```json Response (401 Unauthorized)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "tyQqZCKKq7uzAfV23WAzZ4",
+      "code": "auth_failed",
+      "value": "Access denied for user 0 \"anonymous\""
+    }
+  ]
+}
+```
+```json Response (404 Not Found)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "nnVjEENaiH6PpRQtDiQTxS",
+      "code": "no_matching_endpoint",
+      "value": "code=404, message=Not Found"
+    }
+  ]
+}
+```
+</ResponseExample>
