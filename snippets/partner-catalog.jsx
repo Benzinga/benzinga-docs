@@ -8,7 +8,6 @@ export const PartnerCatalog = () => {
       description:
         "News analytics that match news events with market data to measure their impact on stock prices.",
       tags: ["News analytics"],
-      endpoint: "/api/v2/newsquantified",
       href: "/partners/newsquantified/overview",
       keywords: "news analytics market data stock price impact sentiment",
     },
@@ -105,12 +104,6 @@ export const PartnerCatalog = () => {
                     {t}
                   </span>
                 ))}
-                {p.endpoint && (
-                  <span className="bz-partner-endpoint">
-                    <span className="bz-partner-get">GET</span>
-                    <code>{p.endpoint}</code>
-                  </span>
-                )}
               </div>
               <div className="bz-partner-foot">View partner →</div>
             </a>
