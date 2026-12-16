@@ -18,7 +18,7 @@ paths:
         - "Fundamentals v5"
       summary: "Fundamentals"
       operationId: "getFundamentals"
-      description: "Every block for the requested symbols, except `ownershipDetail`. Use `datasets` to choose blocks."
+      description: "Every block for the requested symbols. Use `datasets` to choose blocks."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -996,83 +996,6 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
-  /api/v5/fundamentals/ownershipDetail:
-    get:
-      tags:
-        - "Fundamentals v5"
-      summary: "Ownership Detail"
-      operationId: "getOwnershipDetail"
-      description: "One row per institutional holder, from 13F filings. Not included in the root endpoint.\n\nThe response also includes the `company` block."
-      parameters:
-        - $ref: "#/components/parameters/symbols"
-        - $ref: "#/components/parameters/asOf"
-        - $ref: "#/components/parameters/to"
-        - $ref: "#/components/parameters/period"
-        - $ref: "#/components/parameters/reportType"
-        - $ref: "#/components/parameters/latest"
-        - $ref: "#/components/parameters/limit"
-      responses:
-        "200":
-          description: "Fundamentals for each requested symbol."
-          content:
-            application/json:
-              schema:
-                type: "object"
-                properties:
-                  result:
-                    type: "array"
-                    description: "One entry per requested symbol, in the order requested."
-                    items:
-                      type: "object"
-                      properties:
-                        symbol:
-                          type: "string"
-                          description: "The ticker as requested, upper-cased."
-                        idType:
-                          type: "string"
-                          description: "Always `SYMBOL`."
-                        id:
-                          type: "string"
-                          description: "The ticker as requested, upper-cased."
-                        error:
-                          type: "string"
-                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
-                        ownershipDetail:
-                          type: "array"
-                          items:
-                            $ref: "#/components/schemas/OwnershipDetail"
-                        company:
-                          $ref: "#/components/schemas/Company"
-        "400":
-          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "401":
-          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "404":
-          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "500":
-          description: "Server error. Code `internal_server_error`."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
-        "503":
-          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/Error"
   /api/v5/fundamentals/company:
     get:
       tags:
@@ -1741,7 +1664,7 @@ components:
       in: "query"
       schema:
         type: "string"
-      description: "Comma-separated block names to return (for example `financials,valuationRatios`). Root endpoint only. `ownershipDetail` is returned only when named here."
+      description: "Comma-separated block names to return (for example `financials,valuationRatios`). Root endpoint only."
       example: "financials,valuationRatios"
   schemas:
     ShareClassProfile:
@@ -3133,50 +3056,6 @@ components:
         reportType:
           type: "string"
           description: "`A`: as originally reported. v5 serves only as-reported figures."
-    OwnershipDetail:
-      type: "object"
-      description: "Ownership Detail"
-      properties:
-        id:
-          type: "object"
-          description: "Identifies the row."
-          properties:
-            shareClassId:
-              type: "string"
-              description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
-            ownerId:
-              type: "string"
-              description: "Identifier of the institutional owner."
-            asOf:
-              type: "string"
-              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
-        asOf:
-          type: "string"
-          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
-        companyId:
-          type: "string"
-          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
-        currencyofMarketValue:
-          type: "string"
-          description: "Currency the market value is expressed in."
-        marketValue:
-          type: "integer"
-          description: "Market value of the owner position in this security."
-        numberOfShares:
-          type: "number"
-          description: "Shares of this security held by the owner."
-        ownerCik:
-          type: "integer"
-          description: "SEC CIK of the institutional owner."
-        ownerId:
-          type: "string"
-          description: "Identifier of the institutional owner."
-        ownerName:
-          type: "string"
-          description: "Name of the institutional owner."
-        shareClassId:
-          type: "string"
-          description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
     AssetClassification:
       type: "object"
       description: "Asset Classification"
