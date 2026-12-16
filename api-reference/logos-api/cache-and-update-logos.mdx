@@ -1,0 +1,181 @@
+---
+title: "Cache and Update Logos"
+description: "Keep your own copy of logo files and download only the logos that changed since your last sync."
+---
+
+If you show logos for many securities, keep a copy of the logo files on your side and refresh it with the [Sync Logos in bulk](/api-reference/logos-api/get-logos-sync) endpoint. After the first full download, each update downloads only the logos that changed, not the whole set.
+
+## Save the files, not the links
+
+The links in each logo's `fields` stop working 24 hours after the API returns them. Download the files and serve them from your own storage. Do not store the links.
+
+- Download the files soon after you receive a page. Every link in a response expires 24 hours after that response.
+- Use each link exactly as returned. The link format can change, so do not build links yourself or read values out of them.
+- To get working links for a logo again, request it from the API again.
+
+## Sync parameters
+
+| Parameter | Value |
+|-----------|-------|
+| `fields` | The logo types you store, such as `logo_light,logo_dark`. |
+| `pagesize` | `1000`, the maximum. |
+| `page` | The page number. The first page is `0`. |
+| `updated_since` | Updates only. A Unix timestamp in seconds (UTC), such as `1797379200`. Returns logos updated at or after this time. |
+
+Results are sorted by the most recently updated first. Request pages `0`, `1`, `2` and so on until a page returns no logos. Do not stop at a page with fewer logos than `pagesize`. A page can be short before the last one.
+
+Send the same `fields`, `scale`, `composite_radius` and `require_cik` on every run. If you change them, run a full refresh: an update returns only logos that changed, so the logos you already have would keep the old settings.
+
+## Choose a key for your copy
+
+Each logo has a `securities` array. Save the files under the security identifier your system uses, such as ISIN, CIK or FIGI. One logo can cover several securities, such as the same company listed on several exchanges, so save its files under each of them. If two logos list the same security, keep the one with the later `updated` time. Results come newest first, so it is the first one you receive.
+
+Do not use the logo `id` as your key. A logo can get a new `id` when it is updated, and its old `id` is not returned again.
+
+## Recommended schedule
+
+| How often | Run | Why |
+|-----------|-----|-----|
+| Once, when you start | [Full refresh](#full-refresh) | Builds your copy. |
+| Daily | [Update](#update-changed-logos-only) | Downloads only the logos that changed. You can run it more often, such as every hour. |
+| Weekly | [Full refresh](#full-refresh) | Deletes logos that Benzinga removed. Updates do not report removals. |
+
+## Full refresh
+
+<Steps>
+  <Step title="Record the start time">
+    Note the current time as a Unix timestamp.
+  </Step>
+  <Step title="Download every logo">
+    Request pages without `updated_since`, starting at page `0`, until a page returns no logos. For each logo, download each file in `fields` and save it under every security in `securities`, replacing the files you already have.
+  </Step>
+  <Step title="Catch changes made during the refresh">
+    Request pages again with `updated_since` set to the start time minus one hour, and save those logos the same way. A logo that changes while you page through the results can move to a page you have already read. This pass picks it up.
+  </Step>
+  <Step title="Delete removed logos">
+    Delete your saved files for every security that was not in steps 2 or 3. Benzinga no longer has a logo for those securities.
+  </Step>
+  <Step title="Save the last sync time">
+    Store the start time from step 1 as your last sync time.
+  </Step>
+</Steps>
+
+## Update: changed logos only
+
+<Steps>
+  <Step title="Record the start time">
+    Note the current time as a Unix timestamp.
+  </Step>
+  <Step title="Download the changed logos">
+    Request pages with `updated_since` set to your last sync time minus one hour, starting at page `0`, until a page returns no logos. The hour of overlap covers any difference between your clock and Benzinga's.
+  </Step>
+  <Step title="Replace the files">
+    For each logo, download each file in `fields` and replace your saved file for every security in `securities`. If a type you requested is missing from a logo's `fields`, the logo has no image of that type: delete any saved copy of it.
+  </Step>
+  <Step title="Save the last sync time">
+    Once every page has succeeded, store the start time from step 1 as your last sync time. If the update fails, do not change it, so the next run covers the same period again.
+  </Step>
+</Steps>
+
+An update can return logos whose images did not change: logos from the hour of overlap, and logos where only `securities` changed. Saving the same image again is harmless.
+
+## Removed logos
+
+When Benzinga removes a logo, the sync endpoint stops returning it. An update has no field that marks a logo as removed. A full refresh finds removals: delete the saved files for every security it did not return, as in step 4 of the [full refresh](#full-refresh). With a weekly full refresh, a removed logo stays in your copy for at most a week.
+
+If a security moves to a different logo, the next update returns that logo with the security in `securities`, and you replace the files as usual.
+
+## Example
+
+This Python script keeps a copy of light and dark logos in a `logos/` folder, with one subfolder per ISIN. Run `python sync_logos.py full` once and then weekly, and `python sync_logos.py update` daily.
+
+```python sync_logos.py
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+API_URL = "https://api.benzinga.com/api/v2.1/logos/sync"
+TOKEN = os.environ["BENZINGA_API_KEY"]
+FIELDS = ["logo_light", "logo_dark"]
+KEY = "isin"  # The security identifier you key on, such as "isin", "cik" or "figi".
+ROOT = Path("logos")
+STATE = ROOT / "last_sync.json"
+OVERLAP = 3600  # One hour, in seconds.
+
+http = requests.Session()
+
+
+def pages(updated_since=None):
+    """Yield every logo, page by page, until a page returns no logos."""
+    page = 0
+    while True:
+        params = {"token": TOKEN, "fields": ",".join(FIELDS), "pagesize": 1000, "page": page}
+        if updated_since is not None:
+            params["updated_since"] = updated_since
+        resp = http.get(API_URL, params=params, timeout=60)
+        resp.raise_for_status()
+        logos = resp.json().get("data") or []
+        if not logos:
+            return
+        yield from logos
+        page += 1
+
+
+def download(url):
+    resp = http.get(url, timeout=60)
+    resp.raise_for_status()
+    return resp.content
+
+
+def save_all(logos):
+    """Save each logo's files under its securities. Return the keys saved."""
+    saved = set()
+    for logo in logos:
+        # Newest first: a key already saved in this pass has a newer logo.
+        keys = {s[KEY] for s in logo.get("securities") or [] if s.get(KEY)} - saved
+        if not keys:
+            continue
+        for field in FIELDS:
+            url = (logo.get("fields") or {}).get(field)
+            image = download(url) if url else None
+            ext = "svg" if "_vector_" in field else "png"
+            for key in keys:
+                path = ROOT / key / f"{field}.{ext}"
+                if image is None:
+                    path.unlink(missing_ok=True)  # The logo has no image of this type.
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(image)
+        saved |= keys
+    return saved
+
+
+def full_refresh():
+    ROOT.mkdir(exist_ok=True)
+    started = int(time.time())
+    seen = save_all(pages())
+    seen |= save_all(pages(updated_since=started - OVERLAP))
+    for folder in ROOT.iterdir():
+        if folder.is_dir() and folder.name not in seen:
+            shutil.rmtree(folder)  # Benzinga removed this logo.
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+def update():
+    started = int(time.time())
+    last_sync = json.loads(STATE.read_text())["last_sync"]
+    save_all(pages(updated_since=last_sync - OVERLAP))
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["full"]:
+        full_refresh()
+    else:
+        update()
+```
