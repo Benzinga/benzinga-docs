@@ -1,7 +1,6 @@
 ---
 title: "Share Class Profile"
-openapi: /openapi/data-api-proxy.spec.yml GET
-  /api/v2.1/fundamentals/shareClassProfile
+openapi: /openapi/fundamentals-v5.spec.yml GET /api/v5/fundamentals/shareClassProfile
 ---
 
 <ResponseExample>
@@ -10,29 +9,38 @@ openapi: /openapi/data-api-proxy.spec.yml GET
   "result": [
     {
       "company": {
-        "primarySymbol": "AAPL",
-        "primaryExchange": "NAS",
-        "cik": "320193",
-        "isin": "US0378331005",
-        "cusip": "037833100",
-        "standardName": "Apple",
-        "countryId": "USA",
-        "isReit": false,
-        "industryTemplateCode": "N",
         "businessCountryId": "USA",
+        "cik": "320193",
+        "companyId": "BZC0000503906",
+        "companyStatus": "U",
+        "countryId": "USA",
+        "cusip": "037833100",
+        "fiscalYearEnd": 9,
+        "industryTemplateCode": "N",
+        "isLimitedLiabilityCompany": false,
         "isLimitedPartnership": false,
-        "yearofEstablishment": 1977,
-        "isLimitedLiabilityCompany": false
+        "isReit": false,
+        "isin": "US0378331005",
+        "legalName": "Apple Inc",
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "longDescription": "Apple is among the largest companies in the world, with a broad portfolio of hardware and software products targeted at consumers and businesses. Apple's iPhone accounts for the majority of the firm's sales, and Apple's other products, such as the Mac, iPad, and Watch, are designed around the iPhone as the focal point of an expansive software ecosystem. Apple has progressively worked to add new applications, such as streaming video, subscription bundles, and augmented reality. The firm designs its own software and semiconductors and works with subcontractors such as Foxconn and TSMC to build its products and chips. Slightly less than half of Apple's sales come directly through its flagship stores, with the majority coming indirectly through partnerships and distribution.",
+        "primaryExchange": "NAS",
+        "primaryMic": "XNAS",
+        "primaryShareClassId": "BBG001S5N8V8",
+        "primarySymbol": "AAPL",
+        "shortName": "Apple",
+        "standardName": "Apple",
+        "yearofEstablishment": 1977
       },
-      "shareClassProfile": {
-        "asOf": "2025-11-30",
-        "marketCap": 4045174397280,
-        "enterpriseValue": 4089134397280,
-        "sharesOutstanding": 14776353000
-      },
-      "symbol": "AAPL",
+      "id": "AAPL",
       "idType": "SYMBOL",
-      "id": "AAPL"
+      "shareClassProfile": {
+        "asOf": "2026-12-15",
+        "enterpriseValue": 4805711397760,
+        "marketCap": 4761905397760,
+        "sharesOutstanding": 14532182000
+      },
+      "symbol": "AAPL"
     }
   ]
 }
@@ -42,9 +50,9 @@ openapi: /openapi/data-api-proxy.spec.yml GET
   "ok": false,
   "errors": [
     {
-      "id": "TcdiTLYvPp5GyjL7cXYnt8",
+      "id": "QMubd4McTAaffXdmXRzMe7",
       "code": "bad_request",
-      "value": "param validation failed: Key: 'fundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      "value": "invalid period \"7M\": want one of 3M, 6M, 9M, 12M, TR (a transition-period report; earningRatios and operationRatios also 1Y, 3Y, 5Y; alphaBeta: 36M, 48M, 60M, 120M)"
     }
   ]
 }
@@ -54,14 +62,23 @@ openapi: /openapi/data-api-proxy.spec.yml GET
   "ok": false,
   "errors": [
     {
-      "id": "YH9WtiCkndh8AZxnn7iPwQ",
+      "id": "tyQqZCKKq7uzAfV23WAzZ4",
       "code": "auth_failed",
-      "value": "authentication failed"
+      "value": "Access denied for user 0 \"anonymous\""
     }
   ]
 }
 ```
-```json Response (500 Internal Server Error)
-[]
+```json Response (404 Not Found)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "nnVjEENaiH6PpRQtDiQTxS",
+      "code": "no_matching_endpoint",
+      "value": "code=404, message=Not Found"
+    }
+  ]
+}
 ```
 </ResponseExample>

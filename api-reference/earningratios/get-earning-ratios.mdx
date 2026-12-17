@@ -1,6 +1,6 @@
 ---
-title: "Earning Ratios data"
-openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/earningRatios
+title: "Earning Ratios"
+openapi: /openapi/fundamentals-v5.spec.yml GET /api/v5/fundamentals/earningRatios
 ---
 
 <ResponseExample>
@@ -9,40 +9,58 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/earningRati
   "result": [
     {
       "company": {
-        "primarySymbol": "AAPL",
-        "primaryExchange": "NAS",
-        "cik": "320193",
-        "isin": "US0378331005",
-        "cusip": "037833100",
-        "standardName": "Apple",
-        "countryId": "USA",
-        "isReit": false,
-        "industryTemplateCode": "N",
         "businessCountryId": "USA",
+        "cik": "320193",
+        "companyId": "BZC0000503906",
+        "companyStatus": "U",
+        "countryId": "USA",
+        "cusip": "037833100",
+        "fiscalYearEnd": 9,
+        "industryTemplateCode": "N",
+        "isLimitedLiabilityCompany": false,
         "isLimitedPartnership": false,
-        "yearofEstablishment": 1977,
-        "isLimitedLiabilityCompany": false
+        "isReit": false,
+        "isin": "US0378331005",
+        "legalName": "Apple Inc",
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "longDescription": "Apple is among the largest companies in the world, with a broad portfolio of hardware and software products targeted at consumers and businesses. Apple's iPhone accounts for the majority of the firm's sales, and Apple's other products, such as the Mac, iPad, and Watch, are designed around the iPhone as the focal point of an expansive software ecosystem. Apple has progressively worked to add new applications, such as streaming video, subscription bundles, and augmented reality. The firm designs its own software and semiconductors and works with subcontractors such as Foxconn and TSMC to build its products and chips. Slightly less than half of Apple's sales come directly through its flagship stores, with the majority coming indirectly through partnerships and distribution.",
+        "primaryExchange": "NAS",
+        "primaryMic": "XNAS",
+        "primaryShareClassId": "BBG001S5N8V8",
+        "primarySymbol": "AAPL",
+        "shortName": "Apple",
+        "standardName": "Apple",
+        "yearofEstablishment": 1977
       },
       "earningRatios": [
         {
-          "id": {
-            "shareClassId": "0P000000GY",
-            "asOf": "2025-09-30",
-            "reportType": "R",
-            "period": "3M",
-            "aorOrRestate": "RESTATE"
-          },
+          "accessionNumber": "0000320193-26-000026",
+          "aorOrRestate": "AOR",
+          "asOf": "2026-09-30",
+          "cik": "320193",
+          "companyId": "BZC0000503906",
+          "currencyId": "USD",
+          "dilutedEpsGrowth": 0.13513513513513511,
+          "dpsGrowth": 0.03846153846153849,
           "fiscalYearEnd": 9,
-          "dilutedEpsGrowth": 0.907216,
-          "dilutedContEpsGrowth": 0.907216,
-          "dpsGrowth": 0.04,
-          "normalizedDilutedEpsGrowth": 0.907216,
-          "normalizedBasicEpsGrowth": 0.907216
+          "formType": "10-K",
+          "id": {
+            "aorOrRestate": "AOR",
+            "asOf": "2026-09-30",
+            "companyId": "BZC0000503906",
+            "period": "3M",
+            "reportType": "A"
+          },
+          "period": "3M",
+          "periodEndingDate": "2026-09-26",
+          "periodType": "Quarter",
+          "primarySymbol": "AAPL",
+          "reportType": "A"
         }
       ],
-      "symbol": "AAPL",
+      "id": "AAPL",
       "idType": "SYMBOL",
-      "id": "AAPL"
+      "symbol": "AAPL"
     }
   ]
 }
@@ -52,9 +70,9 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/earningRati
   "ok": false,
   "errors": [
     {
-      "id": "AjbwwjT5bVsygVv9SLznNe",
+      "id": "QMubd4McTAaffXdmXRzMe7",
       "code": "bad_request",
-      "value": "param validation failed: Key: 'fundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      "value": "invalid period \"7M\": want one of 3M, 6M, 9M, 12M, TR (a transition-period report; earningRatios and operationRatios also 1Y, 3Y, 5Y; alphaBeta: 36M, 48M, 60M, 120M)"
     }
   ]
 }
@@ -64,16 +82,23 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/earningRati
   "ok": false,
   "errors": [
     {
-      "id": "ws9idVUVoPNhnCxxDXppqJ",
+      "id": "tyQqZCKKq7uzAfV23WAzZ4",
       "code": "auth_failed",
-      "value": "authentication failed"
+      "value": "Access denied for user 0 \"anonymous\""
     }
   ]
 }
 ```
-```json Response (500 Internal Server Error)
-[
-  "Received unexpected response 500 from external service"
-]
+```json Response (404 Not Found)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "nnVjEENaiH6PpRQtDiQTxS",
+      "code": "no_matching_endpoint",
+      "value": "code=404, message=Not Found"
+    }
+  ]
+}
 ```
 </ResponseExample>

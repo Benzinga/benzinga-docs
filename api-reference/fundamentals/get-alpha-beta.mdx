@@ -1,6 +1,6 @@
 ---
 title: "Alpha Beta"
-openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/alphaBeta
+openapi: /openapi/fundamentals-v5.spec.yml GET /api/v5/fundamentals/alphaBeta
 ---
 
 <ResponseExample>
@@ -8,37 +8,50 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/alphaBeta
 {
   "result": [
     {
-      "company": {
-        "primarySymbol": "AAPL",
-        "primaryExchange": "NAS",
-        "cik": "320193",
-        "isin": "US0378331005",
-        "cusip": "037833100",
-        "standardName": "Apple",
-        "countryId": "USA",
-        "isReit": false,
-        "industryTemplateCode": "N",
-        "businessCountryId": "USA",
-        "isLimitedPartnership": false,
-        "yearofEstablishment": 1977,
-        "isLimitedLiabilityCompany": false
-      },
       "alphaBeta": [
         {
+          "alpha": 0.006227584878200559,
+          "asOf": "2026-11-30",
+          "benchmark": "SPY",
+          "beta": 1.066681605629842,
+          "companyId": "BZC0000503906",
           "id": {
-            "shareClassId": "0P000000GY",
-            "asOf": "2019-07-31",
-            "period": "60M"
+            "asOf": "2026-11-30",
+            "period": "60M",
+            "shareClassId": "BBG001S5N8V8"
           },
-          "alpha": 0.007715,
-          "beta": 1.249643,
-          "nonDivAlpha": -0.24129,
-          "nonDivBeta": 1.247545
+          "period": "60M",
+          "primarySymbol": "AAPL",
+          "shareClassId": "BBG001S5N8V8"
         }
       ],
-      "symbol": "AAPL",
+      "company": {
+        "businessCountryId": "USA",
+        "cik": "320193",
+        "companyId": "BZC0000503906",
+        "companyStatus": "U",
+        "countryId": "USA",
+        "cusip": "037833100",
+        "fiscalYearEnd": 9,
+        "industryTemplateCode": "N",
+        "isLimitedLiabilityCompany": false,
+        "isLimitedPartnership": false,
+        "isReit": false,
+        "isin": "US0378331005",
+        "legalName": "Apple Inc",
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "longDescription": "Apple is among the largest companies in the world, with a broad portfolio of hardware and software products targeted at consumers and businesses. Apple's iPhone accounts for the majority of the firm's sales, and Apple's other products, such as the Mac, iPad, and Watch, are designed around the iPhone as the focal point of an expansive software ecosystem. Apple has progressively worked to add new applications, such as streaming video, subscription bundles, and augmented reality. The firm designs its own software and semiconductors and works with subcontractors such as Foxconn and TSMC to build its products and chips. Slightly less than half of Apple's sales come directly through its flagship stores, with the majority coming indirectly through partnerships and distribution.",
+        "primaryExchange": "NAS",
+        "primaryMic": "XNAS",
+        "primaryShareClassId": "BBG001S5N8V8",
+        "primarySymbol": "AAPL",
+        "shortName": "Apple",
+        "standardName": "Apple",
+        "yearofEstablishment": 1977
+      },
+      "id": "AAPL",
       "idType": "SYMBOL",
-      "id": "AAPL"
+      "symbol": "AAPL"
     }
   ]
 }
@@ -48,9 +61,9 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/alphaBeta
   "ok": false,
   "errors": [
     {
-      "id": "7dcgpyefu7pF6csad8j4xJ",
+      "id": "QMubd4McTAaffXdmXRzMe7",
       "code": "bad_request",
-      "value": "param validation failed: Key: 'fundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      "value": "invalid period \"7M\": want one of 3M, 6M, 9M, 12M, TR (a transition-period report; earningRatios and operationRatios also 1Y, 3Y, 5Y; alphaBeta: 36M, 48M, 60M, 120M)"
     }
   ]
 }
@@ -60,16 +73,23 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/alphaBeta
   "ok": false,
   "errors": [
     {
-      "id": "7LrVhRDmbMDnkFGG7vaKJD",
+      "id": "tyQqZCKKq7uzAfV23WAzZ4",
       "code": "auth_failed",
-      "value": "authentication failed"
+      "value": "Access denied for user 0 \"anonymous\""
     }
   ]
 }
 ```
-```json Response (500 Internal Server Error)
-[
-  "Received unexpected response 500 from external service"
-]
+```json Response (404 Not Found)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "nnVjEENaiH6PpRQtDiQTxS",
+      "code": "no_matching_endpoint",
+      "value": "code=404, message=Not Found"
+    }
+  ]
+}
 ```
 </ResponseExample>
