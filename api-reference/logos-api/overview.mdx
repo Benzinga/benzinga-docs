@@ -13,7 +13,7 @@ The Benzinga Logos API provides access to high-quality logos for companies, fund
 Search for logos using various identifiers. Returns logo URLs and metadata. Add `securities=true` to also return security details.
 
 ### `GET /api/v2.1/logos/sync`
-Bulk synchronization endpoint for retrieving multiple logos with pagination support.
+Bulk synchronization endpoint for retrieving multiple logos with pagination support. To keep your own copy of logos up to date, see [Cache and Update Logos](/api-reference/logos-api/cache-and-update-logos).
 
 ## Search Filters
 
@@ -174,9 +174,9 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 
 ### Pagination (sync only)
 
-- `page` - Page number (integer)
-- `pagesize` - Number of results per page (integer)
-- `updated_since` - Filter by update timestamp (ISO 8601 format)
+- `page` - Page number (integer). The first page is `0`
+- `pagesize` - Number of results per page (integer, up to `1000`)
+- `updated_since` - Unix timestamp in seconds (UTC), such as `1797379200`. Returns only logos updated at or after this time
 
 ### Security Details
 
@@ -281,7 +281,7 @@ All Logos API endpoints require authentication via API key. Include your token a
 1. **Specify search_keys_type** - While the API defaults to `symbol`, explicitly specifying the type improves clarity and performance
 2. **Request only needed fields** - Only request the logo types you need to minimize response size and improve performance
 3. **Use sync for large datasets** - When retrieving many logos, use the `/api/v2.1/logos/sync` endpoint with pagination
-4. **Cache responses** - Logo URLs include expiration timestamps; cache appropriately to reduce API calls
+4. **Store logo files, not links** - Logo links expire 24 hours after the response. Save the files and use `updated_since` to download only the logos that changed. See [Cache and Update Logos](/api-reference/logos-api/cache-and-update-logos)
 5. **Handle errors gracefully** - Always check the `ok` field in responses and handle error cases appropriately
 
 ## Rate Limits
