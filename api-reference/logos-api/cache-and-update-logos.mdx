@@ -3,44 +3,117 @@ title: "Cache and Update Logos"
 description: "Keep your own copy of logo files and download only the logos that changed since your last sync."
 ---
 
-If you show logos for many securities, keep a copy of the logo files on your side and refresh it with the [Sync Logos in bulk](/api-reference/logos-api/get-logos-sync) endpoint. After the first full download, each update downloads only the logos that changed, not the whole set.
+If you show logos for many securities, keep a copy of the logo files on your side and refresh it with the [Sync Logos in bulk](/api-reference/logos-api/get-logos-sync) endpoint. After the first full download, each update downloads only the logos that changed.
 
-## Save the files, not the links
+<Warning>
+  **Logo links expire 24 hours after the API returns them.** Download the files and serve them from your own storage. Do not store the links.
+</Warning>
 
-The links in each logo's `fields` stop working 24 hours after the API returns them. Download the files and serve them from your own storage. Do not store the links.
-
-- Download the files soon after you receive a page. Every link in a response expires 24 hours after that response.
-- Use each link exactly as returned. The link format can change, so do not build links yourself or read values out of them.
-- To get working links for a logo again, request it from the API again.
-
-## Sync parameters
-
-| Parameter | Value |
-|-----------|-------|
-| `fields` | The logo types you store, such as `logo_light,logo_dark`. |
-| `pagesize` | `1000`, the maximum. |
-| `page` | The page number. The first page is `0`. |
-| `updated_since` | Updates only. A Unix timestamp in seconds (UTC), such as `1797379200`. Returns logos updated at or after this time. |
-
-Results are sorted by the most recently updated first. Request pages `0`, `1`, `2` and so on until a page returns no logos. Do not stop at a page with fewer logos than `pagesize`. A page can be short before the last one.
-
-Send the same `fields`, `scale`, `composite_radius` and `require_cik` on every run. If you change them, run a full refresh: an update returns only logos that changed, so the logos you already have would keep the old settings.
-
-## Choose a key for your copy
-
-Each logo has a `securities` array. Save the files under the security identifier your system uses, such as ISIN, CIK or FIGI. One logo can cover several securities, such as the same company listed on several exchanges, so save its files under each of them. If two logos list the same security, keep the one with the later `updated` time. Results come newest first, so it is the first one you receive.
-
-Do not use the logo `id` as your key. A logo can get a new `id` when it is updated, and its old `id` is not returned again.
+<Frame>
+  <img className="block dark:hidden" src="/images/logos-sync-flow-light.svg" alt="The sync endpoint returns logo links that expire in 24 hours. A full refresh, once and then weekly, and a daily update download the files into your storage, saved under each security identifier." />
+  <img className="hidden dark:block" src="/images/logos-sync-flow-dark.svg" alt="The sync endpoint returns logo links that expire in 24 hours. A full refresh, once and then weekly, and a daily update download the files into your storage, saved under each security identifier." />
+</Frame>
 
 ## Recommended schedule
 
-| How often | Run | Why |
-|-----------|-----|-----|
-| Once, when you start | [Full refresh](#full-refresh) | Builds your copy. |
-| Daily | [Update](#update-changed-logos-only) | Downloads only the logos that changed. You can run it more often, such as every hour. |
-| Weekly | [Full refresh](#full-refresh) | Deletes logos that Benzinga removed. Updates do not report removals. |
+<CardGroup cols={3}>
+  <Card title="Once: full refresh" icon="cloud-arrow-down" href="#full-refresh">
+    Run it when you start. Downloads every logo to build your copy.
+  </Card>
+  <Card title="Daily: update" icon="arrows-rotate" href="#update-changed-logos">
+    Downloads only the logos that changed. You can also run it hourly.
+  </Card>
+  <Card title="Weekly: full refresh" icon="broom" href="#full-refresh">
+    Deletes logos that Benzinga removed. Updates do not report removals.
+  </Card>
+</CardGroup>
+
+## Store your copy
+
+<CardGroup cols={2}>
+  <Card title="Save the files" icon="circle-check" color="#16a34a">
+    Download the files soon after you receive a page. Every link in a response expires 24 hours after that response.
+  </Card>
+  <Card title="Don't store or build links" icon="circle-xmark" color="#dc2626">
+    Use each link exactly as returned. The format can change, so do not build links or read values out of them. To get working links again, request the logo again.
+  </Card>
+  <Card title="Key on security identifiers" icon="circle-check" color="#16a34a">
+    Save the files under the identifier your system uses, such as ISIN, CIK or FIGI, from the logo's `securities` array.
+  </Card>
+  <Card title="Don't key on the logo id" icon="circle-xmark" color="#dc2626">
+    A logo can get a new `id` when it is updated, and its old `id` is not returned again.
+  </Card>
+</CardGroup>
+
+Download the files from `fields` and save them under the identifiers in `securities`. One logo can cover several securities, such as the same company listed on several exchanges, so save its files under each of them. If two logos list the same security, keep the one with the later `updated` time. Results come newest first, so it is the first one you receive.
+
+```json One logo in a sync response (shortened) {4-5,9-15}
+{
+  "id": "952e80ec-74f5-48e3-aa86-bee3ac5a8ed4",
+  "fields": {
+    "logo_dark": "https://image-util.benzinga.com/api/v2/logos/file/image/...",
+    "logo_light": "https://image-util.benzinga.com/api/v2/logos/file/image/..."
+  },
+  "updated": "2025-12-09T11:36:51.357671Z",
+  "securities": [
+    {
+      "symbol": "QUMSU",
+      "cik": "2070900",
+      "isin": "KYG7387B1225",
+      "figi": "BBG01VBMFLS6"
+    }
+  ]
+}
+```
+
+## Sync parameters
+
+<ParamField query="fields" type="string" required>
+  The logo types you store, such as `logo_light,logo_dark`.
+</ParamField>
+
+<ParamField query="pagesize" type="integer">
+  Use `1000`, the maximum.
+</ParamField>
+
+<ParamField query="page" type="integer">
+  The page number. The first page is `0`.
+</ParamField>
+
+<ParamField query="updated_since" type="string">
+  Updates only. A Unix timestamp in seconds (UTC), such as `1797379200`. Returns logos updated at or after this time.
+</ParamField>
+
+<CodeGroup>
+```bash Full refresh
+curl -G "https://api.benzinga.com/api/v2.1/logos/sync" \
+  -d "token=$BENZINGA_API_KEY" \
+  -d "fields=logo_light,logo_dark" \
+  -d "pagesize=1000" \
+  -d "page=0"
+```
+
+```bash Update
+curl -G "https://api.benzinga.com/api/v2.1/logos/sync" \
+  -d "token=$BENZINGA_API_KEY" \
+  -d "fields=logo_light,logo_dark" \
+  -d "pagesize=1000" \
+  -d "page=0" \
+  -d "updated_since=1797379200"
+```
+</CodeGroup>
+
+<Note>
+  **Page until a page is empty.** Results are sorted by the most recently updated first. Request pages `0`, `1`, `2` and so on until a page returns no logos. Do not stop at a page with fewer logos than `pagesize`. A page can be short before the last one.
+</Note>
+
+<Info>
+  **Keep the same settings on every run.** Send the same `fields`, `scale`, `composite_radius` and `require_cik` on every run. If you change them, run a full refresh: an update returns only logos that changed, so the logos you already have would keep the old settings.
+</Info>
 
 ## Full refresh
+
+Run it once when you start, then weekly.
 
 <Steps>
   <Step title="Record the start time">
@@ -60,7 +133,9 @@ Do not use the logo `id` as your key. A logo can get a new `id` when it is updat
   </Step>
 </Steps>
 
-## Update: changed logos only
+## Update changed logos
+
+Run it daily, or as often as every hour.
 
 <Steps>
   <Step title="Record the start time">
@@ -77,19 +152,30 @@ Do not use the logo `id` as your key. A logo can get a new `id` when it is updat
   </Step>
 </Steps>
 
-An update can return logos whose images did not change: logos from the hour of overlap, and logos where only `securities` changed. Saving the same image again is harmless.
+## Edge cases
 
-## Removed logos
-
-When Benzinga removes a logo, the sync endpoint stops returning it. An update has no field that marks a logo as removed. A full refresh finds removals: delete the saved files for every security it did not return, as in step 4 of the [full refresh](#full-refresh). With a weekly full refresh, a removed logo stays in your copy for at most a week.
-
-If a security moves to a different logo, the next update returns that logo with the security in `securities`, and you replace the files as usual.
+<AccordionGroup>
+  <Accordion title="A logo was removed" icon="trash-can">
+    When Benzinga removes a logo, the sync endpoint stops returning it. An update has no field that marks a logo as removed. A full refresh finds removals: delete the saved files for every security it did not return, as in step 4 of the [full refresh](#full-refresh). With a weekly full refresh, a removed logo stays in your copy for at most a week.
+  </Accordion>
+  <Accordion title="A security moved to a different logo" icon="right-left">
+    The next update returns that logo with the security in `securities`, and you replace the files as usual.
+  </Accordion>
+  <Accordion title="An update returned logos whose images did not change" icon="clone">
+    This is expected for logos from the hour of overlap, and for logos where only `securities` changed. Saving the same image again is harmless.
+  </Accordion>
+</AccordionGroup>
 
 ## Example
 
-This Python script keeps a copy of light and dark logos in a `logos/` folder, with one subfolder per ISIN. Run `python sync_logos.py full` once and then weekly, and `python sync_logos.py update` daily.
+This Python script keeps a copy of light and dark logos in a `logos/` folder, with one subfolder per ISIN.
 
-```python sync_logos.py
+```bash
+python sync_logos.py full     # Once, then weekly.
+python sync_logos.py update   # Daily.
+```
+
+```python sync_logos.py expandable
 import json
 import os
 import shutil
@@ -179,3 +265,14 @@ if __name__ == "__main__":
     else:
         update()
 ```
+
+## Related
+
+<CardGroup cols={2}>
+  <Card title="Sync Logos in bulk" icon="code" href="/api-reference/logos-api/get-logos-sync">
+    Every parameter and response field of the sync endpoint.
+  </Card>
+  <Card title="Logos overview" icon="image" href="/api-reference/logos-api/overview">
+    Logo types, security identifiers and the search endpoint.
+  </Card>
+</CardGroup>
