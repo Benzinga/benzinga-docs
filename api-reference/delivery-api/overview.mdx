@@ -57,6 +57,12 @@ completed call is simply the live call with more fields filled in.
   </Step>
 </Steps>
 
+<Note>
+  A call can also be deleted. Fetch Call by ID then returns `404`, and a sync with
+  `updated_since` returns it as a record with `status: DELETED`, so you can
+  remove it from your copy. See [Syncing changes](/api-reference/delivery-api/calls/fetch-all-calls#syncing-changes).
+</Note>
+
 ## What's in a call
 
 [Fetch Call by ID](/api-reference/delivery-api/calls/fetch-call-by-id) returns a single JSON
