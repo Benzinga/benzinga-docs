@@ -17,8 +17,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: '#/components/schemas/api.ChannelsResponse'
         '500':
           description: Internal Server Error
           content:
@@ -421,6 +420,35 @@ components:
       name: token
       type: apiKey
   schemas:
+    api.Channel:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Channel ID
+          example: 68
+        parent:
+          type: integer
+          description: ID of the parent channel; 0 for a top-level channel
+          example: 67
+        channel:
+          type: string
+          description: Channel name
+          example: Analyst Color
+        weight:
+          type: integer
+          example: 0
+    api.ChannelsResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: array
+          description: All available channels; sub-channels are listed as their own items
+          items:
+            $ref: '#/components/schemas/api.Channel'
     api.NewsItem:
       description: News article item with full metadata
       properties:
