@@ -82,14 +82,7 @@ paths:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/bzhttp.Resp'
-                  - properties:
-                      data:
-                        items:
-                          $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.BulkSyncResponse'
-                        type: array
-                    type: object
+                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSyncResponse'
         '400':
           description: Bad request - invalid or missing parameters
           content:
@@ -177,14 +170,7 @@ paths:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: '#/components/schemas/bzhttp.Resp'
-                  - properties:
-                      data:
-                        items:
-                          $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoClientResponse'
-                        type: array
-                    type: object
+                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSearchResponse'
         '400':
           description: Bad request - invalid or missing parameters
           content:
@@ -337,6 +323,34 @@ components:
           description: Timestamp when the logo was last updated
           example: '2024-01-09T15:30:00Z'
           type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSearchResponse:
+      properties:
+        data:
+          description: Logos matching the requested search keys
+          items:
+            $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoClientResponse'
+          type: array
+        errors:
+          items:
+            $ref: '#/components/schemas/bzhttp.Error'
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSyncResponse:
+      properties:
+        data:
+          description: Logos in this page of the bulk sync
+          items:
+            $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.BulkSyncResponse'
+          type: array
+        errors:
+          items:
+            $ref: '#/components/schemas/bzhttp.Error'
+          type: array
+        ok:
+          type: boolean
       type: object
     gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoColors:
       properties:
