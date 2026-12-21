@@ -1,0 +1,294 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: この REST API は、トレンドになっているティッカーを検索し、ティッカーの詳細を取得するためのエンドポイントを提供します。
+  termsOfService: http://swagger.io/terms/
+  title: TickerTrends API
+  version: 2.1.0
+paths:
+  /api/v1/trending-tickers:
+    get:
+      description: 指定した ticker
+        シンボルについて、順位および変化を含むトレンドデータを取得します。さまざまな時間間隔にわたるトレンドスコアとアクティビティレベルを集計して返します。
+      operationId: get-ticker-trend-data
+      parameters:
+        - description: トレンドデータの集計に使用する時間間隔。指定可能な値：10m（10分）、1h（1時間）、1d（1日）。必須。
+          in: query
+          name: interval
+          required: true
+          schema:
+            type: string
+        - description: "株式のtickerシンボル（カンマ区切り）（例: AAPL,MSFT,TSLA）のトレンドデータを取得する対象。必須。"
+          in: query
+          name: tickers
+          required: true
+          schema:
+            type: string
+        - description: "データソースのフィルター。トレンド計算に使用します。サポートされる値:
+            all（すべてのソースを統合）、clickstream（ユーザーインタラクションデータ）、logo（ロゴリクエストデータ）。必須。"
+          in: query
+          name: source
+          required: true
+          schema:
+            type: string
+        - description: トレンド分析の時間ウィンドウ。必要に応じて、結果を特定の日付範囲でフィルタリングするためのカスタム時間枠を指定できます。
+          in: query
+          name: timeframe
+          schema:
+            type: string
+        - description: "ページネーションのページ番号。0始まり（ゼロインデックス。0 = 1ページ目、1 = 2ページ目、など）です。デフォルト値: 0"
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: 1ページあたりの結果数。デフォルト値は 1000 です。最大値は 1000 です。
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: エンゲージメント指標付きトレンドデータ
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api_httpapi.tickerTrendAPIResponse"
+        "400":
+          description: 不正なリクエスト - 必須パラメータ（interval、tickers、source）のいずれかが不足しているか無効です
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api_httpapi.tickerTrendAPIResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: ticker トレンドデータを取得
+      tags:
+        - Ticker Trends
+  /api/v1/trending-tickers/list:
+    get:
+      description: 各種指標に基づいて、トレンド中のtickerシンボルのリストを取得します。トレンドスコアに基づき、複数の時間間隔にわたって証券を並べ替えて返します。
+      operationId: get-ticker-trend-list-data
+      parameters:
+        - description: 非推奨。代わりに timeframe を使用してください。トレンドデータ集計のためのデータの取得間隔。
+          in: query
+          name: interval
+          required: true
+          schema:
+            type: string
+        - description: 結果を絞り込むための省略可能なカンマ区切りのティッカー一覧。省略した場合、すべてのトレンドティッカーを返します。
+          in: query
+          name: tickers
+          schema:
+            type: string
+        - description: "トレンド計算用のデータソースのフィルター。指定可能な値:
+            all（すべてのソースを統合）、clickstream（ユーザーインタラクションデータ）、logo（ロゴリクエストデータ）。必須。"
+          in: query
+          name: source
+          required: true
+          schema:
+            type: string
+        - description: データの期間（トレンド集計の時間間隔）。指定可能な値：10m（10分）、1h（1時間）、1d（1日）。デフォルト：1d
+          in: query
+          name: timeframe
+          schema:
+            type: string
+        - description: 24時間表記の開始時刻フィルター（例：09:15、14:30）。date_from と併用して、時間範囲を正確に指定します。
+          in: query
+          name: time_from
+          schema:
+            type: string
+        - description: "終了時刻フィルター（24時間表記、例: 16:00、22:30）。date_to と併用して、正確な時間範囲を指定します。"
+          in: query
+          name: time_to
+          schema:
+            type: string
+        - description: ISO 8601 形式の開始日のフィルター（例：2024-12-30、2024-01-15）。厳密な範囲を指定するには
+            time_from と併用します。
+          in: query
+          name: date_from
+          schema:
+            type: string
+        - description: "ISO 8601 形式の終了日フィルター（例: 2024-12-30, 2024-01-31）。time_to
+            と組み合わせて使用すると、より正確な範囲を指定できます。"
+          in: query
+          name: date_to
+          schema:
+            type: string
+        - description: ページネーションのページ番号。0始まり（0 = 1ページ目、1 = 2ページ目など）。デフォルト：0
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: "1ページあたりの返される結果数。デフォルト: 1000件。最大1000件"
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: エンゲージメントスコアを含むトレンド中のティッカーのランキング一覧
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/models.TrendingTickersListAPIResponse"
+        "400":
+          description: 不正なリクエスト - source パラメータが欠落しているか不正である、または日付/時刻の形式が不正です
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/models.TrendingTickersListAPIResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: tickerトレンドリストを取得
+      tags:
+        - Ticker Trends
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    api_httpapi.tickerTrendAPIResponse:
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/api_httpapi.tickerTrendData"
+          type: array
+        ok:
+          example: true
+          type: boolean
+      type: object
+    api_httpapi.tickerTrendData:
+      properties:
+        exchange:
+          example: NASDAQ
+          type: string
+        metrics:
+          items:
+            $ref: "#/components/schemas/api_httpapi.tickerTrendMetrics"
+          type: array
+        ticker:
+          example: AAPL
+          type: string
+      type: object
+    api_httpapi.tickerTrendMetrics:
+      properties:
+        count:
+          example: 1523
+          type: integer
+        count_mavg:
+          example: 1245.67
+          type: number
+        market_count_average:
+          example: 92.1
+          type: number
+        scaled_count:
+          example: 98.5
+          type: number
+        scaled_count_mavg:
+          example: 87.3
+          type: number
+        time_bucket:
+          example: 2024-01-09T10:00:00Z
+          type: string
+      type: object
+    bzhttp.Error:
+      properties:
+        code:
+          $ref: "#/components/schemas/bzhttp.ErrorCode"
+        id:
+          type: string
+        value:
+          type: string
+      type: object
+    bzhttp.ErrorCode:
+      enum:
+        - json_unmarshaling_error
+        - no_data_found
+        - no_matching_endpoint
+        - bad_request
+        - db_error
+        - internal_server_error
+        - auth_failed
+        - forbidden
+        - failed_dependency
+        - service_unavailable
+        - upstream_api_error
+        - unsupported_message_type
+        - database_query_error
+      type: string
+      x-enum-varnames:
+        - ErrorJSONUnmarshaling
+        - ErrorNoDataFound
+        - ErrorNoMatchingEndpoint
+        - ErrorBadRequest
+        - ErrorDBError
+        - ErrorInternalServerError
+        - ErrorAuthFailed
+        - ErrorForbidden
+        - ErrorFailedDependency
+        - ErrorServiceUnavailable
+        - ErrorUpstreamAPIError
+        - ErrorUnsupportedMessageType
+        - ErrorDBQueryError
+    bzhttp.Resp:
+      properties:
+        data:
+          additionalProperties: true
+          type: object
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    models.Security:
+      properties:
+        exchange:
+          example: NASDAQ
+          type: string
+        name:
+          example: Apple Inc
+          type: string
+        ticker:
+          example: AAPL
+          type: string
+      type: object
+    models.TrendingTickersListAPIResponse:
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/models.TrendingTickersListData"
+          type: array
+        ok:
+          example: true
+          type: boolean
+      type: object
+    models.TrendingTickersListData:
+      properties:
+        count:
+          example: 1523
+          type: integer
+        pct_chg:
+          example: 15
+          type: integer
+        security:
+          $ref: "#/components/schemas/models.Security"
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD

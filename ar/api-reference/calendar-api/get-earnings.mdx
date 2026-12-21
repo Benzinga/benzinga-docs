@@ -4,75 +4,51 @@ openapi: /ar/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/earnings
 ---
 
 <ResponseExample>
-```json استجابة (200 OK)
-{
-  "earnings": [
-    {
-      "currency": "USD",
-      "cusip": "037833100",
-      "date": "2026-10-29",
-      "date_confirmed": 0,
-      "eps": "",
-      "eps_est": "1.990",
-      "eps_prior": "1.850",
-      "eps_surprise": "",
-      "eps_surprise_percent": "",
-      "eps_type": "",
-      "exchange": "NASDAQ",
-      "id": "69030cfb619d3a00015b72a3",
-      "importance": 5,
-      "isin": "US0378331005",
-      "name": "Apple",
-      "notes": "",
-      "period": "Q4",
-      "period_year": 2026,
-      "revenue": "",
-      "revenue_est": "",
-      "revenue_prior": "102466000000.000",
-      "revenue_surprise": "",
-      "revenue_surprise_percent": "",
-      "revenue_type": "",
-      "ticker": "AAPL",
-      "time": "16:00:00",
-      "updated": 1766187011
-    }
-  ]
-}
-```
-```json استجابة (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "رمز الوصول للمصادقة غير صالح أو مفقود"
-    }
-  ]
-}
-```
-```json استجابة (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "لم يتم العثور على بيانات للمعاملات المحددة"
-    }
-  ]
-}
-```
-```json استجابة (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "حدث خطأ غير متوقع أثناء معالجة طلبك"
-    }
-  ]
-}
-```
+  ```json استجابة (200 OK)
+  {
+    "earnings": [
+      {
+        "currency": "USD",
+        "cusip": "037833100",
+        "date": "2026-10-29",
+        "date_confirmed": 0,
+        "eps": "",
+        "eps_est": "1.990",
+        "eps_prior": "1.850",
+        "eps_surprise": "",
+        "eps_surprise_percent": "",
+        "eps_type": "",
+        "exchange": "NASDAQ",
+        "id": "69030cfb619d3a00015b72a3",
+        "importance": 5,
+        "isin": "US0378331005",
+        "name": "Apple",
+        "notes": "",
+        "period": "Q4",
+        "period_year": 2026,
+        "revenue": "",
+        "revenue_est": "",
+        "revenue_prior": "102466000000.000",
+        "revenue_surprise": "",
+        "revenue_surprise_percent": "",
+        "revenue_type": "",
+        "ticker": "AAPL",
+        "time": "16:00:00",
+        "updated": 1766187011
+      }
+    ]
+  }
+  ```
+
+  ```text استجابة (400 Bad Request)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json استجابة (401 Unauthorized)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json استجابة (200 OK، بلا نتائج)
+  []
+  ```
 </ResponseExample>

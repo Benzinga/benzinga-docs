@@ -4,28 +4,28 @@ description: "個々のアナリスト推奨から Benzinga がコンセンサ�
 ---
 
 <div id="overview">
-  ## 概要
+  ## 概要 {#overview}
 </div>
 
 コンセンサスレーティングは、個々のアナリストのレーティングを集約し、特定銘柄に対するアナリストの見方を単一の分かりやすい指標として示すものです。本ガイドでは、コンセンサスレーティングをどのように算出しているかを説明し、適切な投資判断に役立てることを目的としています。
 
 <div id="how-consensus-ratings-are-calculated">
-  ## コンセンサス・レーティングの算出方法
+  ## コンセンサス・レーティングの算出方法 {#how-consensus-ratings-are-calculated}
 </div>
 
 <div id="step-1-collecting-analyst-ratings">
-  ### ステップ 1: アナリスト・レーティングの収集
+  ### ステップ 1: アナリスト・レーティングの収集 {#step-1-collecting-analyst-ratings}
 </div>
 
-特定の銘柄について、利用可能なすべてのアナリスト・レーティングを収集します。各レーティングには以下が含まれます：
+特定の銘柄について、直近のアナリスト・レーティングを取得します。計算にはデフォルトで**直近 50 件のレーティング**を使用し、この件数は `pagesize` クエリパラメータで変更できます。対象はあくまで固定件数のレーティングであるため、`pagesize` を大きくするとより過去まで遡ることになり、結果が変わる場合があります。各レーティングには以下が含まれます：
 
 * **アナリスト名** と **所属機関名**
-* **レーティング** (例：Strong Buy、Buy、Hold、Sell、Strong Sell) 
+* **レーティング** (例：強い買い、買い、ホールド、売り、強い売り)
 * **目標株価** - アナリストが予測する株価
 * **更新日** - レーティングが発行された日
 
 <div id="step-2-filtering-for-unique-analysts">
-  ### ステップ 2: 一意のアナリストごとのフィルタリング
+  ### ステップ 2: 一意のアナリストごとのフィルタリング {#step-2-filtering-for-unique-analysts}
 </div>
 
 精度を確保し二重計上を防ぐため、各アナリストと証券会社の一意な組み合わせごとに、**最新のレーティングのみ**を集計対象とします。
@@ -37,7 +37,7 @@ description: "個々のアナリスト推奨から Benzinga がコンセンサ�
 </Note>
 
 <div id="step-3-categorizing-ratings">
-  ### ステップ3: レーティングの分類
+  ### ステップ3: レーティングの分類 {#step-3-categorizing-ratings}
 </div>
 
 アナリスト・レーティングは、次の5つの標準的なカテゴリに分類されます。
@@ -51,23 +51,25 @@ description: "個々のアナリスト推奨から Benzinga がコンセンサ�
 | **強い買い推奨** | 5 |
 
 <div id="step-4-aggregating-ratings">
-  ### ステップ 4: レーティングの集計
+  ### ステップ 4: レーティングの集計 {#step-4-aggregating-ratings}
 </div>
 
 各カテゴリーごとのアナリスト数を数えます。
 
 **集計例:**
 
-* Strong Buy: アナリスト 8人
-* Buy: アナリスト 12人
-* Hold: アナリスト 5人
-* Sell: アナリスト 2人
-* Strong Sell: アナリスト 1人
+* 強い買い: アナリスト 8人
+* 買い: アナリスト 12人
+* ホールド: アナリスト 5人
+* 売り: アナリスト 2人
+* 強い売り: アナリスト 1人
 
 **合計:** 重複を除くアナリスト 28人
 
+API レスポンスでは、該当するアナリストがいないカテゴリーは `aggregate_ratings` から省略されます。たとえば、その銘柄を「強い売り」と評価しているアナリストがいない場合、`strong_sell` キーは含まれません。
+
 <div id="step-5-calculating-the-consensus-rating-value">
-  ### ステップ5: コンセンサスレーティング値の計算
+  ### ステップ5: コンセンサスレーティング値の計算 {#step-5-calculating-the-consensus-rating-value}
 </div>
 
 コンセンサスレーティング値は、加重平均で計算されます。
@@ -86,7 +88,7 @@ Consensus Value = 3.86
 ```
 
 <div id="step-6-determining-the-consensus-rating">
-  ### ステップ 6: コンセンサス評価の判定
+  ### ステップ 6: コンセンサス評価の判定 {#step-6-determining-the-consensus-rating}
 </div>
 
 コンセンサス値は最も近い整数に四捨五入され、以下の評価にマッピングされます:
@@ -104,11 +106,11 @@ Consensus Value = 3.86
 ***
 
 <div id="display-options">
-  ## 表示設定
+  ## 表示設定 {#display-options}
 </div>
 
 <div id="standard-vs-simplified-ratings">
-  ### 標準レーティングと簡略レーティング
+  ### 標準レーティングと簡略レーティング {#standard-vs-simplified-ratings}
 </div>
 
 表示形式は次の 2 種類があります。
@@ -119,12 +121,12 @@ Consensus Value = 3.86
 
 **簡略 (3 区分) :**
 
-* Sell (Strong Sell と Sell をまとめたもの) 
+* Sell (Strong Sell と Sell をまとめたもの)
 * Hold
-* Buy (Buy と Strong Buy をまとめたもの) 
+* Buy (Buy と Strong Buy をまとめたもの)
 
 <div id="count-vs-percentage-display">
-  ### 件数表示と割合表示
+  ### 件数表示と割合表示 {#count-vs-percentage-display}
 </div>
 
 **件数表示:**
@@ -135,18 +137,18 @@ Consensus Value = 3.86
 
 **例:**
 
-* Buy: 71% (アナリスト20人) 
-* Hold: 18% (アナリスト5人) 
-* Sell: 11% (アナリスト3人) 
+* Buy: 71% (アナリスト20人)
+* Hold: 18% (アナリスト5人)
+* Sell: 11% (アナリスト3人)
 
 ***
 
 <div id="price-target-calculations">
-  ## 目標株価の計算
+  ## 目標株価の計算 {#price-target-calculations}
 </div>
 
 <div id="consensus-price-target">
-  ### コンセンサス目標株価
+  ### コンセンサス目標株価 {#consensus-price-target}
 </div>
 
 全アナリストの目標株価の平均値:
@@ -156,7 +158,7 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 ```
 
 <div id="low-and-high-price-targets">
-  ### 最低および最高目標株価
+  ### 最低および最高目標株価 {#low-and-high-price-targets}
 </div>
 
 * **最低目標株価:** すべてのアナリストの中で最も低い目標株価
@@ -167,38 +169,34 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 ***
 
 <div id="understanding-the-metrics">
-  ## 指標の概要
+  ## 指標の概要 {#understanding-the-metrics}
 </div>
 
-<div id="total-analyst-count-vs-unique-analyst-count">
-  ### アナリスト総数 vs. ユニークアナリスト数
-</div>
+### アナリスト総数 vs. ユニークアナリスト数 {#total-analyst-count-vs-unique-analyst-count}
 
-* **アナリスト総数:** 収集されたすべてのレーティング (同一アナリストからの複数レーティングを含む場合があります) 
-* **ユニークアナリスト数:** アナリストとファームの一意な組み合わせ数 (計算に使用) 
+* **アナリスト総数** (`total_analyst_count`): 対象となるレーティングの数です。銘柄のレーティングがその件数以上ある場合は、`pagesize` のウィンドウ (デフォルトは 50) の件数になります。同一アナリストからの複数レーティングを含む場合があります。
+* **ユニークアナリスト数** (`unique_analyst_count`): そのウィンドウ内におけるアナリストと証券会社の一意な組み合わせ数 (計算に使用)
 
 ユニーク数を用いることで、各アナリストの意見が一度だけカウントされ、より正確なコンセンサスが得られます。
 
 ***
 
 <div id="important-considerations">
-  ## 重要な考慮事項
+  ## 重要な考慮事項 {#important-considerations}
 </div>
 
-<div id="rating-freshness">
-  ### レーティングの最新性
-</div>
+### レーティングの最新性 {#rating-freshness}
 
-コンセンサス・レーティングは、最新のアナリストの見解を反映しています。**Updated At** タイムスタンプは、コンセンサスが最後に算出された時刻を示します。
+コンセンサスレーティングは、`pagesize` の範囲内における最新のアナリストの見解を反映しています。コンセンサスはレスポンスの生成時に最新のレーティングから算出され、レスポンスは最大 4 時間キャッシュされる場合があります。`updated_at` タイムスタンプが示すのは、最新のレーティングが公開された時刻ではなく、レスポンスが生成された時刻です。
 
 <div id="coverage-depth">
-  ### カバレッジの深さ
+  ### カバレッジの深さ {#coverage-depth}
 </div>
 
 コンセンサスレーティングは、より多くの異なるアナリストによる評価に基づいているほど信頼性が高くなります。担当アナリストが 3～5 名に満たない銘柄は、コンセンサスレーティングが相対的に不安定になる可能性があります。
 
 <div id="rating-distribution">
-  ### レーティング分布
+  ### レーティング分布 {#rating-distribution}
 </div>
 
 コンセンサスだけでなく、レーティングの分布にも目を向けてください。半数が Buy、半数が Sell の銘柄はコンセンサスとしては「Hold」になりますが、これはアナリスト間に大きな見解の相違があることを覆い隠してしまいます。
@@ -206,13 +204,13 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 ***
 
 <div id="example-calculation-walkthrough">
-  ## 計算例のウォークスルー
+  ## 計算例のウォークスルー {#example-calculation-walkthrough}
 </div>
 
 **XYZ Corporation** を題材に、計算の一連の手順を順を追って見ていきます。
 
 <div id="raw-data-10-analysts">
-  ### 元データ (アナリスト10名)
+  ### 元データ (アナリスト10名) {#raw-data-10-analysts}
 </div>
 
 | アナリスト | 会社 | レーティング | 目標株価 |
@@ -229,10 +227,10 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 | Analyst J | Credit Suisse | 強い買い | $168 |
 
 <div id="step-by-step-calculation">
-  ### ステップごとの計算
+  ### ステップごとの計算 {#step-by-step-calculation}
 </div>
 
-**1. アナリストを一意なものに絞り込み:** 10件すべてのレーティングがユニーク (10人のアナリストがそれぞれ1件ずつ評価) 
+**1. アナリストを一意なものに絞り込み:** 10件すべてのレーティングがユニーク (10人のアナリストがそれぞれ1件ずつ評価)
 
 **2. 件数を集計:**
 
@@ -258,63 +256,68 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 
 **6. 割合の内訳:**
 
-* Buy (買い) : 70% (Strong Buy (強い買い) 30% + Buy (買い) 40%) 
+* Buy (買い) : 70% (Strong Buy (強い買い) 30% + Buy (買い) 40%)
 * Hold (中立) : 20%
 * Sell (売り) : 10%
 
-<div id="final-consensus-rating-output">
-  ### 最終コンセンサスレーティングの出力
-</div>
+### 最終的なコンセンサス評価の出力 {#final-consensus-rating-output}
+
+API (`GET /api/v1/consensus-ratings`) は、この結果を次のように返します。
 
 ```json
 {
-  "consensusRating": "BUY",
-  "consensusRatingValue": 3.9,
-  "consensusPriceTarget": 153.30,
-  "priceTargetLow": 130,
-  "priceTargetHigh": 170,
-  "totalAnalysts": 10,
-  "uniqueAnalysts": 10,
-  "lastUpdated": "2026-01-16T10:30:00Z"
+  "aggregate_ratings": {
+    "strong_buy": 3,
+    "buy": 4,
+    "hold": 2,
+    "sell": 1
+  },
+  "aggregate_type": "number",
+  "low_price_target": 130,
+  "high_price_target": 170,
+  "consensus_price_target": 153.3,
+  "consensus_rating_val": 3.9,
+  "consensus_rating": "BUY",
+  "updated_at": "2026-01-16T10:30:00Z",
+  "total_analyst_count": 10,
+  "unique_analyst_count": 10
 }
 ```
 
+XYZ を強い売りと評価したアナリストはいないため、`aggregate_ratings` には `strong_sell` が含まれません。`aggregate_type=percentage` を指定すると、`aggregate_ratings` には件数ではなく整数のパーセンテージが格納されます。また、`simplify=true` を指定すると、`buy`、`hold`、`sell` の 3 区分のみが使用されます。
+
 ***
 
-<div id="frequently-asked-questions">
-  ## よくある質問
-</div>
+## よくある質問 {#frequently-asked-questions}
 
 <AccordionGroup>
   <Accordion title="合計アナリスト数とユニークアナリスト数が異なるのはなぜですか？">
-    同じ証券会社のアナリストがレーティングを複数回更新した場合、合計数にはそのすべての更新が含まれますが、計算には最新のもののみが使用されます (ユニーク数に反映されます) 。
+    アナリスト総数は、`pagesize` の範囲内にあるレーティングの数です。同じ証券会社のアナリストがその範囲内でレーティングを複数回更新した場合、アナリスト総数にはそのすべての更新が含まれますが、計算には最新のもののみが使用されます (ユニーク数に反映されます) 。
   </Accordion>
 
   <Accordion title="コンセンサスレーティングはどのくらいの頻度で更新されますか？">
-    コンセンサスレーティングは、新しいアナリストレーティングが公開されるか、既存のレーティングが更新されるたびに再計算されます。
+    コンセンサスは、レスポンスが生成されるたびに最新のレーティングから算出されます。レスポンスは最大 4 時間キャッシュされる場合があるため、新規または更新されたアナリストレーティングが反映されるまでに最大でその程度の時間がかかることがあります。
   </Accordion>
 
   <Accordion title="アナリストレーティングがない場合はどうなりますか？">
-    アナリストによるカバレッジがない場合、コンセンサスレーティングは算出できません。その銘柄にはコンセンサスデータは表示されません。
+    アナリストによるカバレッジがない場合、コンセンサス評価は算出できません。その銘柄にはコンセンサスデータは表示されません。
   </Accordion>
 
   <Accordion title="新しいアナリストレーティングがなくてもコンセンサスレーティングが変わることはありますか？">
-    いいえ。コンセンサスは、アナリストが新しいレーティングを出すか、既存のレーティングを更新したときにのみ変化します。
+    リクエストパラメータが同じであれば、コンセンサスは、アナリストが新しいレーティングを出すか、既存のレーティングを更新したときにのみ変化します。ただし、`pagesize` を変更すると対象となる直近のレーティング数が変わるため、新しいレーティングが公開されていなくてもコンセンサスが変わる場合があります。
   </Accordion>
 </AccordionGroup>
 
 ***
 
-<div id="related-endpoints">
-  ## 関連エンドポイント
-</div>
+## 関連エンドポイント {#related-endpoints}
 
 <CardGroup cols={2}>
-  <Card title="Consensus Ratings API" icon="chart-bar" href="/ja/api-reference/calendar-api/consensus_ratings/returns-analyst-ratings-consensus-data">
-    株式のコンセンサスレーティングデータを取得します
+  <Card title="Consensus Ratings API" icon="chart-bar" href="/ja/api-reference/calendar-api/get-consensus-ratings">
+    株式のコンセンサス評価データを取得
   </Card>
 
-  <Card title="Analyst Ratings API" icon="users" href="/ja/api-reference/calendar-api/ratings/returns-analyst-ratings-data">
-    個々のアナリストによるレーティングを取得します
+  <Card title="Analyst Ratings API" icon="users" href="/ja/api-reference/calendar-api/get-ratings">
+    個別のアナリストレーティングを取得
   </Card>
 </CardGroup>

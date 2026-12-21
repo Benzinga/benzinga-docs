@@ -4,15 +4,11 @@ description: "إعلانات الأرباح والنتائج المالية آن
 asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 ---
 
-<div id="overview">
-  ## نظرة عامة
-</div>
+## نظرة عامة {#overview}
 
 اشترك في إعلانات الأرباح لحظة صدورها وتلقَّ تحديثات فورية حول النتائج المالية للشركات، بما في ذلك ربحية السهم والإيرادات ومفاجآت الأرباح.
 
-<div id="key-features">
-  ### الميزات الأساسية
-</div>
+### الميزات الأساسية {#key-features}
 
 - **أرباح في الوقت الفعلي**: الحصول على تنبيهات فورية بإعلانات الأرباح عند حدوثها
 - **بيانات شاملة**: تتضمن ربحية السهم، والإيرادات، والتقديرات، والنتائج الفعلية، ومؤشرات مفاجأة الأرباح
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 - **فترات الأرباح**: تتبّع نتائج Q1 وQ2 وQ3 وQ4، ونتائج السنة الكاملة (FY)
 - **تقييمات الأهمية**: مقياس من 0 إلى 5 يوضّح مدى أهمية الحدث للسوق
 
-<div id="use-cases">
-  ### حالات الاستخدام
-</div>
+### حالات الاستخدام {#use-cases}
 
 - إنشاء تقاويم وتنبيهات أرباح في الوقت الفعلي
 - تتبّع مفاجآت الأرباح وأنماط التفوّق/الإخفاق مقابل التوقّعات
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 - إنشاء لوحات معلومات لموسم الأرباح
 - أتمتة استراتيجيات التداول بناءً على نتائج الأرباح
 
-<div id="quick-start">
-  ## البدء السريع
-</div>
+## البدء السريع {#quick-start}
 
 استخدم أداة اختبار ويب سوكيت التفاعلية أعلاه للاتصال واختبار البث في الوقت الفعلي.
 
-<div id="connection-url">
-  ### رابط الاتصال (URL)
-</div>
+### رابط الاتصال (URL) {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### معلمات الاستعلام
-</div>
+### معلمات الاستعلام {#query-parameters}
 
 | المعلمة | إلزامي | الوصف |
 |-----------|----------|-------------|
@@ -55,9 +43,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `tickers` | لا | قائمة من رموز التداول مفصولة بفواصل (مثلًا: `AAPL,MSFT`) |
 | `isins` | لا | قائمة من أرقام التعريف الدولية للأوراق المالية ISIN مفصولة بفواصل للتصفية |
 
-<div id="message-example">
-  ## مثال للرسالة
-</div>
+## مثال للرسالة {#message-example}
 
 ```json
 {
@@ -89,9 +75,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="key-fields">
-  ### الحقول الأساسية
-</div>
+### الحقول الأساسية {#key-fields}
 
 | الحقل | الوصف |
 |-------|-------------|
@@ -103,9 +87,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `revenue_est` | تقدير الإيرادات وفق إجماع المحللين |
 | `importance` | الأهمية في السوق (0-5، حيث 5 = الأعلى) |
 
-<div id="message-actions">
-  ### إجراءات الرسائل
-</div>
+### إجراءات الرسائل {#message-actions}
 
 | الإجراء | الوصف |
 |--------|-------------|
@@ -113,18 +95,14 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | تعديل بيانات الأرباح |
 | `deleted` / `Deleted` | إزالة الإعلان |
 
-<div id="interactive-commands">
-  ## أوامر تفاعلية
-</div>
+## أوامر تفاعلية {#interactive-commands}
 
 | الأمر | الوصف |
 |---------|-------------|
 | `ping` | إبقاء الاتصال مفتوحًا (يستجيب بـ `pong`) |
 | `replay` | إعادة عرض حتى آخر 100 رسالة مخزّنة |
 
-<div id="best-practices">
-  ## أفضل الممارسات
-</div>
+## أفضل الممارسات {#best-practices}
 
 - **إزالة التكرار**: استخدم الحقل `id` لمنع تكرار المعالجة
 - **تصفية الأهمية**: ركّز على الأرباح ذات الأهمية العالية (4–5) للتأثيرات الكبيرة في السوق

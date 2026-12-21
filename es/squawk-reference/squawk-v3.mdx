@@ -1,0 +1,466 @@
+---
+title: "Squawk v3"
+description: "Squawk es una transmisión en tiempo real que incluye titulares importantes, movimientos de precios y rumores a medida que se desarrollan las noticias, para ofrecer a traders e inversores la información de la forma más rápida y práctica."
+icon: clock-rotate-left
+---
+
+<Warning>
+  Squawk v3 quedará obsoleto. Use [Squawk v4](/es/squawk-reference/squawk-v4) para las nuevas integraciones y migre a v4 las integraciones existentes de v3.
+</Warning>
+
+## Conexión a Squawk {#connecting-to-squawk}
+
+Hay dos formas de conectarse a Squawk:
+
+* [Mediante WebRTC](#using-webrtc)
+* [Mediante RTP](#using-rtp)
+
+**Notas para WebRTC y RTP:**
+
+1. Se recomienda implementar un mecanismo de reconexión para el WebSocket. Resulta útil por si la conexión del socket se cae por cualquier motivo (por ejemplo, si internet deja de funcionar durante un par de minutos). Por lo tanto, añada una funcionalidad que intente reconectarse a intervalos regulares cuando el WebSocket se desconecte.
+
+2. El campo ID (id) de cada solicitud/mensaje es un string `UUID` único que se utiliza para coordinar los mensajes entre el cliente y el servidor a través de WebSocket.
+
+3. Cada respuesta a un mensaje enviado desde el cliente tendrá `Response` añadido al final del tipo del mensaje enviado. Por ejemplo, un mensaje de tipo `joinRoom` recibirá una respuesta de tipo `joinRoomResponse`.
+
+4. A continuación se muestra el formato de la respuesta de error genérica. Si se produce algún error en una solicitud enviada, recibirá la siguiente respuesta:
+
+```JSON
+{
+    "error": "Cannot join room PRO",
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a",
+    "type": "joinRoomResponse"
+}
+```
+
+Como se indicó anteriormente, el campo type indica la respuesta al mensaje enviado previamente.
+
+## Uso de WebRTC {#using-webrtc}
+
+Squawk está construido sobre WebRTC, por lo que es posible conectarse a él desde cualquier navegador compatible con WebRTC mediante los métodos estándar de la API de WebRTC. A continuación se indican los métodos que deberá implementar al desarrollar un cliente para conectarse a Squawk.
+
+* [Crear una conexión de socket](#create-a-socket-connection)
+* [Autenticarse](#authenticate)
+* [Unirse a una sala](#join-room)
+* [Crear conexiones entre pares](#create-peer-connections)
+* [Enviar candidatos ICE a los pares](#send-ice-candidate-to-peers)
+* [Notificaciones del servidor](#notifications-from-server)
+* [Mecanismo de ping/pong para mantener activo el WebSocket](#ping/pong-mechanism-to-keep-alive-the-web-socket)
+* [Cerrar sesión](#logout)
+
+### Crear una conexión de socket {#create-a-socket-connection}
+
+Primero, cree una conexión WebSocket con Squawk. La dirección WebSocket del servicio WebRTC de Benzinga Squawk es:
+
+**Dirección si se usa una clave de API**
+
+wss://squawk.benzinga.com/squawk
+
+**Dirección si se usa JWT**
+
+wss://squawk.benzinga.com/webrtc
+
+### Autenticación {#authenticate}
+
+Hay varias formas de autenticarse:
+
+Con una clave de API
+Una vez creada la conexión de socket, autentíquese con su `apikey`.
+
+```JSON
+{
+    "apikey": "YOUR_API_KEY",    
+    "role": "viewer",
+    "type": "auth",
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a"
+}
+```
+
+**Nota:** Si aún no tiene una clave de API (apikey), póngase en contacto con el equipo de licencias de Benzinga. Este proceso se realiza una sola vez. Guarde esta clave de API en un lugar seguro.
+
+**Uso de JWT**
+Las API de Benzinga admiten la autenticación mediante JWT (JSON Web Token) asimétrico.
+
+Para autenticarse mediante JWT, envíe el token en un parámetro de consulta al abrir la conexión WebSocket. El pseudocódigo para conectarse (y autenticarse) sería el siguiente:
+
+```
+socket.connect("wss://squawk.benzinga.com/webrtc?jwt=<jwt_token>")
+```
+
+Con JWT no es necesario enviar un mensaje de autenticación aparte, ya que el token incluye todas las propiedades necesarias. Asegúrese de enviar un uuid único en el campo `sub` del JWT para identificar a cada usuario.
+
+Consulte https://github.com/Benzinga/jwt para obtener más información sobre el token JWT de Benzinga. Para usar JWT, deberá facilitar a Benzinga la ubicación/endpoint donde se aloja su clave pública, desde donde nuestro servicio de autenticación podrá descargarla mediante el ID de clave. Por el momento, se trata de un proceso manual que se realiza una sola vez.
+
+Si la autenticación y la conexión se realizan correctamente, debería recibir la siguiente respuesta:
+
+```JSON
+{
+    "iceServers": [{
+        "urls": "turn:turnserver.benzinga.com:443",
+        "username": "1567755301:XQbpzZ0YzltGon1q6paqbfensmE\u003d",
+        "credential": "JfJBS295kI/5pjCQgGGJDgHv9ms\u003d"
+    }],
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a",
+    "type": "authResponse"
+}
+```
+
+Se necesitarán los datos del servidor ICE para compartir u obtener candidatos ICE.
+
+### Unirse a la sala {#join-room}
+
+Una vez que haya recibido los datos de `iceServers`, la autenticación habrá finalizado. A continuación, envíe la solicitud (mensaje) para unirse a la sala. El nombre de la sala para las transmisiones de Benzinga es `PRO`. Ejemplo del formato de la solicitud para unirse a la sala:
+
+```JSON
+{
+    "room": "PRO",
+    "type": "joinRoom",
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870"
+}
+```
+
+Si te unes a la sala correctamente, solo deberías recibir como respuesta el mismo id de mensaje, sin ningún error. Si la operación se completa correctamente, debes crear una sala en el lado del cliente.
+
+```JSON
+{
+    "existingPresenters": [{
+        "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    }, {
+        "userId": "5e7631ab-d88b-ec1c-1f14-55753629f80d:b:3db50b88-4181-4914-abcb-5e9c0624d86b",
+        "username": "Benzinga Newsdesk"
+    }],
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870",
+    "type": "joinRoomResponse"
+}
+```
+
+`existingPresenters` representa los emisores que están transmitiendo en ese momento.
+
+### Crear conexiones entre pares {#create-peer-connections}
+
+Agrega todos los `existingPresenters` recibidos en la respuesta de `joinRoom` como participantes de la sala y crea una conexión entre pares con cada uno de los presentadores para empezar a escucharlos. Para crear una conexión entre pares, envía la oferta SDP de cada participante/presentador mediante la solicitud `receiveMedia`. Ten en cuenta que la oferta SDP solo debe contener atributos de audio (sin atributos de video) y debe ser de solo recepción (`a=recvonly`). Es decir, no podrás enviar nada y solo recibirás audio de squawk.
+
+Este es un ejemplo de `receiveMedia` (oferta SDP) para una conexión entre pares:
+
+```JSON
+{
+    "id": "ec187479-89e4-433e-8390-575291288733",
+    "sdpOffer": "v=0\r\no=- 5975111135793907654 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=msid-semantic: WMS\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 103 104 9 0 8 106 105 13 110 112 113 126\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:phkg\r\na=ice-pwd:qqytnmYqdtsMsw9IUHT/amGV\r\na=ice-options:trickle\r\na=fingerprint:sha-256 36:CB:7C:70:0A:94:F1:87:7B:BE:D3:5C:1F:F6:65:2D:7B:2B:E6:49:DC:EF:C9:63:7F:7B:1D:EE:03:A3:0A:62\r\na=setup:actpass\r\na=mid:0\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=extmap:5 urn:ietf:params:rtp-hdrext:sdes:rtp-stream-id\r\na=extmap:6 urn:ietf:params:rtp-hdrext:sdes:repaired-rtp-stream-id\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=rtcp-fb:111 transport-cc\r\na=fmtp:111 minptime=10;useinbandfec=1\r\na=rtpmap:103 ISAC/16000\r\na=rtpmap:104 ISAC/32000\r\na=rtpmap:9 G722/8000\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=rtpmap:106 CN/32000\r\na=rtpmap:105 CN/16000\r\na=rtpmap:13 CN/8000\r\na=rtpmap:110 telephone-event/48000\r\na=rtpmap:112 telephone-event/32000\r\na=rtpmap:113 telephone-event/16000\r\na=rtpmap:126 telephone-event/8000\r\n",
+    "type": "receiveMedia",
+    "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7"
+}
+```
+
+`userid` es el que proviene de `existingPresenters`. Si la negociación se completa correctamente, deberías recibir la siguiente respuesta SDP con el mismo ID:
+
+```JSON
+{
+    "sdpAnswer": "v\u003d0\r\no\u003d- 3797240063 3797240063 IN IP4 0.0.0.0\r\ns\u003dKurento Media Server\r\nc\u003dIN IP4 0.0.0.0\r\nt\u003d0 0\r\na\u003dmsid-semantic: WMS\r\na\u003dgroup:BUNDLE 0\r\nm\u003daudio 1 UDP/TLS/RTP/SAVPF 111 0\r\na\u003dextmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na\u003dsendonly\r\na\u003dmid:0\r\na\u003drtcp:9 IN IP4 0.0.0.0\r\na\u003drtpmap:111 opus/48000/2\r\na\u003drtpmap:0 PCMU/8000\r\na\u003dsetup:active\r\na\u003drtcp-mux\r\na\u003dfmtp:111 minptime\u003d10;useinbandfec\u003d1\r\na\u003dssrc:1502564752 cname:user3841312702@host-b8fb6ab5\r\na\u003dice-ufrag:kF3q\r\na\u003dice-pwd:/iwrTllaUFawOxIap1eRQz\r\na\u003dfingerprint:sha-256 B1:4C:EB:B5:9D:ED:68:D6:DE:EC:EE:41:B9:CC:62:12:27:EE:7A:F4:46:B6:2A:E8:73:64:C0:A4:C9:35:51:08\r\n",
+    "id": "ec187479-89e4-433e-8390-575291288733",
+    "type": "receiveMediaResponse"
+}
+```
+
+Procese la respuesta SDP recibida con la conexión entre pares (peer connection). Si se produce algún error, rechace la conexión.
+
+Si desea obtener más información sobre la negociación y el formato de SDP, consulte este excelente artículo de blog: https://www.kurento.org/blog/rtp-i-intro-rtp-and-sdp#sdp
+
+### Enviar el candidato ICE a los pares {#send-ice-candidate-to-peers}
+
+Formato típico de la solicitud/mensaje para enviar el `iceCandidate` desde el par de cada participante:
+
+```JSON
+{
+    "candidate": {
+        "candidate": "candidate:2561942037 1 udp 2113937151 4ae3ff30-68c5-4a75-9814-c79b1a0ae577.local 53234 typ host generation 0 ufrag F9Mq network-cost 999",
+        "sdpMLineIndex": 0,
+        "sdpMid": "0"
+    },
+    "id": "e9b93555-98fb-40a6-8594-aaea473cf2b6",
+    "type": "iceCandidate",
+    "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7"
+}
+```
+
+Respuesta:
+
+```JSON
+{    
+    "id": "e9b93555-98fb-40a6-8594-aaea473cf2b6",
+    "type": "iceCandidateResponse"
+}
+```
+
+### Notificaciones del servidor {#notifications-from-server}
+
+Agregue un controlador para los siguientes tipos de mensajes/notificaciones que enviará el servidor de squawk.
+
+* **newPresenterArrived**
+
+Indica que se ha unido un nuevo presentador/emisor. Agregue el nuevo presentador creando una nueva conexión entre pares. Un mensaje `newPresenterArrived` típico tiene el siguiente aspecto:
+
+```JSON
+{
+    "user": {
+        "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    },
+    "type": "newPresenterArrived"
+}
+```
+
+Al recibir esta notificación, crea un nuevo participante y sigue los pasos para [crear un peer](#create-peer-connections) y [compartir los candidatos ICE](#send-ice-candidate-to-peers) a fin de empezar a recibir audio.
+
+```JSON
+{
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+    "candidate": {
+        "candidate": "candidate:2 2 TCP 1015021822 172.17.0.2 9 typ host tcptype active",
+        "sdpMid": "0",
+        "sdpMLineIndex": 0
+    },
+    "type": "iceCandidate"
+}
+```
+
+A partir del `userId`, puedes asociar el `iceCandidate` con el emisor/participante existente.
+
+* **presenterLeft**
+
+Al recibir esta notificación, cierra la conexión entre pares y elimina de la sala al emisor/participante identificado por el `userId` recibido en el mensaje. Un mensaje `presenterLeft` típico tiene el siguiente formato:
+
+```JSON
+{
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+    "type": "presenterLeft"
+}
+```
+
+* **mediaOverride**
+
+Indica que este usuario ha iniciado la reproducción desde otra sesión (es posible que haya iniciado sesión desde otro navegador o cliente). En ese caso, descarte todas las conexiones entre pares (conexiones entre pares) y desconéctese de esta sesión. El mensaje `mediaOverride` tendrá el siguiente formato:
+
+```JSON
+{
+    "type": "mediaOverride"
+}
+```
+
+### Mecanismo Ping/Pong para mantener activo el WebSocket {#pingpong-mechanism-to-keep-alive-the-web-socket}
+
+Implementa el envío de mensajes `ping` a intervalos regulares para mantener activa la conexión WebSocket. Un intervalo de entre 25 y 30 segundos debería ser suficiente. Formato de la solicitud de ping:
+
+```JSON
+{
+    "type": "ping",
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13"
+}
+```
+
+En la respuesta, simplemente debería recibir el mismo `id`:
+
+```JSON
+{
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13",
+    "type": "pingResponse"
+}
+```
+
+### Cierre de sesión {#logout}
+
+Envía el mensaje de cierre de sesión cuando quieras dejar de escuchar o cuando finalice la sesión de tu aplicación contenedora. La solicitud o el mensaje de cierre de sesión debe tener este formato:
+
+```JSON
+{
+    "type": "logout",
+    "id": "9461455c-6f4b-438d-b182-72cc2304521d"
+}
+```
+
+## Uso de RTP {#using-rtp}
+
+Squawk también admite streaming RTP, lo que puede resultar útil si desea retransmitir desde su servidor multimedia o para cualquier otro fin específico de RTP. Para conectarse a RTP de Squawk, implemente el siguiente mecanismo.
+
+* [Crear una conexión de socket](#create-a-socket-connection-2)
+* [Autenticarse](#authenticate-2)
+* [Negociación SDP](#sdp-negotiation)
+* [Cerrar sesión](#logout-2)
+* [Notificaciones](#notifications)
+* [Mecanismo Ping/Pong](#ping/pong-mechanism)
+
+Para ver una implementación de ejemplo de un receptor RTP, consulte https://github.com/Benzinga/benzinga-squawk-client. Es posible que haya más de un emisor activo al mismo tiempo. En ese caso, habrá varios flujos, uno por cada emisor. Por ello, mantenga unos 5 puertos abiertos para los flujos RTP entrantes y configúrelos como se muestra en el ejemplo `rtp-receiver`. Con 5 puertos abiertos es más que suficiente.
+
+### Crear una conexión de socket {#create-a-socket-connection-2}
+
+Al igual que en WebRTC, en RTP la autenticación, el acceso a la sala, la negociación SDP y el resto del intercambio de mensajes se realizan a través de WebSocket. Por lo tanto, primero debe conectarse al WebSocket. La dirección WebSocket del servicio RTP de Benzinga Squawk es:
+
+```
+wss://squawk.benzinga.com/rtp
+```
+
+### Autenticación {#authenticate-2}
+
+Por el momento, squawk solo admite la autenticación mediante clave de API para RTP.
+
+**Uso de la clave de API**
+Una vez establecida la conexión del socket, autentíquese con su `apikey`.
+
+```JSON
+{
+    "id": "70572814-8ebb-11ea-b9d9-8bb3db575e99",
+    "role": "rtpreceiver",
+    "type": "auth",
+    "apikey": "YOUR_API_KEY"
+}
+```
+
+Respuesta:
+
+```JSON
+{
+    "id": "70572814-8ebb-11ea-b9d9-8bb3db575e99",
+    "type": "authResponse"
+}
+```
+
+**Nota:** Para obtener la apiKey, póngase en contacto con el equipo de licencias de Benzinga. Este proceso solo se realiza una vez. Guarde esta clave de API en un lugar seguro.
+
+**Unirse a la sala**
+Una vez autenticado, envíe la solicitud o el mensaje para unirse a la sala. El nombre de la sala para las transmisiones de Benzinga es `PRO`. Ejemplo del formato de la solicitud para unirse a la sala:
+
+```JSON
+{
+    "room": "PRO",
+    "type": "joinRoom",
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870"
+}
+```
+
+Si la unión a la sala se realiza correctamente, deberías recibir en la respuesta el mismo id de mensaje y ningún error. En ese caso, debes crear una sala en el lado del cliente.
+
+```JSON
+{
+    "existingPresenters": [{
+        "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    }, {
+        "userId": "5e7631ab-d88b-ec1c-1f14-55753629f80d:b:3db50b88-4181-4914-abcb-5e9c0624d86b",
+        "username": "Benzinga Newsdesk"
+    }],
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870",
+    "type": "joinRoomResponse"
+}
+```
+
+`existingPresenters` representa los emisores activos en ese momento. Por lo tanto, si ya hay emisores activos, debes iniciar la negociación SDP con cada uno de ellos para recibir el flujo de audio.
+
+### Negociación SDP {#sdp-negotiation}
+
+Negocie la oferta SDP con cada emisor mediante el `userId` recibido en el objeto presenter. A continuación se muestra un ejemplo del formato:
+
+```JSON
+{
+    "id": "ddd8a81e-8ec0-11ea-96a6-6339b9e47143",
+    "type": "receiveMedia",
+    "sdpOffer": "v=0\nt=0 0\nm=audio 8447 RTP/AVP 98\nc=IN IP4 127.0.0.1\na=recvonly\na=rtpmap:98 opus/48000/2\na=fmtp:98 stereo=0; sprop-stereo=0; useinbandfec=1",
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7"
+}
+```
+
+Algunas referencias sobre SDP: [Resumen rápido de los campos de SDP](https://en.wikipedia.org/wiki/Session_Description_Protocol) [RTP y SDP](https://www.kurento.org/blog/rtp-i-intro-rtp-and-sdp#sdp)
+
+Ejemplo de oferta SDP:
+
+```
+v=0
+t=0 0
+m=audio 8449 RTP/AVP 98
+c=IN IP4 127.0.0.1
+a=recvonly
+a=rtpmap:98 opus/48000/2
+a=fmtp:98 stereo=0; sprop-stereo=0; useinbandfec=1
+```
+
+**Tenga en cuenta que, para recibir el flujo RTP en su extremo, debe disponer de una IP:puerto de acceso público**. Como se indicó anteriormente, debe crear un grupo de 4-5 puertos abiertos y utilizarlos al generar la oferta SDP para un emisor. Por ejemplo, en la oferta SDP anterior, el puerto es `8449`. Además, cuando el emisor se desconecte y finalice la sesión de streaming, debe devolver la IP utilizada al grupo para usarla la próxima vez.
+
+Si la negociación se realiza correctamente, debería obtener la siguiente respuesta:
+
+```
+{
+    "sdpAnswer": "v\u003d0\r\no\u003d- 3797665759 3797665759 IN IP4 172.17.0.2\r\ns\u003dKurento Media Server\r\nc\u003dIN IP4 172.17.0.2\r\nt\u003d0 0\r\nm\u003daudio 18256 RTP/AVP 98\r\na\u003dsendonly\r\na\u003drtpmap:98 opus/48000/2\r\na\u003dfmtp:98 stereo\u003d0; sprop-stereo\u003d0; useinbandfec\u003d1\r\na\u003dssrc:2434529108 cname:user523588678@host-17c9a160\r\na\u003drtcp:18257\r\n",
+    "id": "ddd8a81e-8ec0-11ea-96a6-6339b9e47143",
+    "type": "receiveMediaResponse"
+}
+```
+
+`sdpAnswer` puede resultarle útil si quiere retransmitir el flujo mediante WebRTC a través de un servidor multimedia propio. Si no es así, simplemente ignórelo. Llegados a este punto, tras completar correctamente la negociación SDP, debería empezar a recibir el flujo de audio RTP de Squawk.
+
+### Cierre de sesión {#logout-2}
+
+Envía el mensaje de cierre de sesión cuando quieras dejar de recibir el flujo RTP
+
+```JSON
+{
+    "type": "logout",
+    "id": "9461455c-6f4b-438d-b182-72cc2304521d"
+}
+```
+
+Lo ideal es enviar un mensaje de cierre de sesión a Squawk antes de cerrar o detener tu aplicación.
+
+### Notificaciones {#notifications}
+
+Gestione los siguientes tipos de mensajes/notificaciones que envía el servidor de squawk.
+
+* **newPresenterArrived**
+
+Indica que se ha unido un nuevo presentador/emisor.
+
+```JSON
+{
+    "user": {
+        "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    },
+    "type": "newPresenterArrived"
+}
+```
+
+Al recibir esta notificación, inicie la [negociación SDP](#sdp-negotiation) para recibir el flujo RTP de este emisor.
+
+* **presenterLeft**
+
+Indica que el presentador/emisor ha salido y la transmisión se ha detenido. Por lo tanto, al recibir esta notificación, debe cortar el flujo RTP y devolver el puerto asociado al grupo de puertos libres para que pueda reutilizarse en el siguiente flujo entrante. Un mensaje `presenterLeft` típico tiene el siguiente formato:
+
+```JSON
+{
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+    "type": "presenterLeft"
+}
+```
+
+### mediaOverride {#mediaoverride}
+
+Esta es la notificación que Squawk envía al cliente WebSocket cuando inicias sesión desde otra sesión (en otro lugar) con la misma clave de API.
+
+```
+{
+    "type": "mediaOverride"
+}
+```
+
+Lo más recomendable es cerrar la conexión del socket en la sesión actual al recibir la notificación de anulación de medios.
+
+### Mecanismo Ping/Pong {#pingpong-mechanism}
+
+Al igual que con un socket WebRTC, envía mensajes `ping` a intervalos regulares para mantener activa la conexión WebSocket. Un intervalo de 25 a 30 segundos debería bastar. Formato de la solicitud de ping:
+
+```JSON
+{
+    "type": "ping",
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13"
+}
+```
+
+Si utilizas una biblioteca de WebSocket, es posible que ya incluya este mecanismo; en ese caso, no es necesario que implementes el envío de mensajes ping.

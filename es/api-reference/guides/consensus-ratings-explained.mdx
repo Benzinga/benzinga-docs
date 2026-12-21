@@ -4,28 +4,26 @@ description: "Aprende cómo Benzinga calcula las calificaciones de consenso a pa
 ---
 
 <div id="overview">
-  ## Descripción general
+  ## Descripción general {#overview}
 </div>
 
 Las calificaciones de consenso ofrecen una visión consolidada del sentimiento de los analistas sobre una acción, al combinar las calificaciones individuales de los analistas en una métrica única y fácil de entender. Esta guía explica cómo calculamos las calificaciones de consenso para ayudarle a tomar decisiones de inversión con fundamento.
 
 <div id="how-consensus-ratings-are-calculated">
-  ## Cómo se calculan las recomendaciones de consenso
+  ## Cómo se calculan las recomendaciones de consenso {#how-consensus-ratings-are-calculated}
 </div>
 
-<div id="step-1-collecting-analyst-ratings">
-  ### Paso 1: Recopilación de calificaciones de analistas
-</div>
+### Paso 1: Recopilación de recomendaciones de los analistas {#step-1-collecting-analyst-ratings}
 
-Recopilamos todas las calificaciones de analistas disponibles para una acción determinada. Cada calificación incluye:
+Tomamos las recomendaciones de los analistas más recientes de una acción determinada. De forma predeterminada, el cálculo utiliza las **50 calificaciones más recientes**; puede modificarlo con el parámetro de consulta `pagesize`. Dado que la ventana abarca un número fijo de calificaciones, un valor mayor de `pagesize` se remonta más atrás en el tiempo y puede alterar el resultado. Cada calificación incluye:
 
 * **Nombre del analista** y **Nombre de la firma**
-* **Calificación** (p. ej., Strong Buy, Buy, Hold, Sell, Strong Sell)
+* **Calificación** (p. ej., compra fuerte, compra, mantener, venta, venta fuerte)
 * **Precio objetivo** - El precio de la acción proyectado por el analista
 * **Fecha de actualización** - Cuándo se emitió la calificación
 
 <div id="step-2-filtering-for-unique-analysts">
-  ### Paso 2: Filtrado de analistas únicos
+  ### Paso 2: Filtrado de analistas únicos {#step-2-filtering-for-unique-analysts}
 </div>
 
 Para garantizar la precisión y evitar contar dos veces, solo incluimos la **calificación más reciente** de cada combinación única de analista y firma.
@@ -37,7 +35,7 @@ Para garantizar la precisión y evitar contar dos veces, solo incluimos la **cal
 </Note>
 
 <div id="step-3-categorizing-ratings">
-  ### Paso 3: Clasificación de recomendaciones
+  ### Paso 3: Clasificación de recomendaciones {#step-3-categorizing-ratings}
 </div>
 
 Las recomendaciones de los analistas se agrupan en cinco categorías estándar:
@@ -51,7 +49,7 @@ Las recomendaciones de los analistas se agrupan en cinco categorías estándar:
 | **Compra fuerte** | 5 |
 
 <div id="step-4-aggregating-ratings">
-  ### Paso 4: Agrupar las calificaciones
+  ### Paso 4: Agrupar las calificaciones {#step-4-aggregating-ratings}
 </div>
 
 Contamos cuántos analistas entran en cada categoría.
@@ -66,8 +64,10 @@ Contamos cuántos analistas entran en cada categoría.
 
 **Total:** 28 analistas únicos
 
+En la respuesta de la API, las categorías sin analistas no se incluyen en `aggregate_ratings`. Por ejemplo, si ningún analista califica la acción como venta fuerte, la clave `strong_sell` no aparece.
+
 <div id="step-5-calculating-the-consensus-rating-value">
-  ### Paso 5: Calcular el valor de la calificación de consenso
+  ### Paso 5: Calcular el valor de la calificación de consenso {#step-5-calculating-the-consensus-rating-value}
 </div>
 
 El valor de la calificación de consenso se calcula como un promedio ponderado:
@@ -86,7 +86,7 @@ Consensus Value = 3.86
 ```
 
 <div id="step-6-determining-the-consensus-rating">
-  ### Paso 6: Determinar la calificación de consenso
+  ### Paso 6: Determinar la calificación de consenso {#step-6-determining-the-consensus-rating}
 </div>
 
 El valor de consenso se redondea al entero más cercano y se asigna una calificación:
@@ -104,11 +104,11 @@ El valor de consenso se redondea al entero más cercano y se asigna una califica
 ***
 
 <div id="display-options">
-  ## Opciones de visualización
+  ## Opciones de visualización {#display-options}
 </div>
 
 <div id="standard-vs-simplified-ratings">
-  ### Calificaciones estándar vs. simplificadas
+  ### Calificaciones estándar vs. simplificadas {#standard-vs-simplified-ratings}
 </div>
 
 Ofrecemos dos formatos de presentación:
@@ -124,7 +124,7 @@ Ofrecemos dos formatos de presentación:
 * Compra (combina Compra + Compra fuerte)
 
 <div id="count-vs-percentage-display">
-  ### Recuento frente a porcentaje
+  ### Recuento frente a porcentaje {#count-vs-percentage-display}
 </div>
 
 **Recuento:**
@@ -142,11 +142,11 @@ Muestra la proporción de analistas en cada categoría, redondeada a porcentajes
 ***
 
 <div id="price-target-calculations">
-  ## Cálculo del precio objetivo
+  ## Cálculo del precio objetivo {#price-target-calculations}
 </div>
 
 <div id="consensus-price-target">
-  ### Precio objetivo de consenso
+  ### Precio objetivo de consenso {#consensus-price-target}
 </div>
 
 La media de todos los precios objetivo de los analistas:
@@ -156,7 +156,7 @@ PO Consenso = Suma de todos los Precios Objetivo / Número de Analistas
 ```
 
 <div id="low-and-high-price-targets">
-  ### Precios objetivo mínimo y máximo
+  ### Precios objetivo mínimo y máximo {#low-and-high-price-targets}
 </div>
 
 * **Precio objetivo mínimo:** El precio objetivo más bajo entre todos los analistas
@@ -167,38 +167,34 @@ Estos valores definen un rango que refleja el espectro de expectativas de los an
 ***
 
 <div id="understanding-the-metrics">
-  ## Cómo interpretar las métricas
+  ## Cómo interpretar las métricas {#understanding-the-metrics}
 </div>
 
-<div id="total-analyst-count-vs-unique-analyst-count">
-  ### Recuento total de analistas vs. recuento único de analistas
-</div>
+### Recuento total de analistas vs. recuento único de analistas {#total-analyst-count-vs-unique-analyst-count}
 
-* **Recuento total de analistas:** Todas las calificaciones recopiladas (puede incluir múltiples calificaciones del mismo analista)
-* **Recuento único de analistas:** El número de combinaciones únicas analista–firma (empleado para los cálculos)
+* **Recuento total de analistas** (`total_analyst_count`): El número de calificaciones consideradas, que corresponde a la ventana de `pagesize` (50 de forma predeterminada) cuando la acción tiene al menos esa cantidad de calificaciones. Puede incluir múltiples calificaciones del mismo analista.
+* **Recuento único de analistas** (`unique_analyst_count`): El número de combinaciones únicas analista–firma dentro de esa ventana (empleado para los cálculos)
 
 El recuento único garantiza que la opinión de cada analista se cuente solo una vez, lo que proporciona un consenso más preciso.
 
 ***
 
 <div id="important-considerations">
-  ## Consideraciones importantes
+  ## Consideraciones importantes {#important-considerations}
 </div>
 
-<div id="rating-freshness">
-  ### Actualización de las calificaciones
-</div>
+### Actualización de las calificaciones {#rating-freshness}
 
-Las calificaciones de consenso reflejan las opiniones más recientes de los analistas. La marca de tiempo **Updated At** indica cuándo se calculó por última vez el consenso.
+Las recomendaciones de consenso reflejan las opiniones más recientes de los analistas dentro de la ventana de `pagesize`. El consenso se calcula a partir de las calificaciones más recientes en el momento de generar la respuesta, y las respuestas pueden almacenarse en caché durante un máximo de 4 horas. La marca de tiempo `updated_at` indica cuándo se generó la respuesta, no cuándo se publicó la calificación más reciente.
 
 <div id="coverage-depth">
-  ### Profundidad de cobertura
+  ### Profundidad de cobertura {#coverage-depth}
 </div>
 
 Las calificaciones de consenso son más fiables cuando se basan en un mayor número de analistas distintos. Las acciones con cobertura limitada de analistas (por debajo de 3‑5 analistas) pueden tener calificaciones de consenso menos estables.
 
 <div id="rating-distribution">
-  ### Distribución de recomendaciones
+  ### Distribución de recomendaciones {#rating-distribution}
 </div>
 
 Presta atención a la distribución de las recomendaciones, no solo al consenso. Una acción con 50% de recomendaciones de Compra y 50% de recomendaciones de Venta tendrá un consenso de &quot;Mantener&quot;, pero esto oculta un desacuerdo significativo entre los analistas.
@@ -206,13 +202,13 @@ Presta atención a la distribución de las recomendaciones, no solo al consenso.
 ***
 
 <div id="example-calculation-walkthrough">
-  ## Ejemplo de cálculo paso a paso
+  ## Ejemplo de cálculo paso a paso {#example-calculation-walkthrough}
 </div>
 
 Veamos un ejemplo completo con **XYZ Corporation**:
 
 <div id="raw-data-10-analysts">
-  ### Datos en bruto (10 analistas)
+  ### Datos en bruto (10 analistas) {#raw-data-10-analysts}
 </div>
 
 | Analista | Firma | Recomendación | Precio objetivo |
@@ -229,7 +225,7 @@ Veamos un ejemplo completo con **XYZ Corporation**:
 | Analista J | Credit Suisse | Compra fuerte | $168 |
 
 <div id="step-by-step-calculation">
-  ### Cálculo paso a paso
+  ### Cálculo paso a paso {#step-by-step-calculation}
 </div>
 
 **1. Filtrar por analistas únicos:** Las 10 calificaciones son distintas (se usan 10 analistas)
@@ -262,59 +258,64 @@ Veamos un ejemplo completo con **XYZ Corporation**:
 * Mantener: 20%
 * Vender: 10%
 
-<div id="final-consensus-rating-output">
-  ### Salida de la calificación de consenso definitiva
-</div>
+### Resultado final de la recomendación de consenso {#final-consensus-rating-output}
+
+La API (`GET /api/v1/consensus-ratings`) devolvería este resultado así:
 
 ```json
 {
-  "consensusRating": "BUY",
-  "consensusRatingValue": 3.9,
-  "consensusPriceTarget": 153.30,
-  "priceTargetLow": 130,
-  "priceTargetHigh": 170,
-  "totalAnalysts": 10,
-  "uniqueAnalysts": 10,
-  "lastUpdated": "2026-01-16T10:30:00Z"
+  "aggregate_ratings": {
+    "strong_buy": 3,
+    "buy": 4,
+    "hold": 2,
+    "sell": 1
+  },
+  "aggregate_type": "number",
+  "low_price_target": 130,
+  "high_price_target": 170,
+  "consensus_price_target": 153.3,
+  "consensus_rating_val": 3.9,
+  "consensus_rating": "BUY",
+  "updated_at": "2026-01-16T10:30:00Z",
+  "total_analyst_count": 10,
+  "unique_analyst_count": 10
 }
 ```
 
+Como ningún analista otorgó a XYZ una calificación de venta fuerte, `strong_sell` no aparece en `aggregate_ratings`. Con `aggregate_type=percentage`, `aggregate_ratings` contiene porcentajes enteros en lugar de recuentos, y con `simplify=true` solo utiliza `buy`, `hold` y `sell`.
+
 ***
 
-<div id="frequently-asked-questions">
-  ## Preguntas frecuentes
-</div>
+## Preguntas frecuentes {#frequently-asked-questions}
 
 <AccordionGroup>
   <Accordion title="¿Por qué pueden diferir los conteos totales y únicos de analistas?">
-    Si un analista de la misma firma actualiza su calificación varias veces, el conteo total incluye todas las ocasiones, pero solo la más reciente se utiliza en los cálculos (reflejado en el conteo único).
+    El conteo total es el número de calificaciones dentro de la ventana de `pagesize`. Si un analista de la misma firma actualiza su calificación varias veces dentro de esa ventana, el conteo total incluye todas las ocasiones, pero solo la más reciente se utiliza en los cálculos (reflejado en el conteo único).
   </Accordion>
 
-  <Accordion title="¿Con qué frecuencia se actualizan las calificaciones de consenso?">
-    Las calificaciones de consenso se recalculan cada vez que se publican nuevas calificaciones de analistas o se actualizan las existentes.
+  <Accordion title="¿Con qué frecuencia se actualizan las recomendaciones de consenso?">
+    El consenso se calcula a partir de las calificaciones más recientes cada vez que se genera una respuesta. Las respuestas pueden almacenarse en caché hasta 4 horas, por lo que una calificación de analista nueva o actualizada puede tardar hasta ese tiempo en aparecer.
   </Accordion>
 
-  <Accordion title="¿Qué sucede si no hay calificaciones de analistas?">
-    Sin cobertura de analistas, no se puede calcular una calificación de consenso. La acción no mostrará datos de consenso.
+  <Accordion title="¿Qué sucede si no hay recomendaciones de los analistas?">
+    Sin cobertura de analistas, no se puede calcular una recomendación de consenso. La acción no mostrará datos de consenso.
   </Accordion>
 
-  <Accordion title="¿Puede cambiar la calificación de consenso sin nuevas calificaciones de analistas?">
-    No. El consenso solo cambia cuando los analistas emiten nuevas calificaciones o actualizan las existentes.
+  <Accordion title="¿Puede cambiar la recomendación de consenso sin nuevas recomendaciones de los analistas?">
+    Con los mismos parámetros de solicitud, el consenso solo cambia cuando los analistas emiten nuevas calificaciones o actualizan las existentes. Cambiar `pagesize` modifica cuántas calificaciones recientes se incluyen, por lo que puede alterar el consenso aunque no se hayan publicado nuevas calificaciones.
   </Accordion>
 </AccordionGroup>
 
 ***
 
-<div id="related-endpoints">
-  ## Endpoints relacionados
-</div>
+## Endpoints relacionados {#related-endpoints}
 
 <CardGroup cols={2}>
-  <Card title="API de Calificaciones de Consenso" icon="chart-bar" href="/es/api-reference/calendar-api/consensus_ratings/returns-analyst-ratings-consensus-data">
-    Obtener datos de calificaciones de consenso para acciones
+  <Card title="API de Recomendaciones de Consenso" icon="chart-bar" href="/es/api-reference/calendar-api/get-consensus-ratings">
+    Obtener datos de recomendaciones de consenso para acciones
   </Card>
 
-  <Card title="API de Calificaciones de Analistas" icon="users" href="/es/api-reference/calendar-api/ratings/returns-analyst-ratings-data">
-    Obtener las calificaciones individuales de los analistas
+  <Card title="API de Recomendaciones de los Analistas" icon="users" href="/es/api-reference/calendar-api/get-ratings">
+    Obtener las recomendaciones individuales de los analistas
   </Card>
 </CardGroup>

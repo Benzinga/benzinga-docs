@@ -3,27 +3,21 @@ title: "カンファレンスコール書き起こしストリーム"
 description: "このウェブソケットエンドポイントでは、カンファレンスコール書き起こしのリアルタイム配信を購読できます。"
 ---
 
-<div id="websocket-websocketv1">
-  ## ウェブソケット `websocket/v1`:
-</div>
+## ウェブソケット `websocket/v1`: {#websocket-websocketv1}
 
 ```txt
 wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 ```
 
 
-<div id="parameters">
-  ### パラメータ:
-</div>
+### パラメータ: {#parameters}
 
 | Name       | Location |  Type   | Required | Description                                                             |
 | :--------- | :-----:  | :-----: | -------: | ----------------------------------------------------------------------: |
 | `token`    | query    | string  |      Yes | Benzinga のウェブソケット用トークン (bz.production***)。                 |
 | `tickers`  | query    | string  | Optional | 購読するティッカーのリスト。カンマ区切りで指定します。                   |
 
-<div id="stream-response">
-  ### ストリームレスポンス:
-</div>
+### ストリームレスポンス: {#stream-response}
 
 ストリームにサブスクライブすると、カンファレンスコールのトランスクリプトに関する更新が、次の形式で配信されます。
 
@@ -51,18 +45,14 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 ```
 
 
-<div id="responses">
-  #### レスポンス
-</div>
+#### レスポンス {#responses}
 
 - **200 OK**
 - **説明**: 成功
 - **Content Type**: `application/json`
 - **スキーマ**: [EarningsCallTranscriptsWSResp](#earningscalltranscriptswsresp)
 
-<div id="earningscalltranscriptswsresp">
-  ### EarningsCallTranscriptsWSResp
-</div>
+### EarningsCallTranscriptsWSResp {#earningscalltranscriptswsresp}
 
 | Property      | Type   | Description                                                     |
 |---------------|--------|-----------------------------------------------------------------|
@@ -72,9 +62,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 | - type      | string | メッセージ種別（例: transcript_chunk、transcription_end）。      |
 | - content     | object | `EarningsCallTranscripts` スキーマへの参照。                         |
 
-<div id="earningscalltranscripts">
-  ### EarningsCallTranscripts
-</div>
+### EarningsCallTranscripts {#earningscalltranscripts}
 
 | Property           | Type    | Description                                                     |
 |--------------------|---------|-----------------------------------------------------------------|
@@ -89,9 +77,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 | time            | integer | トランスクリプトチャンクが作成された時刻のタイムスタンプ（float64形式）。 |
 | index            | integer | トランスクリプトチャンクのインデックス（int形式）。 |
 
-<div id="success-response">
-  ## 成功レスポンス
-</div>
+## 成功レスポンス {#success-response}
 
 - 成功 `101` - ウェブソケット接続が正常に確立されました。
 
@@ -132,9 +118,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
     </div>
 </div>
 
-<div id="error-response">
-  ## エラーレスポンス
-</div>
+## エラーレスポンス {#error-response}
 
 - Unauthorized `401` - 無効なトークンです。指定されたトークンを確認してください。
 

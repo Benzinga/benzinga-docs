@@ -3,9 +3,7 @@ title: "TCP 서버에 연결하기"
 description: "이 문서에서는 Benzinga TCP 스트리밍 서버에 접속하여 실시간 데이터를 받는 방법을 설명합니다."
 ---
 
-<div id="server-endpoint">
-  ## 서버 엔드포인트
-</div>
+## 서버 엔드포인트 {#server-endpoint}
 
 | 파라미터 | 값 |
 |-----------|-------|
@@ -14,9 +12,7 @@ description: "이 문서에서는 Benzinga TCP 스트리밍 서버에 접속하�
 | **Protocol** | TCP |
 | **TLS** | 선택 사항 (기본값: 비활성화) |
 
-<div id="authentication">
-  ## 인증
-</div>
+## 인증 {#authentication}
 
 사용자 이름과 API 키로 연결합니다:
 
@@ -24,9 +20,7 @@ description: "이 문서에서는 Benzinga TCP 스트리밍 서버에 접속하�
 bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 ```
 
-<div id="command-line-options">
-  ### 명령줄 옵션
-</div>
+### 명령줄 옵션 {#command-line-options}
 
 | Option | Description |
 |--------|-------------|
@@ -34,9 +28,7 @@ bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 | `-key` | 귀하의 API 액세스 키 |
 | `-v` | 상세 출력 활성화 |
 
-<div id="connection-flow">
-  ## 연결 흐름
-</div>
+## 연결 흐름 {#connection-flow}
 
 ```mermaid
 sequenceDiagram
@@ -53,9 +45,7 @@ sequenceDiagram
     end
 ```
 
-<div id="connection-states">
-  ## 연결 상태
-</div>
+## 연결 상태 {#connection-states}
 
 연결이 수립되면 초기화 메시지가 표시됩니다:
 
@@ -67,32 +57,24 @@ Connected. Waiting for events.
 
 연결이 완료되면 JSON 메시지가 자동으로 스트리밍되기 시작합니다.
 
-<div id="tls-configuration">
-  ## TLS 구성
-</div>
+## TLS 구성 {#tls-configuration}
 
 기본적으로는 TLS 없이 연결됩니다. TLS 암호화를 활성화하려면 사용 중인 클라이언트 라이브러리에서 제공하는 적절한 플래그를 사용하세요.
 
-<div id="connection-best-practices">
-  ## 연결 모범 사례
-</div>
+## 연결 모범 사례 {#connection-best-practices}
 
 <Note>
   지속적으로 업데이트를 받으려면 연결을 유지하십시오. 네트워크 중단에 대비해 원활하게 재연결할 수 있는 로직을 구현하십시오.
 </Note>
 
-<div id="recommended-practices">
-  ### 권장 사항
-</div>
+### 권장 사항 {#recommended-practices}
 
 1. **재연결 로직 구현**: 네트워크 중단은 발생할 수 있으므로 재연결 시도에 지수 백오프를 적용하세요
 2. **연결 끊김 처리**: 연결 상태를 모니터링하고 필요 시 재연결하세요
 3. **메시지 버퍼링**: 수신 루프가 블로킹되지 않도록 메시지를 비동기적으로 처리하세요
 4. **연결 이벤트 로깅**: 디버깅 및 모니터링을 위해 연결 상태를 추적하세요
 
-<div id="example-connection">
-  ## 연결 예시
-</div>
+## 연결 예시 {#example-connection}
 
 <Tabs>
   <Tab title="Go">
@@ -113,9 +95,7 @@ Connected. Waiting for events.
   </Tab>
 </Tabs>
 
-<div id="next-steps">
-  ## 다음 단계
-</div>
+## 다음 단계 {#next-steps}
 
 * [메시지 형식](/ko/tcp-reference/message-format) - 메시지 구조 살펴보기
 * [Python Client](/ko/tcp-reference/python-client) - 전체 Python 라이브러리 문서

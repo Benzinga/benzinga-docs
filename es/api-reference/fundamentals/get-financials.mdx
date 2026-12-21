@@ -12,8 +12,8 @@ openapi: /es/openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/financia
           "primarySymbol": "AAPL",
           "primaryExchange": "NAS",
           "cik": "320193",
-          "isin": "CA03785Y1007",
-          "cusip": "03785Y100",
+          "isin": "US0378331005",
+          "cusip": "037833100",
           "standardName": "Apple",
           "countryId": "USA",
           "isReit": false,
@@ -226,42 +226,35 @@ openapi: /es/openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/financia
   }
   ```
 
-  ```json Response (401 Unauthorized)
+  ```json Response (400 Bad Request)
   {
     "ok": false,
     "errors": [
       {
-        "code": "auth_failed",
-        "id": "unauthorized",
-        "value": "Token de autenticación inválido o ausente"
+        "id": "SBHYramPjJUHqF4KzqtLEe",
+        "code": "bad_request",
+        "value": "param validation failed: Key: 'fundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
       }
     ]
   }
   ```
 
-  ```json Response (404 Not Found)
+  ```json Response (401 Unauthorized)
   {
     "ok": false,
     "errors": [
       {
-        "code": "no_data_found",
-        "id": "not_found",
-        "value": "No se encontraron datos para los parámetros especificados"
+        "id": "jktNxoGxqAWej9MHNz2AwK",
+        "code": "auth_failed",
+        "value": "authentication failed"
       }
     ]
   }
   ```
 
   ```json Response (500 Internal Server Error)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "internal_server_error",
-        "id": "server_error",
-        "value": "Ocurrió un error inesperado al procesar la solicitud"
-      }
-    ]
-  }
+  [
+    "Received unexpected response 500 from external service"
+  ]
   ```
 </ResponseExample>

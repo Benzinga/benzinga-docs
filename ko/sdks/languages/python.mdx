@@ -4,15 +4,11 @@ sidebarTitle: "Python"
 icon: "python"
 ---
 
-<div id="overview">
-  ## 개요
-</div>
+## 개요 {#overview}
 
 Benzinga Python SDK는 정량 분석과 시장 인텔리전스를 위해 Benzinga의 금융 데이터 및 뉴스 API에 폭넓게 접근할 수 있는 기능을 제공합니다. 이 SDK는 금융 데이터와 뉴스 데이터를 위한 두 가지 주요 모듈을 제공하여, 개발자가 정교한 금융 애플리케이션을 구축할 수 있도록 합니다.
 
-<div id="installation">
-  ## 설치
-</div>
+## 설치 {#installation}
 
 pip와 SSH를 사용하여 SDK를 설치합니다:
 
@@ -21,15 +17,11 @@ pip install git+ssh://git@github.com/Benzinga/benzinga-python-client.git
 ```
 
 
-<div id="authentication">
-  ## 인증
-</div>
+## 인증 {#authentication}
 
 모든 SDK 클래스는 인증에 API 키가 필요합니다. API 키를 발급받으려면 [cloud.benzinga.com](https://cloud.benzinga.com)에 방문하십시오.
 
-<div id="modules">
-  ## 모듈
-</div>
+## 모듈 {#modules}
 
 SDK는 두 개의 주요 모듈로 구성됩니다:
 
@@ -38,13 +30,9 @@ SDK는 두 개의 주요 모듈로 구성됩니다:
 
 ---
 
-<div id="financial-data-module">
-  ## 금융 데이터 모듈
-</div>
+## 금융 데이터 모듈 {#financial-data-module}
 
-<div id="initialization">
-  ### 초기화
-</div>
+### 초기화 {#initialization}
 
 ```python
 from benzingaorg import financial_data
@@ -53,13 +41,9 @@ fin = financial_data.Benzinga(api_key='YOUR_API_KEY')
 ```
 
 
-<div id="price-market-data">
-  ### 시세 및 시장 데이터
-</div>
+### 시세 및 시장 데이터 {#price-market-data}
 
-<div id="price-history">
-  #### 가격 이력
-</div>
+#### 가격 이력 {#price-history}
 
 지정한 날짜 범위에 대한 일별 캔들 가격 이력을 조회합니다.
 
@@ -78,9 +62,7 @@ data = fin.price_history(
 * `end_date` (필수) - YYYY-MM-DD 형식의 종료일
 
 
-<div id="quote">
-  #### 시세
-</div>
+#### 시세 {#quote}
 
 OHLC, 매수/매도 호가, 거래량, 등락률을 포함한 실시간 시세 데이터를 조회합니다.
 
@@ -91,9 +73,7 @@ quote = fin.quote(company_ticker='AAPL')
 **반환값:** Symbol, exchange, type, name, open, high, low, close, bid price, ask price, volume, change percent
 
 
-<div id="chart">
-  #### 차트
-</div>
+#### 차트 {#chart}
 
 원하는 시간 간격으로 차트 데이터를 가져옵니다.
 
@@ -109,9 +89,7 @@ chart = fin.chart(
 **간격 옵션:** `1MONTH`, `1W`, `1D`, `1H`, `15M`
 
 
-<div id="auto-complete">
-  #### 자동완성
-</div>
+#### 자동완성 {#auto-complete}
 
 유연한 검색 방식을 통해 기업 티커를 조회할 수 있습니다.
 
@@ -123,13 +101,9 @@ results = fin.auto_complete(
 ```
 
 
-<div id="fundamental-data">
-  ### 기초 재무 데이터
-</div>
+### 기초 재무 데이터 {#fundamental-data}
 
-<div id="fundamentals">
-  #### 기초 재무 지표
-</div>
+#### 기초 재무 지표 {#fundamentals}
 
 기업의 포괄적인 기초 재무 지표를 조회합니다.
 
@@ -143,9 +117,7 @@ fundamentals = fin.fundamentals(
 ```
 
 
-<div id="financials">
-  #### 재무제표
-</div>
+#### 재무제표 {#financials}
 
 상세 재무제표에 액세스합니다.
 
@@ -159,9 +131,7 @@ financials = fin.financials(
 ```
 
 
-<div id="valuation-ratios">
-  #### Valuation Ratios
-</div>
+#### Valuation Ratios {#valuation-ratios}
 
 밸류에이션 지표와 비율 데이터를 가져옵니다.
 
@@ -175,9 +145,7 @@ valuation = fin.valuation_ratios(
 ```
 
 
-<div id="earning-ratios">
-  #### 수익성 비율
-</div>
+#### 수익성 비율 {#earning-ratios}
 
 수익성 관련 비율 및 지표를 조회합니다.
 
@@ -191,9 +159,7 @@ earning_ratios = fin.earning_ratios(
 ```
 
 
-<div id="operation-ratios">
-  #### 운영 비율
-</div>
+#### 운영 비율 {#operation-ratios}
 
 운영 효율성 비율을 조회합니다.
 
@@ -207,9 +173,7 @@ operation_ratios = fin.operation_ratios(
 ```
 
 
-<div id="corporate-events-calendar-data">
-  ### 기업 이벤트 및 calendar 데이터
-</div>
+### 기업 이벤트 및 calendar 데이터 {#corporate-events-calendar-data}
 
 모든 calendar 메서드는 페이지네이션 및 필터링을 지원합니다.
 
@@ -305,13 +269,9 @@ conference_calls = fin.conference_calls(
 ```
 
 
-<div id="company-information">
-  ### 회사 정보
-</div>
+### 회사 정보 {#company-information}
 
-<div id="company-profile">
-  #### 회사 프로필
-</div>
+#### 회사 프로필 {#company-profile}
 
 상세한 회사 프로필 정보를 조회합니다.
 
@@ -320,9 +280,7 @@ profile = fin.company_profile(company_ticker='AAPL')
 ```
 
 
-<div id="company">
-  #### 회사
-</div>
+#### 회사 {#company}
 
 기본적인 회사 정보를 조회합니다.
 
@@ -331,9 +289,7 @@ company = fin.company(company_ticker='AAPL')
 ```
 
 
-<div id="share-class">
-  #### 주식 종류
-</div>
+#### 주식 종류 {#share-class}
 
 주식 종류에 대한 세부 정보를 가져옵니다.
 
@@ -342,9 +298,7 @@ share_class = fin.share_class(company_ticker='AAPL')
 ```
 
 
-<div id="earning-reports">
-  #### 실적 보고서
-</div>
+#### 실적 보고서 {#earning-reports}
 
 과거 실적 보고서를 조회합니다.
 
@@ -353,9 +307,7 @@ earning_reports = fin.earning_reports(company_ticker='AAPL')
 ```
 
 
-<div id="logos">
-  #### 로고
-</div>
+#### 로고 {#logos}
 
 선택적 필터를 사용하여 기업 로고를 조회합니다.
 
@@ -367,13 +319,9 @@ logos = fin.logos(
 ```
 
 
-<div id="screening-analysis">
-  ### 검색 및 분석
-</div>
+### 검색 및 분석 {#screening-analysis}
 
-<div id="instruments">
-  #### 인스트루먼트
-</div>
+#### 인스트루먼트 {#instruments}
 
 섹터 및 시가총액 필터를 사용해 종목을 필터링합니다.
 
@@ -385,9 +333,7 @@ instruments = fin.instruments(
 ```
 
 
-<div id="security">
-  #### 증권
-</div>
+#### 증권 {#security}
 
 symbol, exchange, currency, CUSIP을 포함한 증권 상세 정보를 가져옵니다.
 
@@ -396,9 +342,7 @@ security = fin.security(company_ticker='AAPL')
 ```
 
 
-<div id="movers">
-  #### 시세 급변 종목
-</div>
+#### 시세 급변 종목 {#movers}
 
 상승률·하락률 상위 종목을 조회합니다.
 
@@ -410,9 +354,7 @@ movers = fin.movers(
 ```
 
 
-<div id="ticker-detail">
-  #### 티커 상세
-</div>
+#### 티커 상세 {#ticker-detail}
 
 주요 통계, 동종 업계 기업 정보 및 백분위(percentile) 데이터를 조회합니다.
 
@@ -421,13 +363,9 @@ detail = fin.ticker_detail(company_ticker='AAPL')
 ```
 
 
-<div id="options-data">
-  ### 옵션 데이터
-</div>
+### 옵션 데이터 {#options-data}
 
-<div id="options-activity">
-  #### 옵션 거래 동향
-</div>
+#### 옵션 거래 동향 {#options-activity}
 
 옵션 거래 활동을 조회합니다.
 
@@ -444,13 +382,9 @@ options = fin.options_activity(
 ***
 
 
-<div id="news-data-module">
-  ## 뉴스 데이터 모듈
-</div>
+## 뉴스 데이터 모듈 {#news-data-module}
 
-<div id="initialization">
-  ### 초기화
-</div>
+### 초기화 {#initialization-2}
 
 ```python
 from benzingaorg import news_data
@@ -459,13 +393,9 @@ news = news_data.News(api_key='YOUR_API_KEY')
 ```
 
 
-<div id="news-methods">
-  ### 뉴스 메서드
-</div>
+### 뉴스 메서드 {#news-methods}
 
-<div id="news">
-  #### 뉴스
-</div>
+#### 뉴스 {#news}
 
 유연한 필터링 및 표시 옵션으로 뉴스 기사를 조회합니다.
 
@@ -486,9 +416,7 @@ articles = news.news(
 * `headline` - 헤드라인만
 
 
-<div id="top-news">
-  #### 주요 뉴스
-</div>
+#### 주요 뉴스 {#top-news}
 
 인기 있는 뉴스 기사를 조회합니다.
 
@@ -501,9 +429,7 @@ top = news.top_news(
 ```
 
 
-<div id="channels">
-  #### 채널
-</div>
+#### 채널 {#channels}
 
 사용 가능한 뉴스 채널 목록을 반환합니다.
 
@@ -514,9 +440,7 @@ channels = news.channels()
 **반환값:** 채널 이름과 ID
 
 
-<div id="quantified-news">
-  #### 정량 지표 뉴스
-</div>
+#### 정량 지표 뉴스 {#quantified-news}
 
 정량 지표가 포함된 뉴스 데이터를 가져올 수 있습니다.
 
@@ -534,9 +458,7 @@ quantified = news.quantified_news(
 ***
 
 
-<div id="output-formatting">
-  ## 출력 형식
-</div>
+## 출력 형식 {#output-formatting}
 
 두 모듈 모두 JSON 시각화를 개선하기 위해 `.output()` 메서드를 지원합니다.
 
@@ -553,9 +475,7 @@ news.output(articles)
 ***
 
 
-<div id="complete-example">
-  ## 완전한 예제
-</div>
+## 완전한 예제 {#complete-example}
 
 ```python
 from benzingaorg import financial_data, news_data
@@ -581,16 +501,12 @@ news.output(articles)
 ***
 
 
-<div id="resources">
-  ## 리소스
-</div>
+## 리소스 {#resources}
 
 - **리포지토리**: [github.com/Benzinga/benzinga-python-client](https://github.com/Benzinga/benzinga-python-client)
 - **라이선스**: MIT
 - **API 키**: [cloud.benzinga.com](https://cloud.benzinga.com)
 
-<div id="support">
-  ## 지원
-</div>
+## 지원 {#support}
 
 기술 지원 또는 API 키 발급이 필요할 경우 [cloud.benzinga.com](https://cloud.benzinga.com)을 통해 Benzinga에 문의하십시오.

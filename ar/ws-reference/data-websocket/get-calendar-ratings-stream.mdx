@@ -4,15 +4,11 @@ description: "تغييرات آنية في تقييمات المحللين وا�
 asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 ---
 
-<div id="overview">
-  ## نظرة عامة
-</div>
+## نظرة عامة {#overview}
 
 اشترك في التغييرات الفورية في تقييمات المحللين وتحديثات السعر المستهدف. راقب عمليات رفع التصنيف وخفضه وبدء التغطية وتعديلات السعر المستهدف في الوقت الفعلي.
 
-<div id="key-features">
-  ### الميزات الرئيسية
-</div>
+### الميزات الرئيسية {#key-features}
 
 - **تقييمات فورية**: الحصول على إشعارات فورية بتغييرات تقييمات المحللين
 - **أهداف السعر**: تتبّع أهداف الأسعار الحالية والسابقة مع التعديلات
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 - **تصنيف الإجراء**: ترقيات، تخفيضات، الإبقاء على التقييم، بدء التغطية، إعادة التأكيد
 - **التصفية حسب الورقة المالية**: الاشتراك في رموز تداول محددة أو أرقام التعريف الدولية للأوراق المالية ISIN
 
-<div id="use-cases">
-  ### حالات الاستخدام
-</div>
+### حالات الاستخدام {#use-cases}
 
 - بناء تنبيهات وإشعارات لتغييرات التقييم في الوقت الحقيقي
 - تتبّع أداء شركات الأبحاث ودقّتها
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 - إنشاء لوحات معلومات لترقيات وتخفيضات التقييم
 - أتمتة استراتيجيات التداول بناءً على قرارات المحللين
 
-<div id="quick-start">
-  ## البدء السريع
-</div>
+## البدء السريع {#quick-start}
 
 استخدم أداة اختبار ويب سوكيت التفاعلية أعلاه للاتصال بالبث واختباره في الوقت الفعلي.
 
-<div id="connection-url">
-  ### عنوان URL للاتصال
-</div>
+### عنوان URL للاتصال {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### معاملات الاستعلام
-</div>
+### معاملات الاستعلام {#query-parameters}
 
 | المعامل | إلزامي | الوصف |
 |-----------|----------|-------------|
@@ -55,9 +43,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `tickers` | لا | قائمة من رموز التداول مفصولة بفواصل (على سبيل المثال: `AAPL,TSLA`) |
 | `isins` | لا | قائمة من أرقام التعريف الدولية للأوراق المالية ISIN مفصولة بفواصل لتصفية النتائج |
 
-<div id="message-example">
-  ## مثال للرسالة
-</div>
+## مثال للرسالة {#message-example}
 
 ```json
 {
@@ -88,9 +74,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="rating-actions">
-  ### إجراءات التصنيف
-</div>
+### إجراءات التصنيف {#rating-actions}
 
 | الإجراء | الوصف |
 |--------|-------------|
@@ -100,9 +84,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `Initiates` | أول تغطية بتصنيف |
 | `Reiterates` | تأكيد التصنيف القائم |
 
-<div id="message-actions">
-  ### إجراءات الرسائل
-</div>
+### إجراءات الرسائل {#message-actions}
 
 | الإجراء | الوصف |
 |--------|--------|
@@ -110,18 +92,14 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | تم تعديل التقييم |
 | `deleted` / `Deleted` | تمت إزالة التقييم |
 
-<div id="interactive-commands">
-  ## الأوامر التفاعلية
-</div>
+## الأوامر التفاعلية {#interactive-commands}
 
 | الأمر | الوصف |
 |---------|-------------|
 | `ping` | الحفاظ على الاتصال نشطًا (يستجيب بـ `pong`) |
 | `replay` | إعادة عرض ما يصل إلى آخر 100 رسالة مخزنة في الذاكرة المؤقتة |
 
-<div id="best-practices">
-  ## أفضل الممارسات
-</div>
+## أفضل الممارسات {#best-practices}
 
 - **تتبع التغييرات**: قارن بين `rating_current` و`rating_prior` لاكتشاف الترقيات/التخفيضات
 - **حركة السعر المستهدف**: راقب `pt_current` مقابل `pt_prior` لمتابعة تغيّرات السعر المستهدف

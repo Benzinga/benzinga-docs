@@ -3,15 +3,11 @@ title: "認可"
 description: "Benzinga Widgets へのアクセス権を付与する方法"
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 Benzinga Widgets では、プレミアム機能やリアルタイムデータにアクセスするには認証が必要です。認証はウィジェットの URL に埋め込まれた API トークンによって行われ、シームレスな統合を維持しながら金融データへの安全なアクセスを実現します。
 
-<div id="getting-your-api-token">
-  ## APIトークンの取得
-</div>
+## APIトークンの取得 {#getting-your-api-token}
 
 Benzinga Widgetsをすべての機能で利用するには、次の手順を実施してください。
 
@@ -19,13 +15,9 @@ Benzinga Widgetsをすべての機能で利用するには、次の手順を実�
 2. **ライセンス契約**: ウィジェットへのアクセスに必要なライセンス手続きを完了します
 3. **認証情報の受領**: ウィジェットの認可に使用する、あなただけのAPIトークンが発行されます
 
-<div id="using-your-token">
-  ## トークンの利用方法
-</div>
+## トークンの利用方法 {#using-your-token}
 
-<div id="basic-authentication">
-  ### ベーシック認証
-</div>
+### ベーシック認証 {#basic-authentication}
 
 ウィジェットのURLの `token` パラメータでAPIトークンを指定します。
 
@@ -38,9 +30,7 @@ Benzinga Widgetsをすべての機能で利用するには、次の手順を実�
 ></iframe>
 ```
 
-<div id="best-practices">
-  ### ベストプラクティス
-</div>
+### ベストプラクティス {#best-practices}
 
 <Warning>
   **ユーザーが閲覧できるクライアントサイドのコード内に API トークンを絶対に公開しないでください。** ウィジェットは公開ウェブサイトへの埋め込みを前提としていますが、可能な限りサーバーサイドでトークン管理を実装する必要があります。
@@ -52,22 +42,16 @@ Benzinga Widgetsをすべての機能で利用するには、次の手順を実�
 * トークンを含めたウィジェットの URL をサーバーサイドで生成する
 * セキュリティ強化のために URL 署名やトークンローテーションを利用する
 
-<div id="token-management">
-  ## トークン管理
-</div>
+## トークン管理 {#token-management}
 
-<div id="security-considerations">
-  ### セキュリティ上の考慮事項
-</div>
+### セキュリティ上の考慮事項 {#security-considerations}
 
 * **トークンを秘密に保つ**: トークンをバージョン管理システムにコミットしないでください
 * **利用状況を監視する**: ウィジェットの読み込み回数を追跡して、不正利用を検知できるようにしてください
 * **トークンをローテーションする**: 定期的にBenzingaから新しいトークンをリクエストしてください
 * **ドメイン制限**: Benzingaのサポートと連携して、許可するドメインを設定してください
 
-<div id="rate-limits">
-  ### レート制限
-</div>
+### レート制限 {#rate-limits}
 
 Widget API トークンには、ライセンス契約に基づいたレート制限が適用されます。
 
@@ -75,13 +59,9 @@ Widget API トークンには、ライセンス契約に基づいたレート制
 * Premium ティア: 1日あたり最大100,000回のウィジェット読み込み
 * Enterprise ティア: 契約内容に基づき個別に設定
 
-<div id="troubleshooting">
-  ## トラブルシューティング
-</div>
+## トラブルシューティング {#troubleshooting}
 
-<div id="common-authorization-issues">
-  ### 一般的な認可エラー
-</div>
+### 一般的な認可エラー {#common-authorization-issues}
 
 **ウィジェットに「Unauthorized」というエラーが表示される場合:**
 
@@ -95,9 +75,7 @@ Widget API トークンには、ライセンス契約に基づいたレート制
 * トークンに必要な権限が付与されているか確認する
 * レート制限を超過していないか確認する
 
-<div id="getting-help">
-  ### サポートを受けるには
-</div>
+### サポートを受けるには {#getting-help}
 
 認証・認可に関する問題や質問がある場合は、次の情報を添えてお問い合わせください。
 
@@ -105,8 +83,6 @@ Widget API トークンには、ライセンス契約に基づいたレート制
 * ウィジェットの URL 構造 (トークン部分を伏せたもの) を含めてください
 * 発生している具体的なエラーや動作の内容を記載してください
 
-<div id="next-steps">
-  ## 次のステップ
-</div>
+## 次のステップ {#next-steps}
 
 認証が完了したら、利用可能な[ウィジェットオプション](/ja/widgets/overview)を参照し、金融データの表示をカスタマイズしてください。

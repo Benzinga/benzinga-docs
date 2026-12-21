@@ -4,15 +4,11 @@ sidebarTitle: "بايثون"
 icon: "python"
 ---
 
-<div id="overview">
-  ## نظرة عامة
-</div>
+## نظرة عامة {#overview}
 
 توفر عدة تطوير البرمجيات SDK بلغة Python من Benzinga وصولًا شاملًا إلى البيانات المالية وأخبار Benzinga عبر واجهات برمجة التطبيقات API، لأغراض التحليل الكمي وذكاء السوق. تقدم الـ SDK وحدتين رئيسيتين لبيانات الأسواق المالية وبيانات الأخبار، مما يمكّن المطورين من بناء تطبيقات مالية متقدمة.
 
-<div id="installation">
-  ## التثبيت
-</div>
+## التثبيت {#installation}
 
 ثبّت عدة تطوير البرمجيات SDK باستخدام pip عبر SSH:
 
@@ -21,15 +17,11 @@ pip install git+ssh://git@github.com/Benzinga/benzinga-python-client.git
 ```
 
 
-<div id="authentication">
-  ## المصادقة
-</div>
+## المصادقة {#authentication}
 
 تتطلب جميع أصناف الـSDK مفتاح واجهة برمجة التطبيقات API للمصادقة. للحصول على مفتاح واجهة برمجة التطبيقات API، يُرجى زيارة [cloud.benzinga.com](https://cloud.benzinga.com).
 
-<div id="modules">
-  ## الوحدات
-</div>
+## الوحدات {#modules}
 
 تتكوّن عدة تطوير البرمجيات SDK من وحدتين رئيسيتين:
 
@@ -38,13 +30,9 @@ pip install git+ssh://git@github.com/Benzinga/benzinga-python-client.git
 
 ---
 
-<div id="financial-data-module">
-  ## وحدة البيانات المالية
-</div>
+## وحدة البيانات المالية {#financial-data-module}
 
-<div id="initialization">
-  ### التهيئة
-</div>
+### التهيئة {#initialization}
 
 ```python
 from benzingaorg import financial_data
@@ -53,13 +41,9 @@ fin = financial_data.Benzinga(api_key='YOUR_API_KEY')
 ```
 
 
-<div id="price-market-data">
-  ### بيانات الأسعار والسوق
-</div>
+### بيانات الأسعار والسوق {#price-market-data}
 
-<div id="price-history">
-  #### السجل السعري
-</div>
+#### السجل السعري {#price-history}
 
 جلب بيانات الشموع اليومية التاريخية لنطاق تاريخي محدد.
 
@@ -78,9 +62,7 @@ data = fin.price_history(
 * `end_date` (مطلوب) - تاريخ الانتهاء بصيغة YYYY-MM-DD
 
 
-<div id="quote">
-  #### عرض سعر
-</div>
+#### عرض سعر {#quote}
 
 جلب بيانات الأسعار اللحظية بما في ذلك OHLC، وسعرَي العرض/الطلب (bid/ask)، والحجم، ونسبة التغير.
 
@@ -91,9 +73,7 @@ quote = fin.quote(company_ticker='AAPL')
 **القيم المعادة:** Symbol، exchange، type، name، سعر الافتتاح، أعلى سعر، أدنى سعر، سعر الإغلاق، سعر العرض، سعر الطلب، الحجم، نسبة التغيير
 
 
-<div id="chart">
-  #### المخطط البياني
-</div>
+#### المخطط البياني {#chart}
 
 احصل على بيانات المخطط البياني بفترات زمنية قابلة للتخصيص.
 
@@ -109,9 +89,7 @@ chart = fin.chart(
 **خيارات الفواصل الزمنية:** `1MONTH`, `1W`, `1D`, `1H`, `15M`
 
 
-<div id="auto-complete">
-  #### الإكمال التلقائي
-</div>
+#### الإكمال التلقائي {#auto-complete}
 
 ابحث عن رموز أسهم الشركات باستخدام طرق بحث مرنة.
 
@@ -123,13 +101,9 @@ results = fin.auto_complete(
 ```
 
 
-<div id="fundamental-data">
-  ### البيانات الأساسية
-</div>
+### البيانات الأساسية {#fundamental-data}
 
-<div id="fundamentals">
-  #### الأساسيات المالية
-</div>
+#### الأساسيات المالية {#fundamentals}
 
 احصل على بيانات الأساسيات المالية الشاملة لشركة ما.
 
@@ -143,9 +117,7 @@ fundamentals = fin.fundamentals(
 ```
 
 
-<div id="financials">
-  #### البيانات المالية
-</div>
+#### البيانات المالية {#financials}
 
 استعرض قوائم مالية مفصلة.
 
@@ -159,9 +131,7 @@ financials = fin.financials(
 ```
 
 
-<div id="valuation-ratios">
-  #### نسب التقييم
-</div>
+#### نسب التقييم {#valuation-ratios}
 
 الحصول على مقاييس ونسب التقييم.
 
@@ -175,9 +145,7 @@ valuation = fin.valuation_ratios(
 ```
 
 
-<div id="earning-ratios">
-  #### نسب الأرباح
-</div>
+#### نسب الأرباح {#earning-ratios}
 
 استرجاع النسب والمؤشرات المتعلقة بالأرباح.
 
@@ -191,9 +159,7 @@ earning_ratios = fin.earning_ratios(
 ```
 
 
-<div id="operation-ratios">
-  #### نسب التشغيل
-</div>
+#### نسب التشغيل {#operation-ratios}
 
 جلب نسب الكفاءة التشغيلية.
 
@@ -207,9 +173,7 @@ operation_ratios = fin.operation_ratios(
 ```
 
 
-<div id="corporate-events-calendar-data">
-  ### أحداث الشركات وبيانات calendar
-</div>
+### أحداث الشركات وبيانات calendar {#corporate-events-calendar-data}
 
 تدعم جميع طرق calendar تقسيم النتائج إلى صفحات (pagination) والتصفية:
 
@@ -305,13 +269,9 @@ conference_calls = fin.conference_calls(
 ```
 
 
-<div id="company-information">
-  ### معلومات الشركة
-</div>
+### معلومات الشركة {#company-information}
 
-<div id="company-profile">
-  #### الملف التعريفي للشركة
-</div>
+#### الملف التعريفي للشركة {#company-profile}
 
 احصل على معلومات تفصيلية حول ملف تعريف الشركة.
 
@@ -320,9 +280,7 @@ profile = fin.company_profile(company_ticker='AAPL')
 ```
 
 
-<div id="company">
-  #### الشركة
-</div>
+#### الشركة {#company}
 
 استرجاع معلومات أساسية عن الشركة.
 
@@ -331,9 +289,7 @@ company = fin.company(company_ticker='AAPL')
 ```
 
 
-<div id="share-class">
-  #### فئة السهم
-</div>
+#### فئة السهم {#share-class}
 
 جلب تفاصيل فئة السهم.
 
@@ -342,9 +298,7 @@ share_class = fin.share_class(company_ticker='AAPL')
 ```
 
 
-<div id="earning-reports">
-  #### تقارير الأرباح
-</div>
+#### تقارير الأرباح {#earning-reports}
 
 استرجع تقارير الأرباح التاريخية.
 
@@ -353,9 +307,7 @@ earning_reports = fin.earning_reports(company_ticker='AAPL')
 ```
 
 
-<div id="logos">
-  #### الشعارات
-</div>
+#### الشعارات {#logos}
 
 جلب شعارات الشركات مع دعم عوامل تصفية اختيارية.
 
@@ -367,13 +319,9 @@ logos = fin.logos(
 ```
 
 
-<div id="screening-analysis">
-  ### المسح والتحليل
-</div>
+### المسح والتحليل {#screening-analysis}
 
-<div id="instruments">
-  #### الأدوات
-</div>
+#### الأدوات {#instruments}
 
 صفِّ الأوراق المالية بحسب القطاع والقيمة السوقية.
 
@@ -385,9 +333,7 @@ instruments = fin.instruments(
 ```
 
 
-<div id="security">
-  #### الورقة المالية
-</div>
+#### الورقة المالية {#security}
 
 جلب تفاصيل الورقة المالية بما في ذلك symbol و exchange و currency و CUSIP.
 
@@ -396,9 +342,7 @@ security = fin.security(company_ticker='AAPL')
 ```
 
 
-<div id="movers">
-  #### الأسهم الأكثر تحركًا
-</div>
+#### الأسهم الأكثر تحركًا {#movers}
 
 احصل على أعلى الرابحين والخاسرين.
 
@@ -410,9 +354,7 @@ movers = fin.movers(
 ```
 
 
-<div id="ticker-detail">
-  #### تفاصيل رمز التداول
-</div>
+#### تفاصيل رمز التداول {#ticker-detail}
 
 احصل على إحصاءات أساسية، ومعلومات عن الشركات النظيرة، وبيانات الشرائح المئوية.
 
@@ -421,13 +363,9 @@ detail = fin.ticker_detail(company_ticker='AAPL')
 ```
 
 
-<div id="options-data">
-  ### بيانات عقود الخيارات
-</div>
+### بيانات عقود الخيارات {#options-data}
 
-<div id="options-activity">
-  #### نشاط تداول الخيارات
-</div>
+#### نشاط تداول الخيارات {#options-activity}
 
 احصل على نشاط تداول الخيارات.
 
@@ -444,13 +382,9 @@ options = fin.options_activity(
 ***
 
 
-<div id="news-data-module">
-  ## وحدة بيانات الأخبار
-</div>
+## وحدة بيانات الأخبار {#news-data-module}
 
-<div id="initialization">
-  ### التهيئة
-</div>
+### التهيئة {#initialization-2}
 
 ```python
 from benzingaorg import news_data
@@ -459,13 +393,9 @@ news = news_data.News(api_key='YOUR_API_KEY')
 ```
 
 
-<div id="news-methods">
-  ### أساليب الأخبار
-</div>
+### أساليب الأخبار {#news-methods}
 
-<div id="news">
-  #### الأخبار
-</div>
+#### الأخبار {#news}
 
 استرجِع مقالات الأخبار باستخدام خيارات مرنة للتصفية والعرض.
 
@@ -486,9 +416,7 @@ articles = news.news(
 * `headline` - العناوين الرئيسية فقط
 
 
-<div id="top-news">
-  #### أهم الأخبار
-</div>
+#### أهم الأخبار {#top-news}
 
 جلب المقالات الإخبارية الشائعة.
 
@@ -501,9 +429,7 @@ top = news.top_news(
 ```
 
 
-<div id="channels">
-  #### القنوات
-</div>
+#### القنوات {#channels}
 
 احصل على قائمة بقنوات الأخبار المتاحة.
 
@@ -514,9 +440,7 @@ channels = news.channels()
 **القيمة المُعادة:** أسماء القنوات ومعرّفاتها
 
 
-<div id="quantified-news">
-  #### الأخبار الكمية
-</div>
+#### الأخبار الكمية {#quantified-news}
 
 الحصول على بيانات الأخبار مع مقاييس كمية.
 
@@ -534,9 +458,7 @@ quantified = news.quantified_news(
 ***
 
 
-<div id="output-formatting">
-  ## تنسيق المخرجات
-</div>
+## تنسيق المخرجات {#output-formatting}
 
 يدعم كلٌّ من الوحدتين التابع `.output()` لتحسين عرض بيانات JSON بصريًا:
 
@@ -553,9 +475,7 @@ news.output(articles)
 ***
 
 
-<div id="complete-example">
-  ## مثال كامل
-</div>
+## مثال كامل {#complete-example}
 
 ```python
 from benzingaorg import financial_data, news_data
@@ -581,16 +501,12 @@ news.output(articles)
 ***
 
 
-<div id="resources">
-  ## الموارد
-</div>
+## الموارد {#resources}
 
 - **المستودع**: [github.com/Benzinga/benzinga-python-client](https://github.com/Benzinga/benzinga-python-client)
 - **الترخيص**: MIT
 - **مفتاح واجهة برمجة التطبيقات (API)**: [cloud.benzinga.com](https://cloud.benzinga.com)
 
-<div id="support">
-  ## الدعم
-</div>
+## الدعم {#support}
 
 للدعم الفني وللحصول على مفتاح واجهة برمجة التطبيقات API، تواصل مع Benzinga عبر [cloud.benzinga.com](https://cloud.benzinga.com).

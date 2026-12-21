@@ -11,165 +11,153 @@ Benzinga API는 요청을 인증하기 위해 **API 키**를 사용합니다. AP
 
 [Benzinga Developer Console](https://www.benzinga.com/apis/licensing/register)에서 API 키를 조회하고 관리할 수 있습니다.
 
-<div id="authentication-methods">
-  ## 인증 방법
-</div>
+## 인증 방법 {#authentication-methods}
 
-Benzinga API는 두 가지 인증 방법을 지원합니다. 프로덕션 환경 애플리케이션에서는 보안성이 더 높고 URL 로그에 키가 노출되는 것을 방지할 수 있으므로 **HTTP 헤더** 방식을 사용할 것을 강력히 권장합니다.
+Benzinga API는 API 키를 전송하는 두 가지 방법을 지원합니다. 프로덕션 환경 애플리케이션에서는 키가 URL과 서버 로그에 노출되지 않도록 **HTTP 헤더** 방식을 사용할 것을 권장합니다.
 
-<div id="1-http-header-recommended">
-  ### 1. HTTP 헤더 (권장)
-</div>
+### HTTP 헤더(권장) {#http-header-recommended}
 
-헤더로 인증하려면 `Authorization` 헤더에 `token <YOUR_API_KEY>` 값을 포함하세요.
+API 키를 `Authorization` 헤더 값으로 전송하세요. `token`이나 `Bearer` 같은 접두사를 붙이지 말고 키만 전송해야 합니다.
 
 ```http
-Authorization: token <YOUR_API_KEY>
+GET /api/v2/news?pageSize=1 HTTP/1.1
+Host: api.benzinga.com
+Authorization: <YOUR_API_KEY>
+Accept: application/json
 ```
 
+<Warning>
+  헤더 값에 접두사를 붙이지 마십시오. `Authorization: token <YOUR_API_KEY>` 또는 `Authorization: Bearer <YOUR_API_KEY>` 형식으로 보내면 유효한 `token` 쿼리 파라미터를 함께 전송하더라도 `401` 오류로 거부됩니다.
+</Warning>
 
-<div id="2-query-parameter">
-  ### 2. Query Parameter
-</div>
+### 쿼리 파라미터 {#query-parameter}
 
-빠르게 테스트하거나 헤더를 수정할 수 없는 경우, `token`이라는 이름의 쿼리 파라미터로 키를 전달할 수 있습니다.
+빠르게 테스트하거나 헤더를 설정할 수 없는 경우, `token`이라는 이름의 쿼리 파라미터로 키를 전달하세요.
 
 ```http
-https://api.benzinga.com/api/v2/news?token=<YOUR_API_KEY>
+https://api.benzinga.com/api/v2/news?pageSize=1&token=<YOUR_API_KEY>
 ```
 
-
-<div id="code-examples">
-  ## 코드 예시
-</div>
-
-다음은 여러 주요 언어에서 Benzinga API에 연결하기 위한, 프로덕션 환경에서 바로 사용할 수 있는 예시 코드입니다.
+## 코드 예시 {#code-examples}
 
 <CodeGroup>
+  ```bash cURL
+  # 권장: 헤더 인증
+  curl 'https://api.benzinga.com/api/v2/news?pageSize=1' \
+    -H 'Authorization: YOUR_API_KEY' \
+    -H 'Accept: application/json'
 
-```bash cURL
-# 권장: 헤더 인증
-curl -L 'https://api.benzinga.com/api/v2/news?pageSize=1' \
--H 'Authorization: token YOUR_API_KEY' \
--H 'Accept: application/json'
+  # 대안: 쿼리 매개변수
+  curl 'https://api.benzinga.com/api/v2/news?pageSize=1&token=YOUR_API_KEY' \
+    -H 'Accept: application/json'
+  ```
 
-# 대안: 쿼리 매개변수
-curl -L 'https://api.benzinga.com/api/v2/news?pageSize=1&token=YOUR_API_KEY'
-```
+  ```python Python
+  import requests
 
+  API_KEY = "YOUR_API_KEY"
+  url = "https://api.benzinga.com/api/v2/news"
 
-```python Python
-import requests
+  # 권장: 헤더 인증
+  headers = {
+      "Authorization": API_KEY,
+      "Accept": "application/json",
+  }
 
-url = "https://api.benzinga.com/api/v2/news"
+  params = {
+      "pageSize": 1,
+  }
 
-# 권장: 헤더 인증
-headers = {
-    "Authorization": "token YOUR_API_KEY",
-    "Accept": "application/json"
-}
+  try:
+      response = requests.get(url, headers=headers, params=params)
+      response.raise_for_status()  # 4xx/5xx 응답에 대해 자세한 오류를 발생시킵니다
+      data = response.json()
+      print(data)
+  except requests.exceptions.RequestException as e:
+      print(f"데이터 가져오기 오류: {e}")
+  ```
 
-params = {
-    "pageSize": 1
-}
+  ```javascript Node.js
+  const axios = require('axios');
 
-try:
-    response = requests.get(url, headers=headers, params=params)
-    response.raise_for_status() # 4xx/5xx 응답에 대해 자세한 오류를 발생시킵니다
-    data = response.json()
-    print(data)
-except requests.exceptions.RequestException as e:
-    print(f"데이터 가져오기 오류: {e}")
-```
+  const apiKey = 'YOUR_API_KEY';
+  const url = 'https://api.benzinga.com/api/v2/news';
 
+  async function getNews() {
+    try {
+      const response = await axios.get(url, {
+        headers: {
+          'Authorization': apiKey,
+          'Accept': 'application/json'
+        },
+        params: {
+          pageSize: 1
+        }
+      });
 
-```javascript Node.js
-const axios = require('axios');
-
-const url = 'https://api.benzinga.com/api/v2/news';
-const apiKey = 'YOUR_API_KEY';
-
-async function getNews() {
-  try {
-    const response = await axios.get(url, {
-      headers: {
-        'Authorization': `token ${apiKey}`,
-        'Accept': 'application/json'
-      },
-      params: {
-        pageSize: 1
+      console.log(response.data);
+    } catch (error) {
+      if (error.response) {
+        // 요청이 전송되었고 서버가 2xx 범위를 벗어나는 상태 코드로 응답한 경우
+        console.error('오류 상태:', error.response.status);
+        console.error('오류 데이터:', error.response.data);
+      } else {
+        console.error('오류 메시지:', error.message);
       }
-    });
-    
-    console.log(response.data);
-  } catch (error) {
-    if (error.response) {
-      // 요청이 전송되었고 서버가 2xx 범위를 벗어나는 상태 코드로 응답한 경우
-      console.error('오류 상태:', error.response.status);
-      console.error('오류 데이터:', error.response.data);
-    } else {
-      console.error('오류 메시지:', error.message);
     }
   }
-}
 
-getNews();
-```
+  getNews();
+  ```
 
+  ```go Go
+  package main
 
-```go Go
-package main
+  import (
+  	"fmt"
+  	"io"
+  	"net/http"
+  )
 
-import (
-	"fmt"
-	"io/ioutil"
-	"net/http"
-)
+  func main() {
+  	url := "https://api.benzinga.com/api/v2/news?pageSize=1"
 
-func main() {
-	url := "https://api.benzinga.com/api/v2/news?pageSize=1"
-	apiKey := "YOUR_API_KEY"
+  	req, err := http.NewRequest("GET", url, nil)
+  	if err != nil {
+  		panic(err)
+  	}
 
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		panic(err)
-	}
+  	req.Header.Add("Authorization", "YOUR_API_KEY")
+  	req.Header.Add("Accept", "application/json")
 
-	// 권장: 헤더 인증
-	req.Header.Add("Authorization", fmt.Sprintf("token %s", apiKey))
-	req.Header.Add("Accept", "application/json")
+  	client := &http.Client{}
+  	resp, err := client.Do(req)
+  	if err != nil {
+  		panic(err)
+  	}
+  	defer resp.Body.Close()
 
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		panic(err)
-	}
-	defer resp.Body.Close()
+  	if resp.StatusCode >= 400 {
+  		fmt.Printf("오류: 상태 코드 %d\n", resp.StatusCode)
+  		return
+  	}
 
-	if resp.StatusCode >= 400 {
-		fmt.Printf("오류: 상태 코드 %d\n", resp.StatusCode)
-		return
-	}
+  	body, err := io.ReadAll(resp.Body)
+  	if err != nil {
+  		panic(err)
+  	}
 
-	body, err := ioutil.ReadAll(resp.Body)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(string(body))
-}
-```
-
+  	fmt.Println(string(body))
+  }
+  ```
 </CodeGroup>
 
-<div id="troubleshooting">
-  ## 문제 해결
-</div>
+## 문제 해결 {#troubleshooting}
 
-일반적인 인증 오류와 해결 방법입니다.
+자주 발생하는 인증 오류와 해결 방법입니다. 정확한 응답 본문은 호출하는 API에 따라 다릅니다. 자세한 내용은 [오류](./errors)를 참조하세요.
 
-| Status Code | Message | Possible Cause | Resolution |
-| :--- | :--- | :--- | :--- |
-| **401** | `Unauthorized` | 잘못된 API 키 | API 키가 올바른지, 다시 생성되지 않았는지 확인하십시오. 불필요한 공백이 함께 복사되지 않았는지도 확인하십시오. |
-| **401** | `Unauthorized` | API 키 누락 | `Authorization` 헤더가 `token &lt;KEY&gt;` 형식으로 올바르게 설정되어 있거나 `token` 파라미터가 포함되어 있는지 확인하십시오. |
-| **403** | `Forbidden` | 권한 부족 | API 키는 유효하지만, 현재 요금제에는 요청한 endpoint에 대한 접근 권한이 포함되어 있지 않습니다. 요금제를 업그레이드하려면 영업팀 또는 지원팀에 문의하십시오. |
+| 상태 코드   | 응답 본문 예시                                                                              | 가능한 원인                                     | 해결 방법                                                                                                                                                             |
+| :------ | :------------------------------------------------------------------------------------ | :----------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **401** | `["Access denied for user 0 \"anonymous\""]`                                          | API 키가 누락되었거나 유효하지 않거나 형식이 잘못됨             | 키가 올바른지, 재발급되지 않았는지, 불필요한 공백이 없는지 확인하세요. 헤더를 사용하는 경우 `token` 또는 `Bearer` 접두사 없이 키만 전송하세요(`Authorization: <KEY>`). 헤더를 사용하지 않는 경우 `token` 쿼리 파라미터가 포함되어 있는지 확인하세요. |
+| **401** | `{"ok":false,"errors":[{"code":"auth_failed","value":"authentication failed", ...}]}` | 키가 누락되었거나 유효하지 않음, 또는 요금제에 해당 API가 포함되지 않음 | 일부 API(예: 기초 재무 지표, 봉, 지연 시세)는 키가 유효하지 않은 경우뿐 아니라, 키가 유효하더라도 해당 API에 대한 접근 권한이 없는 경우에도 `401`을 반환합니다. 다른 엔드포인트에서는 키가 정상적으로 작동한다면 영업팀 또는 지원팀에 접근 권한을 문의하세요.         |
+| **403** | `["Unauthorized for Route"]`                                                          | 권한 부족                                      | API 키는 유효하지만 현재 요금제에 요청한 엔드포인트에 대한 접근 권한이 포함되어 있지 않습니다. 요금제를 업그레이드하려면 영업팀 또는 지원팀에 문의하세요.                                                                          |

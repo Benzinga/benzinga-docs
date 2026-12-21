@@ -1,5 +1,5 @@
 ---
-title: "Obtener transcripción por ID"
+title: "Obtener transcripción y audio por ID"
 openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_id}
 ---
 
@@ -33,8 +33,8 @@ openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
           {
             "segment_id": 0,
             "speaker": "OPERADOR",
-            "start_time": "00:00:01",
-            "end_time": "00:08:06",
+            "start_time": "1600",
+            "end_time": "486590",
             "confidence": 0.95141685,
             "text": "Buenas tardes. Buenos días a todos. Antes de que Jean Pierre repase los detalles de los resultados del tercer trimestre ..{{truncado}}.. Ahora cederé la llamada a Jean Pierre, quien repasará los detalles de sus resultados financieros del primer trimestre.",
             "sentiment": 0.45
@@ -42,39 +42,11 @@ openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
           {
             "segment_id": 1,
             "speaker": "Jean Pierre",
-            "start_time": "00:08:07",
-            "end_time": "00:19:16",
+            "start_time": "487640",
+            "end_time": "1156460",
             "confidence": 0.95684206,
             "text": "Gracias Patrick. Comenzaré comentando sobre el entorno de precios en el tercer trimestre en comparación con el segundo trimestre. El Brent promedió $69 por barril durante el tercer trimestre frente a $68 por barril en el segundo trimestre ..{{truncado}}.. así que por favor abran la línea para preguntas.",
             "sentiment": 0.2
-          },
-          {
-            "segment_id": 2,
-            "speaker": "OPERADOR",
-            "start_time": "00:19:18",
-            "end_time": "00:19:49",
-            "confidence": 0.9713833,
-            "text": "Gracias damas y caballeros. Ahora comenzaremos la sesión de preguntas y respuestas. Como recordatorio, si desea hacer una pregunta, presione estrella n1 en su teléfono y espere a que se anuncie su nombre. Por favor, silencie cualquier fuente de audio al hacer una pregunta. Si desea cancelar su solicitud, presione la tecla numeral. Una vez más, presione N1 si desea hacer una pregunta. La primera pregunta es de Lydia Rainforth, Barclays. Por favor, adelante.",
-            "sentiment": 0
-          },
-          {
-            "segment_id": 3,
-            "speaker": "Lydia Rainforth",
-            "start_time": "00:19:51",
-            "end_time": "00:20:26",
-            "confidence": 0.9671036,
-            "text": "Gracias y buenas tardes a ambos y gracias por la presentación. Entonces, cuando piensan en 2026, ¿pueden darnos una indicación de cuánto más podría crecer el flujo de efectivo en comparación con la producción para el próximo año? ¿Y pueden recordarnos eso?",
-            "sentiment": 0.1
-          },
-          {....},
-          {
-            "segment_id": 98,
-            "speaker": "Patrick",
-            "start_time": "01:29:45",
-            "end_time": "01:30:25",
-            "confidence": 0.9567434,
-            "text": "Bien. Así que gracias a todos ustedes por su asistencia. Espero que todo el análisis que han realizado se refleje en el precio de las acciones, lo cual no fue el caso esta mañana. Gracias por su asistencia.",
-            "sentiment": 0.5
           }
         ],
         "type": "NO_EN_VIVO"
@@ -88,25 +60,25 @@ openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
         "type": "EN_VIVO"
       }
     ],
-    "recording": {
-      "recording_id": "f18c5664-bfb5-4e50-8434-498a1f5f1080",
-      "total_files": 42,
-      "total_size": 7350006,
-      "duration": 239,
-      "location": "assets/68c1684993d1da0001953084",
-      "bucket": "earnings-call-media",
-      "language": "en",
-      "formats": [
-        {
-          "file_link": "assets/mp3/audio.mp3",
-          "size": 5758476,
-          "content_type": "audio/mpeg",
-          "quality": "192kbps"
-        }
-      ],
-      "created_at": "2025-10-30T10:59:17.801739Z",
-      "updated_at": "2025-10-30T10:59:17.801739Z"
-    },
+    "recordings": [
+      {
+        "recording_id": "f18c5664-bfb5-4e50-8434-498a1f5f1080",
+        "total_files": 42,
+        "total_size": 7350006,
+        "duration": 239,
+        "language": "en",
+        "formats": [
+          {
+            "file_link": "https://example-bucket.s3.amazonaws.com/assets/68c1684993d1da0001953084/mp3/audio.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=…",
+            "size": 5758476,
+            "content_type": "audio/mpeg",
+            "quality": "192kbps"
+          }
+        ],
+        "created_at": "2025-10-30T10:59:17.801739Z",
+        "updated_at": "2025-10-30T10:59:17.801739Z"
+      }
+    ],
     "summary": {
       "summary_id": "d3a9f050-dcfe-4baf-b5d2-5abf3a4cd0fc",
       "transcript_id": "",
@@ -115,8 +87,8 @@ openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
       "symbol": "",
       "sentiment": 0.78,
       "language": "",
-      "created_at": "2025-10-30T01:29:03Z",
-      "updated_at": "2025-10-30T01:29:03Z"
+      "created_at": "2025-10-30T12:47:19Z",
+      "updated_at": "2025-10-30T12:47:19Z"
     },
     "participants": [
       {
@@ -128,7 +100,6 @@ openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
         "mentions": 11,
         "human_verified": false
       },
-      {....},
       {
         "participant_id": "8f82b104-01fb-47f6-8554-d15fc282be4e",
         "call_id": "68c1684993d1da0001953084",
@@ -154,14 +125,19 @@ openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
   }
   ```
 
-  ```json Response (400 Bad Request)
+  ```json Response (200 OK, assets=true)
   {
-    "ok": false,
-    "errors": [
+    "call_id": "68c1684993d1da0001953084",
+    "call_title": "TotalEnergies reporta un sólido crecimiento en el T3 y aumenta los dividendos a pesar de los desafíos del mercado",
+    "symbol": "TTE",
+    "exchange": "NYSE",
+    "status": "COMPLETADO",
+    "assets": [
       {
-        "code": "bad_request",
-        "id": "invalid_parameter",
-        "value": "Parámetro search_keys_type no válido"
+        "file_link": "https://example-bucket.s3.amazonaws.com/assets/68c1684993d1da0001953084/slides.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=…",
+        "size": 2483912,
+        "content_type": "application/pdf",
+        "quality": ""
       }
     ]
   }
@@ -172,9 +148,9 @@ openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
     "ok": false,
     "errors": [
       {
+        "id": "DohiCArA5y7FknyXz4ASvh",
         "code": "auth_failed",
-        "id": "unauthorized",
-        "value": "Token de autenticación inválido o ausente"
+        "value": "authentication failed"
       }
     ]
   }
@@ -182,27 +158,14 @@ openapi: /es/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
 
   ```json Response (404 Not Found)
   {
-    "ok": false,
-    "errors": [
-      {
-        "code": "no_data_found",
-        "id": "not_found",
-        "value": "No se encontraron logotipos para la clave de búsqueda especificada"
-      }
-    ]
+    "error": "call_not_found",
+    "message": "No call exists with this ID"
   }
   ```
 
   ```json Response (500 Internal Server Error)
   {
-    "ok": false,
-    "errors": [
-      {
-        "code": "internal_server_error",
-        "id": "server_error",
-        "value": "Ocurrió un error inesperado al procesar su solicitud"
-      }
-    ]
+    "message": "Internal Server Error"
   }
   ```
 </ResponseExample>

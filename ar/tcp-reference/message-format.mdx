@@ -4,9 +4,7 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 "
 ---
 
-<div id="message-structure">
-  ## بنية الرسالة
-</div>
+## بنية الرسالة {#message-structure}
 
 ```json
 {
@@ -24,9 +22,7 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 ```
 
 
-<div id="field-reference">
-  ## مرجع الحقول
-</div>
+## مرجع الحقول {#field-reference}
 
 | الحقل | النوع | الوصف |
 |-------|------|-------------|
@@ -41,9 +37,7 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 | `status` | سلسلة نصية | حالة النشر (عادةً "Published") |
 | `link` | سلسلة نصية/null | عنوان URL للمقال الكامل على Benzinga (إن وُجد) |
 
-<div id="ticker-object">
-  ### كائن رمز التداول
-</div>
+### كائن رمز التداول {#ticker-object}
 
 ```json
 {
@@ -60,13 +54,9 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 | `sentiment` | Integer | مؤشر المعنويات (0 = حيادي)                    |
 
 
-<div id="example-messages">
-  ## أمثلة للرسائل
-</div>
+## أمثلة للرسائل {#example-messages}
 
-<div id="option-alert">
-  ### تنبيه خيارات
-</div>
+### تنبيه خيارات {#option-alert}
 
 ```json
 {
@@ -84,9 +74,7 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 ```
 
 
-<div id="block-trade">
-  ### صفقة كبيرة
-</div>
+### صفقة كبيرة {#block-trade}
 
 ```json
 {
@@ -104,9 +92,7 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 ```
 
 
-<div id="press-release">
-  ### بيان صحفي
-</div>
+### بيان صحفي {#press-release}
 
 ```json
 {
@@ -124,9 +110,7 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 ```
 
 
-<div id="trading-halt">
-  ### إيقاف التداول
-</div>
+### إيقاف التداول {#trading-halt}
 
 ```json
 {
@@ -144,9 +128,7 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 ```
 
 
-<div id="analyst-rating">
-  ### تقييمات المحللين
-</div>
+### تقييمات المحللين {#analyst-rating}
 
 ```json
 {
@@ -164,9 +146,7 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 ```
 
 
-<div id="common-channels">
-  ## القنوات الشائعة
-</div>
+## القنوات الشائعة {#common-channels}
 
 | Channel | Description |
 |---------|-------------|
@@ -179,17 +159,13 @@ description: "يتم تسليم جميع الرسائل من تدفق TCP الخ
 | `General` | محتوى عام للسوق |
 | `Opinion` | مقالات رأي وتحليلات |
 
-<div id="processing-tips">
-  ## نصائح للمعالجة
-</div>
+## نصائح للمعالجة {#processing-tips}
 
 <Tip>
 تُرسل الرسائل بصيغة JSON مفصول بأسطر جديدة (newline-delimited). يحتوي كل سطر على كائن JSON كامل.
 </Tip>
 
-<div id="best-practices">
-  ### أفضل الممارسات
-</div>
+### أفضل الممارسات {#best-practices}
 
 1. **تحليل كل سطر**: يمثّل كل سطر جديد رسالة JSON كاملة
 2. **معالجة HTML في الحقل `body`**: قد يحتوي الحقل `body` على كيانات وعناصر HTML

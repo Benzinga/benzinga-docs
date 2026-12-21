@@ -4,48 +4,36 @@ description: "証券に関する強気・弱気シナリオをリアルタイム
 asyncapi: "/asyncapi/bulls-bears-say-stream.yml bullsBearsSay"
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 証券の強気・弱気シナリオに関するリアルタイム分析を購読できます。株式についてのポジティブ（強気）およびネガティブ（弱気）双方のシナリオに対するバランスの取れた見解を得ることができます。
 
-<div id="key-features">
-  ### 主な機能
-</div>
+### 主な機能 {#key-features}
 
 - **バランスの取れた分析**: 強気・弱気双方のケースを受け取り、市場を多角的に把握できます
 - **リアルタイム更新**: ケースが作成・更新・削除された際に即時に通知を受け取ります
 - **銘柄でフィルタリング**: 特定の ticker や ISIN を対象に購読できます
 - **市場センチメント**: 楽観的・悲観的な双方の見解を把握できます
 
-<div id="use-cases">
-  ### ユースケース
-</div>
+### ユースケース {#use-cases}
 
 - 賛否両論を可視化するセンチメント分析ダッシュボードを構築する
 - 強気／弱気センチメントの変化を時間の経過とともに追跡する
 - 市場に対する見方の大きな変化をユーザーに通知する
 - クライアントにバランスの取れた投資リサーチを提供する
 
-<div id="quick-start">
-  ## クイックスタート
-</div>
+## クイックスタート {#quick-start}
 
 上部のインタラクティブなウェブソケットテスターを使用して、リアルタイムで接続およびストリームのテストを行ってください。
 
-<div id="connection-url">
-  ### 接続 URL
-</div>
+### 接続 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/bulls_bears_say/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### クエリパラメータ
-</div>
+### クエリパラメータ {#query-parameters}
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
@@ -53,9 +41,7 @@ wss://api.benzinga.com/api/v1/bulls_bears_say/stream?token=YOUR_TOKEN
 | `tickers` | No | ティッカーシンボルのカンマ区切りリスト（例: `AAPL,TSLA`） |
 | `isins` | No | フィルタリングに使用する ISIN（国際証券識別番号）のカンマ区切りリスト |
 
-<div id="message-example">
-  ## メッセージ例
-</div>
+## メッセージ例 {#message-example}
 
 ```json
 {
@@ -77,9 +63,7 @@ wss://api.benzinga.com/api/v1/bulls_bears_say/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="message-actions">
-  ### メッセージのアクション
-</div>
+### メッセージのアクション {#message-actions}
 
 | アクション | 説明 |
 |--------|-------------|
@@ -87,18 +71,14 @@ wss://api.benzinga.com/api/v1/bulls_bears_say/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | 既存のケースが変更された |
 | `deleted` / `Deleted` | ケースが削除された |
 
-<div id="interactive-commands">
-  ## インタラクティブコマンド
-</div>
+## インタラクティブコマンド {#interactive-commands}
 
 | Command | Description |
 |---------|-------------|
 | `ping` | 接続を維持します（`pong` を返します） |
 | `replay` | キャッシュされた直近最大100件のメッセージを再送信します |
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## ベストプラクティス {#best-practices}
 
 - **重複排除**: メッセージの重複処理を防ぐために `id` フィールドを使用する
 - **ハートビート**: 30〜60秒ごとに `ping` コマンドを送信する

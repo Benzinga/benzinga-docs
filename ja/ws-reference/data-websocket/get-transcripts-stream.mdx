@@ -4,15 +4,11 @@ description: "決算説明会コールの発言内容を、話されたそばか
 asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 リアルタイムの決算発表コール書き起こしを購読し、ライブの決算発表コール中に話された内容を一文単位でリアルタイムに受信できます。リアルタイムのトランスクリプトビューアや分析ツールを構築するのに最適です。
 
-<div id="key-features">
-  ### 主要な機能
-</div>
+### 主要な機能 {#key-features}
 
 - **ライブ文字起こし**: 決算説明会中の発言を、話された内容に応じてリアルタイムで文単位に更新
 - **単語レベルのタイミング**: 各文に、単語ごとのタイムスタンプと信頼度スコアを付与
@@ -21,9 +17,7 @@ asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 - **柔軟なサブスクリプション**: 特定のティッカー、または `*` を指定してすべての文字起こしを購読
 - **モックテスト**: ライブコールがない場合でも、モックデータを使って連携をテスト可能
 
-<div id="use-cases">
-  ### ユースケース
-</div>
+### ユースケース {#use-cases}
 
 - 決算説明会のリアルタイム文字起こしビューアの構築
 - ライブ字幕やアクセシビリティ向けツールの作成
@@ -32,38 +26,28 @@ asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 - ライブコール中の特定のキーワードやトピックに基づくアラート
 - 精密なタイミングデータ付きでの完全なトランスクリプトのアーカイブ
 
-<div id="quick-start">
-  ## クイックスタート
-</div>
+## クイックスタート {#quick-start}
 
 上部のインタラクティブなウェブソケットテスターを使用して、リアルタイムでストリームへの接続をテストします。
 
-<div id="connection-url">
-  ### 接続 URL
-</div>
+### 接続 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### クエリパラメータ
-</div>
+### クエリパラメータ {#query-parameters}
 
 | パラメータ | 必須 | 説明 |
 |-----------|------|------|
 | `token` | はい | Benzinga の ウェブソケット API トークン |
 
-<div id="subscription-commands">
-  ## サブスクリプションコマンド
-</div>
+## サブスクリプションコマンド {#subscription-commands}
 
 サブスクリプションを制御するには、JSON形式のコマンドを送信します。
 
-<div id="subscribe-to-a-ticker">
-  ### 特定の ticker を購読する
-</div>
+### 特定の ticker を購読する {#subscribe-to-a-ticker}
 
 ```json
 {
@@ -73,9 +57,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="subscribe-to-all-transcripts">
-  ### すべてのトランスクリプトを購読する
-</div>
+### すべてのトランスクリプトを購読する {#subscribe-to-all-transcripts}
 
 ```json
 {
@@ -85,9 +67,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="unsubscribe-from-a-ticker">
-  ### Ticker の購読を解除
-</div>
+### Ticker の購読を解除 {#unsubscribe-from-a-ticker}
 
 ```json
 {
@@ -97,9 +77,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="list-active-transcripts">
-  ### アクティブなトランスクリプトを一覧する
-</div>
+### アクティブなトランスクリプトを一覧する {#list-active-transcripts}
 
 ```json
 {
@@ -108,9 +86,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="keep-connection-alive">
-  ### 接続の維持
-</div>
+### 接続の維持 {#keep-connection-alive}
 
 ```json
 {
@@ -119,9 +95,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="test-with-mock-data">
-  ### モックデータでのテスト
-</div>
+### モックデータでのテスト {#test-with-mock-data}
 
 ライブのトランスクリプトが利用できない場合は、テストにはモックモードを使用します：
 
@@ -136,9 +110,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 サポートされているモック ticker: `AAPL`, `MSFT`, `TSLA`
 
 
-<div id="message-example">
-  ## メッセージの例
-</div>
+## メッセージの例 {#message-example}
 
 ```json
 {
@@ -176,9 +148,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="key-fields">
-  ### 主要フィールド
-</div>
+### 主要フィールド {#key-fields}
 
 | Field | Description |
 |-------|-------------|
@@ -190,18 +160,14 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 | `words` | タイミングおよび信頼度情報を含む単語ごとの配列 |
 | `start_time` / `end_time` | 文のタイミングを表す ISO 8601 タイムスタンプ |
 
-<div id="transcript-status">
-  ### Transcript ステータス
-</div>
+### Transcript ステータス {#transcript-status}
 
 | ステータス | 説明 |
 |--------|-------------|
 | `IN_PROGRESS` | Transcript は現在進行中で、更新がリアルタイムに反映されています |
 | `COMPLETE` | Transcript は完了しており、これ以上の更新は行われません |
 
-<div id="word-level-data">
-  ## 単語レベルのデータ
-</div>
+## 単語レベルのデータ {#word-level-data}
 
 各文には、単語ごとの詳細な情報が含まれます。
 
@@ -219,9 +185,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 * **start/end**: 文頭からのタイミングオフセット（ミリ秒単位）
 
 
-<div id="interactive-commands">
-  ## インタラクティブコマンド
-</div>
+## インタラクティブコマンド {#interactive-commands}
 
 | Command | Parameters | Description |
 |---------|-----------|-------------|
@@ -232,45 +196,33 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 | `ping` | - | 接続維持用のコマンドです（`pong` が返されます） |
 | `echo` | `message` | エコー テスト（送信したメッセージがそのまま返されます） |
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## ベストプラクティス {#best-practices}
 
-<div id="real-time-display">
-  ### リアルタイム表示
-</div>
+### リアルタイム表示 {#real-time-display}
 
 - **バッファ管理**: `sequence` フィールドを使用して、文を順序どおりに表示する
 - **話者ごとのフォーマット**: `speaker`（経営陣 vs アナリスト）に応じて表示形式を変える
 - **ステータスインジケーター**: `IN_PROGRESS` と `COMPLETE` のステータスを視覚的に区別して表示する
 
-<div id="performance">
-  ### パフォーマンス
-</div>
+### パフォーマンス {#performance}
 
 - **ワイルドカードの注意**: `ticker: "*"` を使用すると、すべてのトランスクリプトを対象としたサブスクリプションとなり、非常に大量のデータが配信される可能性があります
 - **対象を絞ったサブスクリプション**: 帯域幅の消費を抑えるため、必要なティッカーに対してのみサブスクライブしてください
 - **ハートビート**: 接続を維持するために、30〜60秒ごとに `ping` を送信します
 
-<div id="data-quality">
-  ### データ品質
-</div>
+### データ品質 {#data-quality}
 
 - **信頼度によるフィルタリング**: 信頼度スコアが低い文は無視するかフラグを付けることを検討してください
 - **単語レベルの精度**: 単語レベルの信頼度を使用して、不確実な文字起こしを特定してください
 - **言語処理**: テキストが適切にレンダリングされているか確認するために `language` フィールドをチェックしてください
 
-<div id="testing">
-  ### テスト
-</div>
+### テスト {#testing}
 
 - **モックモード**: ライブ API 呼び出しを行わない開発時は `mock: true` を指定します
 - **エコーテスト**: 接続およびメッセージ処理を確認するには `echo` アクションを使用します
 - **リストコマンド**: 現在利用可能なものを確認するには `list` を実行します
 
-<div id="example-integration">
-  ## 統合の例
-</div>
+## 統合の例 {#example-integration}
 
 ```javascript
 const ws = new WebSocket(
@@ -304,9 +256,7 @@ setInterval(() => {
 ```
 
 
-<div id="related-documentation">
-  ## 関連ドキュメント
-</div>
+## 関連ドキュメント {#related-documentation}
 
 - [WebSocket Introduction](../introduction) - 一般的なウェブソケットの概念と接続の基本
 - [Authentication](../authentication) - API トークンの取得方法と使用方法

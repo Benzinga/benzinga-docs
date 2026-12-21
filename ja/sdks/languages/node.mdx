@@ -4,15 +4,11 @@ sidebarTitle: "Node.js"
 icon: "node"
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 Benzinga TypeScript/JavaScript SDK は、Benzinga API と対話するためのモジュール化されたイベントベースのインターフェースを提供します。TypeScript で実装されており、ブラウザと Node.js の両方の環境でシームレスに動作し、キャッシュや詳細な比較などの高度な機能を備えた強化された実装を提供します。
 
-<div id="key-features">
-  ## 主な機能
-</div>
+## 主な機能 {#key-features}
 
 - **TypeScript Support** - 完全な TypeScript の型定義とインターフェースを提供
 - **Universal** - ブラウザと Node.js の両方の環境で動作
@@ -21,15 +17,11 @@ Benzinga TypeScript/JavaScript SDK は、Benzinga API と対話するための�
 - **Advanced Features** - キャッシュ、ディープコンパリソン、および各種最適化機能を内蔵
 - **Modern** - async/await に対応した ES6+ 構文を採用
 
-<div id="requirements">
-  ## 必要条件
-</div>
+## 必要条件 {#requirements}
 
 - **Node.js 14 以降**
 
-<div id="installation">
-  ## インストール
-</div>
+## インストール {#installation}
 
 SDKはモジュール型アーキテクチャを採用しています。まずはコアのセッションモジュールをインストールしてください。
 
@@ -47,13 +39,9 @@ npm install @benzinga/news-data
 ```
 
 
-<div id="getting-started">
-  ## はじめに
-</div>
+## はじめに {#getting-started}
 
-<div id="session-setup">
-  ### セッションのセットアップ
-</div>
+### セッションのセットアップ {#session-setup}
 
 `@benzinga/session` モジュールは、Benzinga API に対する認証の基盤となります。他のすべてのモジュールは、この Session オブジェクトに依存します。
 
@@ -67,9 +55,7 @@ const session = new Session({
 ```
 
 
-<div id="configuration-options">
-  ### 設定オプション
-</div>
+### 設定オプション {#configuration-options}
 
 `Session` オブジェクトには、動作をカスタマイズするためのさまざまな設定オプションを指定できます。
 
@@ -83,13 +69,9 @@ const session = new Session({
 ```
 
 
-<div id="core-concepts">
-  ## 基本概念
-</div>
+## 基本概念 {#core-concepts}
 
-<div id="modular-design">
-  ### モジュール化設計
-</div>
+### モジュール化設計 {#modular-design}
 
 各 Benzinga API ドメインは、個別の npm モジュールとしてパッケージ化されています。これにより、次のことが可能になります。
 
@@ -98,9 +80,7 @@ const session = new Session({
 - 関心事の分離を明確に保てる
 - モジュールを個別に更新できる
 
-<div id="event-based-architecture">
-  ### イベント駆動アーキテクチャ
-</div>
+### イベント駆動アーキテクチャ {#event-based-architecture}
 
 SDK は、リアルタイムのデータストリームや更新を処理するために、イベント駆動パターンを使用します。
 
@@ -117,9 +97,7 @@ dataManager.on('update', (event) => {
 ```
 
 
-<div id="caching-performance">
-  ### キャッシュとパフォーマンス
-</div>
+### キャッシュとパフォーマンス {#caching-performance}
 
 SDK には組み込みのキャッシュ機構があり、次の目的で使用されます。
 
@@ -128,9 +106,7 @@ SDK には組み込みのキャッシュ機構があり、次の目的で使用�
 - 帯域幅の使用を最適化する
 - オフライン時のフォールバック手段を提供する
 
-<div id="deep-comparison">
-  ### ディープ比較
-</div>
+### ディープ比較 {#deep-comparison}
 
 高度なデータ比較機能により、次のことが可能になります：
 
@@ -139,15 +115,11 @@ SDK には組み込みのキャッシュ機構があり、次の目的で使用�
 - スマートな更新トリガー
 - UI アプリケーションでの再レンダリング回数の削減
 
-<div id="available-modules">
-  ## 利用可能なモジュール
-</div>
+## 利用可能なモジュール {#available-modules}
 
 このSDKは、各種APIドメインごとに特化したモジュールに整理されています。
 
-<div id="core-modules">
-  ### コアモジュール
-</div>
+### コアモジュール {#core-modules}
 
 - **`@benzinga/session`** - 認証およびセッション管理（必須）
 - **`@benzinga/calendar-data`** - カレンダー関連イベントおよびコーポレートアクション
@@ -155,9 +127,7 @@ SDK には組み込みのキャッシュ機構があり、次の目的で使用�
 - **`@benzinga/quotes`** - リアルタイム株価およびディレイ株価
 - **`@benzinga/fundamentals`** - 企業のファンダメンタルズおよび財務データ
 
-<div id="specialized-modules">
-  ### 特化モジュール
-</div>
+### 特化モジュール {#specialized-modules}
 
 - **`@benzinga/ratings`** - アナリストレーティングと目標株価
 - **`@benzinga/options`** - オプション取引動向と分析
@@ -165,9 +135,7 @@ SDK には組み込みのキャッシュ機構があり、次の目的で使用�
 - **`@benzinga/logos`** - 企業ロゴとブランディング
 - **`@benzinga/signals`** - トレーディングシグナルとインジケーター
 
-<div id="typescript-support">
-  ## TypeScript サポート
-</div>
+## TypeScript サポート {#typescript-support}
 
 SDK は TypeScript で記述されており、完全な型定義を提供します。
 
@@ -188,13 +156,9 @@ const dividends: DividendEvent[] = await calendar.getDividends({
 ```
 
 
-<div id="usage-examples">
-  ## 使用例
-</div>
+## 使用例 {#usage-examples}
 
-<div id="basic-data-fetching">
-  ### 基本的なデータの取得
-</div>
+### 基本的なデータの取得 {#basic-data-fetching}
 
 ```typescript
 import { Session } from '@benzinga/session';
@@ -213,9 +177,7 @@ console.log(articles);
 ```
 
 
-<div id="real-time-data-streams">
-  ### リアルタイム・データストリーム
-</div>
+### リアルタイム・データストリーム {#real-time-data-streams}
 
 ```typescript
 import { Session } from '@benzinga/session';
@@ -234,9 +196,7 @@ quoteStream.unsubscribe(['AAPL']);
 ```
 
 
-<div id="calendar-events">
-  ### カレンダーイベント
-</div>
+### カレンダーイベント {#calendar-events}
 
 ```typescript
 import { Session } from '@benzinga/session';
@@ -259,9 +219,7 @@ const dividends = await calendar.getDividends({
 ```
 
 
-<div id="company-fundamentals">
-  ### 企業のファンダメンタルズ
-</div>
+### 企業のファンダメンタルズ {#company-fundamentals}
 
 ```typescript
 import { Session } from '@benzinga/session';
@@ -281,9 +239,7 @@ const financials = await fundamentals.getFinancials('AAPL');
 ```
 
 
-<div id="browser-usage">
-  ## ブラウザでの使用
-</div>
+## ブラウザでの使用 {#browser-usage}
 
 SDK は、Webpack、Rollup、Vite などのバンドラーを用いたブラウザ環境でも動作します。
 
@@ -306,9 +262,7 @@ export function NewsComponent() {
 ```
 
 
-<div id="error-handling">
-  ## エラー処理
-</div>
+## エラー処理 {#error-handling}
 
 `try-catch` ブロックを使用して、エラーを適切に処理します。
 
@@ -334,9 +288,7 @@ try {
 ```
 
 
-<div id="pagination">
-  ## ページネーション
-</div>
+## ページネーション {#pagination}
 
 ページネーションされた結果を効率的に処理する：
 
@@ -367,9 +319,7 @@ console.log(`Fetched ${allArticles.length} articles`);
 ```
 
 
-<div id="caching-strategy">
-  ## キャッシュ戦略
-</div>
+## キャッシュ戦略 {#caching-strategy}
 
 組み込みキャッシュを活用して、パフォーマンスを向上させます。
 
@@ -395,13 +345,9 @@ const earnings2 = await calendar.getEarnings({ ticker: 'AAPL' });
 ```
 
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## ベストプラクティス {#best-practices}
 
-<div id="1-reuse-session-objects">
-  ### 1. セッションオブジェクトを再利用する
-</div>
+### 1. セッションオブジェクトを再利用する {#1-reuse-session-objects}
 
 アプリケーション全体でセッションインスタンスを 1 つ作成し、それを再利用します。
 
@@ -415,9 +361,7 @@ const news = new NewsData(globalSession);
 ```
 
 
-<div id="2-environment-variables">
-  ### 2. 環境変数
-</div>
+### 2. 環境変数 {#2-environment-variables}
 
 API キーは環境変数として安全に管理してください：
 
@@ -432,9 +376,7 @@ const session = new Session({
 ```
 
 
-<div id="3-type-safety">
-  ### 3. 型安全性
-</div>
+### 3. 型安全性 {#3-type-safety}
 
 型安全な API 操作のために TypeScript を活用する：
 
@@ -451,9 +393,7 @@ const articles: NewsArticle[] = await news.getNews(params);
 ```
 
 
-<div id="4-error-boundaries">
-  ### 4. エラーバウンダリ
-</div>
+### 4. エラーバウンダリ {#4-error-boundaries}
 
 本番環境ではエラーバウンダリを実装すること:
 
@@ -472,9 +412,7 @@ const articles = await safeApiCall(() => news.getNews({ pageSize: 10 }));
 ```
 
 
-<div id="resources">
-  ## リソース
-</div>
+## リソース {#resources}
 
 - **リポジトリ**: [github.com/Benzinga/benzinga-javascript-client](https://github.com/Benzinga/benzinga-javascript-client)
 - **NPM パッケージ**: [@benzinga/session](https://www.npmjs.com/package/@benzinga/session)
@@ -482,9 +420,7 @@ const articles = await safeApiCall(() => news.getNews({ pageSize: 10 }));
 - **TypeScript**: バージョン 4.0 以上
 - **Node.js**: バージョン 14 以上
 
-<div id="module-documentation">
-  ## モジュールのドキュメント
-</div>
+## モジュールのドキュメント {#module-documentation}
 
 特定のモジュールに関する詳細なドキュメントは、各パッケージの README を参照してください：
 
@@ -494,14 +430,10 @@ const articles = await safeApiCall(() => news.getNews({ pageSize: 10 }));
 - `@benzinga/quotes` - リアルタイム気配値 API
 - `@benzinga/fundamentals` - ファンダメンタルズおよび財務データ API
 
-<div id="support">
-  ## サポート
-</div>
+## サポート {#support}
 
 技術サポートおよび API キーの提供については、Benzinga のサイト [cloud.benzinga.com](https://cloud.benzinga.com) からお問い合わせください。
 
-<div id="contributing">
-  ## コントリビューション
-</div>
+## コントリビューション {#contributing}
 
 Benzinga JavaScript SDK はオープンソースです。ぜひご貢献ください。詳細については [GitHub リポジトリ](https://github.com/Benzinga/benzinga-javascript-client) を参照してください。

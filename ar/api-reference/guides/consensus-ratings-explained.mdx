@@ -4,28 +4,26 @@ description: "تعرّف على كيفية قيام Benzinga باحتساب تص
 ---
 
 <div id="overview">
-  ## نظرة عامة
+  ## نظرة عامة {#overview}
 </div>
 
 توفّر تقييمات الإجماع صورة مجمّعة لآراء المحللين حول سهم معيّن من خلال تجميع تقييمات كل محلّل في مؤشر واحد سهل الفهم. يشرح هذا الدليل كيفية حساب تقييمات الإجماع لمساعدتك على اتخاذ قرارات استثمارية مستنيرة.
 
 <div id="how-consensus-ratings-are-calculated">
-  ## كيفية حساب تقييمات الإجماع
+  ## كيفية حساب تقييمات الإجماع {#how-consensus-ratings-are-calculated}
 </div>
 
-<div id="step-1-collecting-analyst-ratings">
-  ### الخطوة 1: جمع تقييمات المحللين
-</div>
+### الخطوة 1: جمع توصيات المحللين {#step-1-collecting-analyst-ratings}
 
-نجمع جميع تقييمات المحللين المتاحة لسهم معيَّن. يتضمن كل تقييم:
+نأخذ أحدث توصيات المحللين لسهم معيَّن. تعتمد عملية الحساب افتراضيًا على **أحدث 50 تقييمًا**، ويمكنك تغيير ذلك باستخدام معامل الاستعلام `pagesize`. ولأن نطاق الحساب يقتصر على عدد ثابت من التقييمات، فإن زيادة قيمة `pagesize` تعني الرجوع إلى فترة زمنية أبعد، وقد تُغيّر النتيجة. يتضمن كل تقييم:
 
-* **اسم المحلِّل** و**اسم الشركة**
-* **التقييم** (مثلًا: Strong Buy، Buy، Hold، Sell، Strong Sell)
-* **السعر المستهدَف** - السعر المستقبلي المتوقَّع للسهم بحسب تقدير المحلِّل
+* **اسم المحلِّل** و**اسم الشركة**
+* **التقييم** (مثلًا: شراء قوي، شراء، احتفاظ، بيع، بيع قوي)
+* **السعر المستهدَف** - السعر المستقبلي المتوقَّع للسهم بحسب تقدير المحلِّل
 * **تاريخ التحديث** - تاريخ إصدار التقييم
 
 <div id="step-2-filtering-for-unique-analysts">
-  ### الخطوة 2: التصفية حسب المحللين المميزين
+  ### الخطوة 2: التصفية حسب المحللين المميزين {#step-2-filtering-for-unique-analysts}
 </div>
 
 لضمان الدقة وتجنّب احتساب التقييم نفسه أكثر من مرة، نقوم فقط بتضمين **أحدث تصنيف** من كل تركيبة مميزة من محلل وشركة.
@@ -37,7 +35,7 @@ description: "تعرّف على كيفية قيام Benzinga باحتساب تص
 </Note>
 
 <div id="step-3-categorizing-ratings">
-  ### الخطوة 3: تصنيف التوصيات
+  ### الخطوة 3: تصنيف التوصيات {#step-3-categorizing-ratings}
 </div>
 
 يتم تصنيف توصيات المحللين إلى خمس فئات معيارية:
@@ -51,23 +49,25 @@ description: "تعرّف على كيفية قيام Benzinga باحتساب تص
 | **شراء قوي** | 5 |
 
 <div id="step-4-aggregating-ratings">
-  ### الخطوة 4: تجميع التقييمات
+  ### الخطوة 4: تجميع التقييمات {#step-4-aggregating-ratings}
 </div>
 
-نحسب عدد المحللين الذين يَقَع كلٌّ منهم في كل فئة.
+نحسب عدد المحللين الذين يَقَع كلٌّ منهم في كل فئة.
 
 **مثال على التجميع:**
 
-* Strong Buy: 8 محللين
-* Buy: 12 محللًا
-* Hold: 5 محللين
-* Sell: 2 محللين
-* Strong Sell: 1 محلل
+* شراء قوي: 8 محللين
+* شراء: 12 محللًا
+* احتفاظ: 5 محللين
+* بيع: 2 محللين
+* بيع قوي: 1 محلل
 
 **الإجمالي:** 28 محللًا فريدًا
 
+في استجابة واجهة برمجة التطبيقات API، تُستبعد من `aggregate_ratings` الفئات التي لا يندرج ضمنها أي محلل. فعلى سبيل المثال، إذا لم يمنح أي محلل السهم تقييم بيع قوي، فلن يظهر المفتاح `strong_sell`.
+
 <div id="step-5-calculating-the-consensus-rating-value">
-  ### الخطوة 5: حساب قيمة التقييم الإجماعي
+  ### الخطوة 5: حساب قيمة التقييم الإجماعي {#step-5-calculating-the-consensus-rating-value}
 </div>
 
 تُحسب قيمة التقييم الإجماعي كمتوسط موزون:
@@ -86,7 +86,7 @@ Consensus Value = 3.86
 ```
 
 <div id="step-6-determining-the-consensus-rating">
-  ### الخطوة 6: تحديد التوصية الإجماعية
+  ### الخطوة 6: تحديد التوصية الإجماعية {#step-6-determining-the-consensus-rating}
 </div>
 
 يتم تقريب قيمة الإجماع إلى أقرب عدد صحيح وتحويلها إلى تصنيف:
@@ -104,11 +104,11 @@ Consensus Value = 3.86
 ***
 
 <div id="display-options">
-  ## خيارات العرض
+  ## خيارات العرض {#display-options}
 </div>
 
 <div id="standard-vs-simplified-ratings">
-  ### التقييمات القياسية مقابل المبسطة
+  ### التقييمات القياسية مقابل المبسطة {#standard-vs-simplified-ratings}
 </div>
 
 نوفّر شكلين للعرض:
@@ -124,7 +124,7 @@ Consensus Value = 3.86
 * شراء (يجمع بين شراء + شراء قوي)
 
 <div id="count-vs-percentage-display">
-  ### عرض العدد مقابل النسبة المئوية
+  ### عرض العدد مقابل النسبة المئوية {#count-vs-percentage-display}
 </div>
 
 **عرض العدد:**
@@ -142,11 +142,11 @@ Consensus Value = 3.86
 ***
 
 <div id="price-target-calculations">
-  ## حساب السعر المستهدف
+  ## حساب السعر المستهدف {#price-target-calculations}
 </div>
 
 <div id="consensus-price-target">
-  ### السعر المستهدف وفق إجماع المحللين
+  ### السعر المستهدف وفق إجماع المحللين {#consensus-price-target}
 </div>
 
 متوسط جميع الأسعار المستهدفة التي حددها المحللون:
@@ -156,7 +156,7 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 ```
 
 <div id="low-and-high-price-targets">
-  ### أدنى وأعلى الأسعار المستهدفة
+  ### أدنى وأعلى الأسعار المستهدفة {#low-and-high-price-targets}
 </div>
 
 * **أدنى سعر مستهدف:** أقل سعر مستهدف بين جميع المحللين
@@ -167,38 +167,34 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 ***
 
 <div id="understanding-the-metrics">
-  ## فهم المقاييس
+  ## فهم المقاييس {#understanding-the-metrics}
 </div>
 
-<div id="total-analyst-count-vs-unique-analyst-count">
-  ### إجمالي عدد المحللين مقابل عدد المحللين الفريدين
-</div>
+### إجمالي عدد المحللين مقابل عدد المحللين الفريدين {#total-analyst-count-vs-unique-analyst-count}
 
-* **إجمالي عدد المحللين:** جميع التقييمات التي جُمِعت (قد تتضمن عدة تقييمات من نفس المحلل)
-* **عدد المحللين الفريدين:** عدد التركيبات المميَّزة بين المحلل والشركة (تُستخدم في الحسابات)
+* **إجمالي عدد المحللين** (`total_analyst_count`): عدد التقييمات المأخوذة في الاعتبار، ويساوي حجم نافذة `pagesize` (50 افتراضيًا) إذا كان للسهم هذا العدد من التقييمات على الأقل. وقد يتضمن عدة تقييمات من نفس المحلل.
+* **عدد المحللين الفريدين** (`unique_analyst_count`): عدد التركيبات المميَّزة بين المحلل والشركة ضمن تلك النافذة (تُستخدم في الحسابات)
 
 يضمن عدد المحللين الفريدين احتساب صوت كل محلل مرة واحدة فقط، مما يوفر إجماعًا أكثر دقة.
 
 ***
 
 <div id="important-considerations">
-  ## اعتبارات مهمة
+  ## اعتبارات مهمة {#important-considerations}
 </div>
 
-<div id="rating-freshness">
-  ### حداثة التقييم
-</div>
+### حداثة التقييم {#rating-freshness}
 
-تعكس تقييمات الإجماع أحدث آراء المحللين. يشير الطابع الزمني **Updated At** إلى وقت آخر مرة جرى فيها احتساب الإجماع.
+تعكس تصنيفات الإجماع أحدث آراء المحللين ضمن نافذة `pagesize`. يُحتسب الإجماع من أحدث التقييمات عند إنشاء الاستجابة، وقد تُخزَّن الاستجابات مؤقتًا لمدة تصل إلى 4 ساعات. يشير الطابع الزمني `updated_at` إلى وقت إنشاء الاستجابة، لا إلى وقت نشر أحدث تقييم.
 
 <div id="coverage-depth">
-  ### عمق التغطية
+  ### عمق التغطية {#coverage-depth}
 </div>
 
 تكون تقييمات الإجماع أكثر موثوقية عندما تستند إلى عدد أكبر من المحللين المختلفين. قد تكون الأسهم ذات التغطية المحدودة من المحللين (أقل من 3–5 محللين) ذات تقييمات إجماع أقل استقرارًا.
 
 <div id="rating-distribution">
-  ### توزيع التقييمات
+  ### توزيع التقييمات {#rating-distribution}
 </div>
 
 انتبه إلى توزيع التقييمات، وليس إلى مستوى الإجماع فقط. السهم الذي يحمل 50% تقييمات &quot;Buy&quot; و50% تقييمات &quot;Sell&quot; سيُظهِر إجماعًا على &quot;Hold&quot;، لكن هذا يُخفي خلافًا كبيرًا بين المحللين.
@@ -206,13 +202,13 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 ***
 
 <div id="example-calculation-walkthrough">
-  ## استعراض مثال حساب
+  ## استعراض مثال حساب {#example-calculation-walkthrough}
 </div>
 
 لنستعرض مثالاً كاملاً لشركة **XYZ Corporation**:
 
 <div id="raw-data-10-analysts">
-  ### البيانات الخام (10 محللين)
+  ### البيانات الخام (10 محللين) {#raw-data-10-analysts}
 </div>
 
 | المحلل | الشركة | التصنيف | السعر المستهدف |
@@ -229,7 +225,7 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 | المحلل ي | Credit Suisse | شراء قوي | $168 |
 
 <div id="step-by-step-calculation">
-  ### الحساب خطوة بخطوة
+  ### الحساب خطوة بخطوة {#step-by-step-calculation}
 </div>
 
 **1. تصفية التقييمات حسب المحللين الفريدين:** كل واحد من التقييمات العشرة صادر عن محلل مختلف (10 محللين مشاركين)
@@ -262,36 +258,45 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
 * احتفاظ (Hold): ‏20%
 * بيع (Sell): ‏10%
 
-<div id="final-consensus-rating-output">
-  ### النتيجة النهائية لتصنيف الإجماع
-</div>
+### مخرجات تصنيف الإجماع النهائي {#final-consensus-rating-output}
+
+ستُرجع واجهة برمجة التطبيقات API (`GET /api/v1/consensus-ratings`) هذه النتيجة على النحو التالي:
 
 ```json
 {
-  "consensusRating": "BUY",
-  "consensusRatingValue": 3.9,
-  "consensusPriceTarget": 153.30,
-  "priceTargetLow": 130,
-  "priceTargetHigh": 170,
-  "totalAnalysts": 10,
-  "uniqueAnalysts": 10,
-  "lastUpdated": "2026-01-16T10:30:00Z"
+  "aggregate_ratings": {
+    "strong_buy": 3,
+    "buy": 4,
+    "hold": 2,
+    "sell": 1
+  },
+  "aggregate_type": "number",
+  "low_price_target": 130,
+  "high_price_target": 170,
+  "consensus_price_target": 153.3,
+  "consensus_rating_val": 3.9,
+  "consensus_rating": "BUY",
+  "updated_at": "2026-01-16T10:30:00Z",
+  "total_analyst_count": 10,
+  "unique_analyst_count": 10
 }
 ```
+
+نظرًا لأن أي محلل لم يمنح السهم XYZ تصنيف «بيع قوي»، يُحذف `strong_sell` من `aggregate_ratings`. وعند تعيين `aggregate_type=percentage`، يتضمن `aggregate_ratings` نسبًا مئوية بأعداد صحيحة بدلًا من عدد التصنيفات، وعند تعيين `simplify=true` يقتصر على `buy` و`hold` و`sell` فقط.
 
 ***
 
 <div id="frequently-asked-questions">
-  ## الأسئلة الشائعة
+  ## الأسئلة الشائعة {#frequently-asked-questions}
 </div>
 
 <AccordionGroup>
   <Accordion title="لماذا قد يختلف العدد الإجمالي للمحللين عن عدد المحللين الفريدين؟">
-    إذا قام محلل من نفس الشركة بتحديث تصنيفه عدة مرات، فإن العدد الإجمالي يشمل كل هذه التحديثات، لكن يتم استخدام أحدث تصنيف فقط في الحسابات (كما ينعكس في عدد المحللين الفريدين).
+    العدد الإجمالي هو عدد التصنيفات ضمن نافذة `pagesize`. إذا قام محلل من نفس الشركة بتحديث تصنيفه عدة مرات ضمن تلك النافذة، فإن العدد الإجمالي يشمل كل هذه التحديثات، لكن يتم استخدام أحدث تصنيف فقط في الحسابات (كما ينعكس في عدد المحللين الفريدين).
   </Accordion>
 
   <Accordion title="كل متى يتم تحديث تصنيفات الإجماع؟">
-    يتم إعادة حساب تصنيفات الإجماع كلما نُشرت تصنيفات جديدة من المحللين أو تم تحديث التصنيفات الحالية.
+    يُحسب تصنيف الإجماع من أحدث التصنيفات في كل مرة تُنشأ فيها استجابة. قد تُخزَّن الاستجابات مؤقتًا لمدة تصل إلى 4 ساعات، لذا قد يستغرق ظهور توصية جديدة أو محدَّثة من أحد المحللين ما يصل إلى هذه المدة.
   </Accordion>
 
   <Accordion title="ماذا يحدث إذا لم تكن هناك أي تصنيفات من المحللين؟">
@@ -299,22 +304,20 @@ Consensus PT = Sum of all Price Targets / Number of Analysts
   </Accordion>
 
   <Accordion title="هل يمكن أن يتغير تصنيف الإجماع دون وجود تصنيفات جديدة من المحللين؟">
-    لا. يتغير تصنيف الإجماع فقط عندما يصدر المحللون تصنيفات جديدة أو يحدِّثون التصنيفات الحالية.
+    عند استخدام معاملات الطلب نفسها، لا يتغير تصنيف الإجماع إلا عندما يصدر المحللون تصنيفات جديدة أو يحدِّثون التصنيفات الحالية. أما تغيير `pagesize` فيغيّر عدد التصنيفات الحديثة المُضمَّنة، لذا قد يتغير تصنيف الإجماع حتى في حال عدم نشر أي تصنيفات جديدة.
   </Accordion>
 </AccordionGroup>
 
 ***
 
-<div id="related-endpoints">
-  ## نقاط النهاية ذات الصلة
-</div>
+## نقاط النهاية ذات الصلة {#related-endpoints}
 
 <CardGroup cols={2}>
-  <Card title="Consensus Ratings API" icon="chart-bar" href="/ar/api-reference/calendar-api/consensus_ratings/returns-analyst-ratings-consensus-data">
+  <Card title="Consensus Ratings API" icon="chart-bar" href="/ar/api-reference/calendar-api/get-consensus-ratings">
     جلب بيانات تصنيفات الإجماع للأسهم
   </Card>
 
-  <Card title="Analyst Ratings API" icon="users" href="/ar/api-reference/calendar-api/ratings/returns-analyst-ratings-data">
-    جلب التصنيفات الفردية للمحللين
+  <Card title="Analyst Ratings API" icon="users" href="/ar/api-reference/calendar-api/get-ratings">
+    جلب توصيات المحللين الفردية
   </Card>
 </CardGroup>

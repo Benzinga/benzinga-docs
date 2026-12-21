@@ -3,15 +3,11 @@ title: "Autorización"
 description: "Cómo autorizar el acceso a los widgets de Benzinga"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Los widgets de Benzinga requieren autorización para acceder a funcionalidades premium y datos en tiempo real. La autorización se gestiona mediante tokens de API que se insertan en las URL de los widgets, lo que garantiza un acceso seguro a los datos financieros y mantiene una integración fluida.
 
-<div id="getting-your-api-token">
-  ## Obtener tu token de API
-</div>
+## Obtener tu token de API {#getting-your-api-token}
 
 Para usar los widgets de Benzinga con funcionalidad completa:
 
@@ -19,13 +15,9 @@ Para usar los widgets de Benzinga con funcionalidad completa:
 2. **Acuerdo de licencia**: Completa el proceso de licencia para obtener acceso a los widgets
 3. **Recibir credenciales**: Recibirás tu token de API único para la autorización de los widgets
 
-<div id="using-your-token">
-  ## Cómo usar tu token
-</div>
+## Cómo usar tu token {#using-your-token}
 
-<div id="basic-authentication">
-  ### Autenticación básica
-</div>
+### Autenticación básica {#basic-authentication}
 
 Añade tu token de API a la URL del widget mediante el parámetro `token`:
 
@@ -38,9 +30,7 @@ Añade tu token de API a la URL del widget mediante el parámetro `token`:
 ></iframe>
 ```
 
-<div id="best-practices">
-  ### Mejores prácticas
-</div>
+### Mejores prácticas {#best-practices}
 
 <Warning>
   **Nunca expongas tu token de API en el código del lado del cliente que pueda ser visible para los usuarios.** Los widgets están diseñados para integrarse en sitios web públicos, pero deberías implementar la gestión de tokens del lado del servidor siempre que sea posible.
@@ -52,22 +42,16 @@ Añade tu token de API a la URL del widget mediante el parámetro `token`:
 * Genera las URL de los widgets del lado del servidor con el token incluido
 * Usa firma de URL o rotación de tokens para mayor seguridad
 
-<div id="token-management">
-  ## Administración de tokens
-</div>
+## Administración de tokens {#token-management}
 
-<div id="security-considerations">
-  ### Consideraciones de seguridad
-</div>
+### Consideraciones de seguridad {#security-considerations}
 
 * **Mantén los tokens privados**: No incluyas tokens en el control de versiones
 * **Supervisa el uso**: Haz un seguimiento de las cargas de widgets para detectar usos no autorizados
 * **Rota los tokens**: Solicita periódicamente nuevos tokens a Benzinga
 * **Restricciones de dominio**: Configura los dominios permitidos con el equipo de soporte de Benzinga
 
-<div id="rate-limits">
-  ### Límites de frecuencia
-</div>
+### Límites de frecuencia {#rate-limits}
 
 Los tokens de la API de widgets están sujetos a límites de frecuencia según su acuerdo de licencia:
 
@@ -75,13 +59,9 @@ Los tokens de la API de widgets están sujetos a límites de frecuencia según s
 * Nivel premium: Hasta 100.000 cargas de widget por día
 * Nivel empresarial: Límites personalizados según el acuerdo
 
-<div id="troubleshooting">
-  ## Solución de problemas
-</div>
+## Solución de problemas {#troubleshooting}
 
-<div id="common-authorization-issues">
-  ### Problemas comunes de autorización
-</div>
+### Problemas comunes de autorización {#common-authorization-issues}
 
 **El widget muestra el error &quot;Unauthorized&quot;:**
 
@@ -95,9 +75,7 @@ Los tokens de la API de widgets están sujetos a límites de frecuencia según s
 * Verifica que tu token tenga los permisos necesarios
 * Comprueba que no hayas excedido tus límites de solicitudes
 
-<div id="getting-help">
-  ### Obtener ayuda
-</div>
+### Obtener ayuda {#getting-help}
 
 Para problemas de autorización o consultas:
 
@@ -105,8 +83,6 @@ Para problemas de autorización o consultas:
 * Incluya la estructura de la URL de su widget (omitiendo el token)
 * Describa el error o el comportamiento específico que presenta
 
-<div id="next-steps">
-  ## Próximos pasos
-</div>
+## Próximos pasos {#next-steps}
 
 Una vez que estés autorizado, explora las [opciones de widgets](/es/widgets/overview) disponibles para personalizar tus visualizaciones de datos financieros.

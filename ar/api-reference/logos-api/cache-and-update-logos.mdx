@@ -1,0 +1,188 @@
+---
+title: "التخزين المؤقت للشعارات وتحديثها"
+description: "احتفظ بنسختك الخاصة من ملفات الشعارات، ولا تنزّل إلا الشعارات التي تغيّرت منذ آخر مزامنة."
+---
+
+إذا كنت تعرض شعارات عدد كبير من الأوراق المالية، فاحتفظ بنسخة من ملفات الشعارات لديك وحدّثها باستخدام نقطة النهاية [مزامنة الشعارات بالجملة](/ar/api-reference/logos-api/get-logos-sync). وبعد التنزيل الكامل الأول، لا يُنزِّل كل تحديث سوى الشعارات التي تغيّرت بدلًا من المجموعة بأكملها.
+
+## احفظ الملفات لا الروابط {#save-the-files-not-the-links}
+
+تتوقف الروابط الواردة في `fields` لكل شعار عن العمل بعد 24 ساعة من إرجاع واجهة برمجة التطبيقات API لها. لذا نزّل الملفات وقدّمها من مساحة التخزين الخاصة بك، ولا تخزّن الروابط.
+
+* نزّل الملفات فور استلامك لأي صفحة. تنتهي صلاحية كل رابط في الاستجابة بعد 24 ساعة من صدورها.
+* استخدم كل رابط كما أُرجِع تمامًا دون تعديل. فقد يتغير تنسيق الروابط، لذا لا تُنشئ الروابط بنفسك ولا تستخرج منها أي قيم.
+* للحصول مجددًا على روابط صالحة لشعار ما، اطلبه من واجهة برمجة التطبيقات API مرة أخرى.
+
+## معلمات المزامنة {#sync-parameters}
+
+| المعلمة         | القيمة                                                                                                          |
+| --------------- | --------------------------------------------------------------------------------------------------------------- |
+| `fields`        | أنواع الشعارات التي تخزّنها، مثل `logo_light,logo_dark`.                                                        |
+| `pagesize`      | `1000`، وهو الحد الأقصى.                                                                                        |
+| `page`          | رقم الصفحة. الصفحة الأولى هي `0`.                                                                               |
+| `updated_since` | للتحديثات فقط. طابع زمني Unix بالثواني (UTC)، مثل `1797379200`. تُرجِع الشعارات المحدَّثة في هذا الوقت أو بعده. |
+
+تُرتَّب النتائج من الأحدث تحديثًا إلى الأقدم. اطلب الصفحات `0` و`1` و`2` وهكذا إلى أن تُرجِع إحدى الصفحات نتيجة خالية من الشعارات. لا تتوقف عند صفحة يقل عدد شعاراتها عن `pagesize`، فقد تأتي صفحة غير مكتملة قبل الصفحة الأخيرة.
+
+أرسل القيم نفسها لـ `fields` و`scale` و`composite_radius` و`require_cik` في كل تشغيل. وإذا غيّرتها، فنفّذ تحديثًا كاملًا، لأن التحديث يُرجِع الشعارات التي تغيّرت فقط، فتبقى الشعارات الموجودة لديك بالإعدادات القديمة.
+
+## اختيار مفتاح لنسختك {#choose-a-key-for-your-copy}
+
+يحتوي كل شعار على مصفوفة `securities`. احفظ الملفات باستخدام مُعرِّف الورقة المالية الذي يعتمده نظامك، مثل رقم التعريف الدولي للأوراق المالية ISIN أو CIK أو FIGI. وقد يشمل الشعار الواحد عدة أوراق مالية، كأن تكون الشركة نفسها مدرجة في عدة بورصات، لذا احفظ ملفاته تحت كلٍّ منها. وإذا ورد شعاران للورقة المالية نفسها، فاحتفظ بالشعار ذي قيمة `updated` الأحدث. وبما أن النتائج تُعاد مرتبةً من الأحدث إلى الأقدم، فسيكون هو أول شعار تتلقاه.
+
+لا تستخدم `id` الشعار مفتاحًا، إذ قد يُمنح الشعار `id` جديدًا عند تحديثه، ولن يُعاد `id` القديم بعد ذلك.
+
+## الجدول الموصى به {#recommended-schedule}
+
+| عدد مرات التشغيل    | ما يُشغَّل                            | السبب                                                                         |
+| ------------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
+| مرة واحدة عند البدء | [التحديث الكامل](#full-refresh)       | ينشئ نسختك.                                                                   |
+| يوميًا              | [التحديث](#update-changed-logos-only) | ينزّل الشعارات التي تغيّرت فقط. ويمكنك تشغيله بوتيرة أعلى، كل ساعة مثلًا.     |
+| أسبوعيًا            | [التحديث الكامل](#full-refresh)       | يحذف الشعارات التي أزالتها Benzinga، إذ لا تُبلغ التحديثات عن عمليات الإزالة. |
+
+## التحديث الكامل {#full-refresh}
+
+<Steps>
+  <Step title="سجّل وقت البدء">
+    دوّن الوقت الحالي في صورة طابع زمني Unix.
+  </Step>
+
+  <Step title="نزّل جميع الشعارات">
+    اطلب الصفحات دون `updated_since`، بدءًا من الصفحة `0`، إلى أن تُرجِع إحدى الصفحات نتيجة خالية من الشعارات. ولكل شعار، نزّل كل ملف في `fields` واحفظه تحت كل ورقة مالية في `securities`، مستبدلًا الملفات الموجودة لديك.
+  </Step>
+
+  <Step title="التقط التغييرات التي جرت أثناء التحديث">
+    اطلب الصفحات مرة أخرى مع تعيين `updated_since` إلى وقت البدء مطروحًا منه ساعة واحدة، واحفظ تلك الشعارات بالطريقة نفسها. فالشعار الذي يتغير أثناء تنقلك بين صفحات النتائج قد ينتقل إلى صفحة سبق أن قرأتها، وهذه الجولة تلتقطه.
+  </Step>
+
+  <Step title="احذف الشعارات المُزالة">
+    احذف ملفاتك المحفوظة لكل ورقة مالية لم تظهر في الخطوة 2 أو 3، إذ لم يعد لدى Benzinga شعار لتلك الأوراق المالية.
+  </Step>
+
+  <Step title="احفظ وقت آخر مزامنة">
+    خزّن وقت البدء من الخطوة 1 بوصفه وقت آخر مزامنة.
+  </Step>
+</Steps>
+
+## التحديث: الشعارات المتغيرة فقط {#update-changed-logos-only}
+
+<Steps>
+  <Step title="سجّل وقت البدء">
+    دوّن الوقت الحالي بصيغة طابع زمني Unix.
+  </Step>
+
+  <Step title="نزّل الشعارات المتغيرة">
+    اطلب الصفحات مع تعيين `updated_since` إلى وقت آخر مزامنة لديك مطروحًا منه ساعة واحدة، بدءًا من الصفحة `0`، إلى أن تُرجِع إحدى الصفحات نتيجة خالية من الشعارات. تعوّض ساعة التداخل أي فرق بين ساعة نظامك وساعة Benzinga.
+  </Step>
+
+  <Step title="استبدل الملفات">
+    لكل شعار، نزّل كل ملف في `fields` واستبدل به الملف المحفوظ لديك لكل ورقة مالية في `securities`. إذا لم يكن أحد الأنواع التي طلبتها موجودًا في `fields` الخاص بالشعار، فهذا يعني أن الشعار لا يملك صورة من هذا النوع: احذف أي نسخة محفوظة منها.
+  </Step>
+
+  <Step title="احفظ وقت آخر مزامنة">
+    بعد نجاح جميع الصفحات، خزّن وقت البدء من الخطوة 1 بوصفه وقت آخر مزامنة لديك. إذا فشل التحديث، فلا تغيّره، كي يغطي التشغيل التالي الفترة نفسها مرة أخرى.
+  </Step>
+</Steps>
+
+قد يُرجِع التحديث شعارات لم تتغير صورها: شعارات من ساعة التداخل، وشعارات لم يتغيّر فيها سوى `securities`. ولا ضرر من حفظ الصورة نفسها مرة أخرى.
+
+## الشعارات المحذوفة {#removed-logos}
+
+عندما تحذف Benzinga شعارًا، تتوقف نقطة نهاية المزامنة عن إرجاعه، إذ لا يتضمن التحديث أي حقل يشير إلى حذف الشعار. ويُعدّ التحديث الكامل الطريقة المتاحة لاكتشاف الشعارات المحذوفة: احذف الملفات المحفوظة لكل ورقة مالية لم يُرجِعها، كما في الخطوة 4 من [التحديث الكامل](#full-refresh). وإذا أجريت تحديثًا كاملًا كل أسبوع، فلن يبقى الشعار المحذوف في نسختك أكثر من أسبوع.
+
+وإذا انتقلت ورقة مالية إلى شعار آخر، فسيُرجِع التحديث التالي ذلك الشعار مع الورقة المالية ضمن `securities`، ثم تستبدل الملفات كالمعتاد.
+
+## مثال {#example}
+
+يحتفظ سكربت Python هذا بنسخة من الشعارات الفاتحة والداكنة في المجلد `logos/`، ويخصّص مجلدًا فرعيًا لكل رقم تعريف دولي للأوراق المالية ISIN. شغّل الأمر `python sync_logos.py full` مرة واحدة في البداية ثم أسبوعيًا، والأمر `python sync_logos.py update` يوميًا.
+
+```python sync_logos.py
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+API_URL = "https://api.benzinga.com/api/v2.1/logos/sync"
+TOKEN = os.environ["BENZINGA_API_KEY"]
+FIELDS = ["logo_light", "logo_dark"]
+KEY = "isin"  # معرّف الورقة المالية الذي تستخدمه مفتاحًا، مثل "isin" أو "cik" أو "figi".
+ROOT = Path("logos")
+STATE = ROOT / "last_sync.json"
+OVERLAP = 3600  # ساعة واحدة، بالثواني.
+
+http = requests.Session()
+
+
+def pages(updated_since=None):
+    """Yield every logo, page by page, until a page returns no logos."""
+    page = 0
+    while True:
+        params = {"token": TOKEN, "fields": ",".join(FIELDS), "pagesize": 1000, "page": page}
+        if updated_since is not None:
+            params["updated_since"] = updated_since
+        resp = http.get(API_URL, params=params, timeout=60)
+        resp.raise_for_status()
+        logos = resp.json().get("data") or []
+        if not logos:
+            return
+        yield from logos
+        page += 1
+
+
+def download(url):
+    resp = http.get(url, timeout=60)
+    resp.raise_for_status()
+    return resp.content
+
+
+def save_all(logos):
+    """Save each logo's files under its securities. Return the keys saved."""
+    saved = set()
+    for logo in logos:
+        # الأحدث أولًا: أي مفتاح حُفظ مسبقًا في هذه الدورة له شعار أحدث.
+        keys = {s[KEY] for s in logo.get("securities") or [] if s.get(KEY)} - saved
+        if not keys:
+            continue
+        for field in FIELDS:
+            url = (logo.get("fields") or {}).get(field)
+            image = download(url) if url else None
+            ext = "svg" if "_vector_" in field else "png"
+            for key in keys:
+                path = ROOT / key / f"{field}.{ext}"
+                if image is None:
+                    path.unlink(missing_ok=True)  # لا يحتوي الشعار على صورة من هذا النوع.
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(image)
+        saved |= keys
+    return saved
+
+
+def full_refresh():
+    ROOT.mkdir(exist_ok=True)
+    started = int(time.time())
+    seen = save_all(pages())
+    seen |= save_all(pages(updated_since=started - OVERLAP))
+    for folder in ROOT.iterdir():
+        if folder.is_dir() and folder.name not in seen:
+            shutil.rmtree(folder)  # أزالت Benzinga هذا الشعار.
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+def update():
+    started = int(time.time())
+    last_sync = json.loads(STATE.read_text())["last_sync"]
+    save_all(pages(updated_since=last_sync - OVERLAP))
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["full"]:
+        full_refresh()
+    else:
+        update()
+```

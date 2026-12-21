@@ -4,15 +4,11 @@ description: "실시간으로 집계된 컨센서스 투자 의견과 목표가.
 asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 ---
 
-<div id="overview">
-  ## 개요
-</div>
+## 개요 {#overview}
 
 여러 애널리스트의 의견을 집계해 단일 레이팅과 목표가로 제공하는 실시간 컨센서스 데이터를 구독할 수 있습니다. 이를 통해 전체 시장 심리와 애널리스트 컨센서스의 변화를 추적할 수 있습니다.
 
-<div id="key-features">
-  ### 주요 기능
-</div>
+### 주요 기능 {#key-features}
 
 - **집계 컨센서스**: 특정 종목에 대한 전체 애널리스트 투자의견을 통합한 보기
 - **목표가 컨센서스**: 평균, 최고, 최저 목표 주가
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 - **애널리스트 수**: 전체 애널리스트 수와 중복을 제거한 고유 애널리스트 수 추적
 - **유연한 집계 방식**: 개수 또는 비율(%)로 표시
 
-<div id="use-cases">
-  ### 사용 사례
-</div>
+### 사용 사례 {#use-cases}
 
 - 컨센서스 투자의견 대시보드와 위젯 구축
 - 전체 애널리스트 심리 변화 추적
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 - 목표주가 범위(최고, 최저, 평균) 모니터링
 - 컨센서스가 개선되거나 악화되고 있는 종목 식별
 
-<div id="quick-start">
-  ## 빠른 시작
-</div>
+## 빠른 시작 {#quick-start}
 
 위의 대화형 웹소켓 테스터를 사용해 실시간 스트림에 연결하고 테스트하세요.
 
-<div id="connection-url">
-  ### 연결 URL
-</div>
+### 연결 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_API_KEY
 ```
 
 
-<div id="query-parameters">
-  ### 쿼리 매개변수
-</div>
+### 쿼리 매개변수 {#query-parameters}
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
@@ -57,9 +45,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_API_KEY
 | `simplify` | No | 투자의견 등급을 Buy, Hold, Sell로 단순화 |
 | `aggregate_type` | No | 집계 유형: `number` 또는 `percentage` |
 
-<div id="message-example">
-  ## 메시지 예시
-</div>
+## 메시지 예시 {#message-example}
 
 ```json
 {
@@ -88,9 +74,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_API_KEY
 ```
 
 
-<div id="consensus-ratings">
-  ### 컨센서스 등급
-</div>
+### 컨센서스 등급 {#consensus-ratings}
 
 | 등급 (Rating) | 수치 값 (Numeric Value) | 설명 (Description) |
 |--------|---------------|-------------|
@@ -100,9 +84,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_API_KEY
 | `SELL` | 2.0 - 2.9 | 매도 컨센서스 |
 | `STRONG_SELL` | 1.0 - 1.9 | 매우 강한 매도 컨센서스 |
 
-<div id="key-metrics">
-  ### 핵심 지표
-</div>
+### 핵심 지표 {#key-metrics}
 
 | Field | 설명 |
 |-------|-------------|
@@ -114,18 +96,14 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_API_KEY
 | `total_analyst_count` | 전체 평점(레이팅) 수 |
 | `unique_analyst_count` | 고유 애널리스트 수 |
 
-<div id="interactive-commands">
-  ## 대화형 명령어
-</div>
+## 대화형 명령어 {#interactive-commands}
 
 | Command | Description |
 |---------|-------------|
 | `ping` | 연결을 유지합니다 (`pong`으로 응답합니다) |
 | `replay` | 최근 캐시된 메시지 최대 100개를 재전송합니다 |
 
-<div id="best-practices">
-  ## 모범 사례
-</div>
+## 모범 사례 {#best-practices}
 
 - **컨센서스 변화**: 시간에 따른 `consensus_rating_val` 변화를 모니터링
 - **목표가 범위**: 현재 가격을 고가/저가 목표와 비교해 평가 관점 파악

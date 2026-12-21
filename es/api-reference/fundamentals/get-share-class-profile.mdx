@@ -5,72 +5,66 @@ openapi: /es/openapi/data-api-proxy.spec.yml GET
 ---
 
 <ResponseExample>
-```json Respuesta (200 OK)
-{
-  "result": [
-    {
-      "company": {
-        "primarySymbol": "AAPL",
-        "primaryExchange": "NAS",
-        "cik": "320193",
-        "isin": "CA03785Y1007",
-        "cusip": "03785Y100",
-        "standardName": "Apple",
-        "countryId": "USA",
-        "isReit": false,
-        "industryTemplateCode": "N",
-        "businessCountryId": "USA",
-        "isLimitedPartnership": false,
-        "yearofEstablishment": 1977,
-        "isLimitedLiabilityCompany": false
-      },
-      "shareClassProfile": {
-        "asOf": "2025-11-30",
-        "marketCap": 4045174397280,
-        "enterpriseValue": 4089134397280,
-        "sharesOutstanding": 14776353000
-      },
-      "symbol": "AAPL",
-      "idType": "SYMBOL",
-      "id": "AAPL"
-    }
-  ]
-}
-```
-```json Respuesta (401 No autorizado)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Token de autenticación no válido o faltante"
-    }
-  ]
-}
-```
-```json Respuesta (404 No encontrado)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "No se encontraron datos para los parámetros especificados"
-    }
-  ]
-}
-```
-```json Respuesta (500 Error interno del servidor)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "Se produjo un error inesperado al procesar la solicitud"
-    }
-  ]
-}
-```
+  ```json Respuesta (200 OK)
+  {
+    "result": [
+      {
+        "company": {
+          "primarySymbol": "AAPL",
+          "primaryExchange": "NAS",
+          "cik": "320193",
+          "isin": "US0378331005",
+          "cusip": "037833100",
+          "standardName": "Apple",
+          "countryId": "USA",
+          "isReit": false,
+          "industryTemplateCode": "N",
+          "businessCountryId": "USA",
+          "isLimitedPartnership": false,
+          "yearofEstablishment": 1977,
+          "isLimitedLiabilityCompany": false
+        },
+        "shareClassProfile": {
+          "asOf": "2025-11-30",
+          "marketCap": 4045174397280,
+          "enterpriseValue": 4089134397280,
+          "sharesOutstanding": 14776353000
+        },
+        "symbol": "AAPL",
+        "idType": "SYMBOL",
+        "id": "AAPL"
+      }
+    ]
+  }
+  ```
+
+  ```json Respuesta (400 Solicitud incorrecta)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "TcdiTLYvPp5GyjL7cXYnt8",
+        "code": "bad_request",
+        "value": "param validation failed: Key: 'fundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      }
+    ]
+  }
+  ```
+
+  ```json Respuesta (401 No autorizado)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "YH9WtiCkndh8AZxnn7iPwQ",
+        "code": "auth_failed",
+        "value": "authentication failed"
+      }
+    ]
+  }
+  ```
+
+  ```json Respuesta (500 Error interno del servidor)
+  []
+  ```
 </ResponseExample>

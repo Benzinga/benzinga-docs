@@ -4,48 +4,36 @@ description: "Escenarios alcistas y bajistas en tiempo real para valores."
 asyncapi: "/asyncapi/bulls-bears-say-stream.yml bullsBearsSay"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Suscríbete para recibir análisis en tiempo real de escenarios alcistas y bajistas para valores. Obtén perspectivas equilibradas sobre escenarios positivos (alcistas) y negativos (bajistas) para acciones.
 
-<div id="key-features">
-  ### Funciones clave
-</div>
+### Funciones clave {#key-features}
 
 - **Análisis equilibrado**: Reciba tanto escenarios alcistas como bajistas para obtener una visión completa del mercado
 - **Actualizaciones en tiempo real**: Reciba notificaciones instantáneas cuando se creen, actualicen o eliminen escenarios
 - **Filtrar por valor**: Suscríbase a tickers o ISIN específicos
 - **Sentimiento de mercado**: Comprenda tanto las perspectivas optimistas como las pesimistas
 
-<div id="use-cases">
-  ### Casos de uso
-</div>
+### Casos de uso {#use-cases}
 
 - Crear paneles de análisis de sentimiento que muestren ambos lados de la discusión
 - Hacer seguimiento de los cambios en el sentimiento alcista/bajista a lo largo del tiempo
 - Alertar a los usuarios sobre cambios significativos en la perspectiva del mercado
 - Proporcionar análisis de inversión equilibrado a los clientes
 
-<div id="quick-start">
-  ## Inicio rápido
-</div>
+## Inicio rápido {#quick-start}
 
 Usa la herramienta de prueba interactiva de WebSocket de arriba para conectarte y probar la transmisión en tiempo real.
 
-<div id="connection-url">
-  ### URL de conexión
-</div>
+### URL de conexión {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/bulls_bears_say/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### Parámetros de consulta
-</div>
+### Parámetros de consulta {#query-parameters}
 
 | Parámetro | Obligatorio | Descripción |
 |-----------|-------------|-------------|
@@ -53,9 +41,7 @@ wss://api.benzinga.com/api/v1/bulls_bears_say/stream?token=YOUR_TOKEN
 | `tickers` | No | Lista separada por comas de símbolos ticker (p. ej., `AAPL,TSLA`) |
 | `isins` | No | Lista separada por comas de códigos ISIN para filtrar |
 
-<div id="message-example">
-  ## Ejemplo de mensaje
-</div>
+## Ejemplo de mensaje {#message-example}
 
 ```json
 {
@@ -77,9 +63,7 @@ wss://api.benzinga.com/api/v1/bulls_bears_say/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="message-actions">
-  ### Acciones de mensaje
-</div>
+### Acciones de mensaje {#message-actions}
 
 | Acción | Descripción |
 |--------|-------------|
@@ -87,18 +71,14 @@ wss://api.benzinga.com/api/v1/bulls_bears_say/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | Caso existente modificado |
 | `deleted` / `Deleted` | Caso eliminado |
 
-<div id="interactive-commands">
-  ## Comandos interactivos
-</div>
+## Comandos interactivos {#interactive-commands}
 
 | Comando | Descripción |
 |---------|-------------|
 | `ping` | Mantiene la conexión activa (responde con `pong`) |
 | `replay` | Reproduce hasta los últimos 100 mensajes almacenados en caché |
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Mejores prácticas {#best-practices}
 
 - **Eliminación de duplicados**: Usa el campo `id` para evitar procesar mensajes duplicados
 - **Heartbeat**: Envía comandos de `ping` cada 30-60 segundos

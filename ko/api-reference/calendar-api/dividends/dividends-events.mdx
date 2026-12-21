@@ -4,68 +4,44 @@ openapi: /ko/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/dividends
 ---
 
 <ResponseExample>
-    ```json 응답 (200 OK)
-    {
-        "dividends": [
-    {
-        "currency": "USD",
-        "cusip": "901109108",
-        "date": "2026-05-17",
-        "dividend": "",
-        "dividend_prior": "",
-        "dividend_type": "Cash",
-        "dividend_yield": "",
-        "end_regular_dividend": false,
-        "ex_dividend_date": "",
-        "exchange": "NYSE",
-        "frequency": 4,
-        "id": "691c5609ba6d110001cf791b",
-        "importance": 3,
-        "isin": "US9011091082",
-        "name": "Tutor Perini",
-        "notes": "",
-        "payable_date": "",
-        "record_date": "",
-        "ticker": "TPC",
-        "updated": 1763464861
-    }
-        ]
-    }
-    ```
-    ```json 응답 (401 Unauthorized)
-    {
-      "ok": false,
-      "errors": [
-        {
-          "code": "auth_failed",
-          "id": "unauthorized",
-          "value": "유효하지 않거나 누락된 인증 토큰"
-        }
+  ```json 응답 (200 OK)
+  {
+      "dividends": [
+  {
+      "currency": "USD",
+      "cusip": "901109108",
+      "date": "2026-05-17",
+      "dividend": "",
+      "dividend_prior": "",
+      "dividend_type": "Cash",
+      "dividend_yield": "",
+      "end_regular_dividend": false,
+      "ex_dividend_date": "",
+      "exchange": "NYSE",
+      "frequency": 4,
+      "id": "691c5609ba6d110001cf791b",
+      "importance": 3,
+      "isin": "US9011091082",
+      "name": "Tutor Perini",
+      "notes": "",
+      "payable_date": "",
+      "record_date": "",
+      "ticker": "TPC",
+      "updated": 1763464861
+  }
       ]
-    }
-    ```
-    ```json 응답 (404 Not Found)
-    {
-      "ok": false,
-      "errors": [
-        {
-          "code": "no_data_found",
-          "id": "not_found",
-          "value": "지정된 매개변수에 대한 데이터를 찾을 수 없음"
-        }
-      ]
-    }
-    ```
-    ```json 응답 (500 Internal Server Error)
-    {
-      "ok": false,
-      "errors": [
-        {
-          "code": "internal_server_error",
-          "id": "server_error",
-          "value": "요청을 처리하는 중 예기치 않은 오류가 발생함"
-        }
-      ]
-    }
-    ```
+  }
+  ```
+
+  ```text 응답 (400 Bad Request)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json 응답 (401 Unauthorized)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json 응답 (200 OK, 결과 없음)
+  []
+  ```
 </ResponseExample>

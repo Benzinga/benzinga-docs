@@ -4,32 +4,64 @@ openapi: /es/openapi/data-api-proxy.spec.yml GET /api/v1/shortinterest
 ---
 
 <ResponseExample>
-```json Respuesta (200 OK)
-{
-  "shortInterestData": {
-    "AAPL": {
-      "data": [
-        {
-          "recordDate": "2026-01-12",
-          "symbol": "AAPL",
-          "company": "Apple Inc. Common Stock",
-          "totalShortInterest": "112732788",
-          "daysToCover": 2.71,
-          "shortPercentOfFloat": 0.77,
-          "shortPriorMo": "122035714",
-          "percentChangeMoMo": -7.62,
-          "sharesFloat": "14688854878",
-          "averageDailyVolume": "41632615",
-          "sharesOutstanding": "14697926000",
-          "exchange": "NNM",
-          "sector": "Technology",
-          "industry": "Consumer Electronics",
-          "exchangeReceiptDate": "2026-01-05",
-          "settlementDate": "2025-12-31"
-        }
-      ]
+  ```json Respuesta (200 OK)
+  {
+    "shortInterestData": {
+      "AAPL": {
+        "data": [
+          {
+            "recordDate": "2026-01-12",
+            "symbol": "AAPL",
+            "company": "Apple Inc. Common Stock",
+            "totalShortInterest": "112732788",
+            "daysToCover": 2.71,
+            "shortPercentOfFloat": 0.77,
+            "shortPriorMo": "122035714",
+            "percentChangeMoMo": -7.62,
+            "sharesFloat": "14688854878",
+            "averageDailyVolume": "41632615",
+            "sharesOutstanding": "14697926000",
+            "exchange": "NNM",
+            "sector": "Technology",
+            "industry": "Consumer Electronics",
+            "exchangeReceiptDate": "2026-01-05",
+            "settlementDate": "2025-12-31"
+          }
+        ]
+      }
     }
   }
-}
-```
+  ```
+
+  ```json Respuesta (400 Bad Request)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "vHCk4MdjN2KWCBEFvpmi4i",
+        "code": "bad_request",
+        "value": "Key: 'shortInterestRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      }
+    ]
+  }
+  ```
+
+  ```json Respuesta (401 Unauthorized)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "bVRLCPmM2U6dYzB4GyKtNY",
+        "code": "auth_failed",
+        "value": "authentication failed"
+      }
+    ]
+  }
+  ```
+
+  ```json Respuesta (500 Internal Server Error)
+  [
+    "Received unexpected response 500 from external service"
+  ]
+  ```
 </ResponseExample>
