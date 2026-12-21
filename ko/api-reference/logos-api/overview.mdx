@@ -3,40 +3,28 @@ title: "개요"
 description: "다양한 식별자를 사용하여 기업, 펀드 및 암호화폐 로고를 검색하고 조회하는 방법을 다루는 종합 가이드"
 ---
 
-<div id="introduction">
-  ## 소개
-</div>
+## 소개 {#introduction}
 
-Benzinga Logos API는 기업, 펀드, 암호화폐의 고품질 로고에 대한 액세스를 제공합니다. 심볼, CIK 번호, 국제증권식별번호(ISIN) 코드, CUSIP, FIGI 등 다양한 식별자 유형을 사용해 로고를 검색할 수 있습니다.
+Benzinga Logos API는 기업, 펀드, 암호화폐의 고품질 로고에 대한 액세스를 제공합니다. 심볼(거래소·국가·암호화폐 정보가 포함된 심볼 포함), CIK, 국제증권식별번호(ISIN), CUSIP 또는 Benzinga 기업 ID(`company_id`)로 로고를 검색할 수 있습니다.
 
-<div id="available-endpoints">
-  ## 지원 엔드포인트
-</div>
+## 지원 엔드포인트 {#available-endpoints}
 
-<div id="logossearch">
-  ### `/logos/search`
-</div>
+### `GET /api/v2/logos/search` {#get-apiv2logossearch}
 
-여러 식별자를 사용해 로고를 검색합니다. 로고 URL, 종목 세부 정보, 메타데이터를 반환합니다.
+여러 식별자를 사용해 로고를 검색합니다. 로고 URL과 메타데이터를 반환합니다. 종목 세부 정보도 함께 반환하려면 `securities=true`를 추가하세요.
 
-<div id="logossync">
-  ### `/logos/sync`
-</div>
+### `GET /api/v2.1/logos/sync` {#get-apiv21logossync}
 
-여러 로고를 페이지네이션과 함께 조회하기 위한 대량 동기화용 엔드포인트입니다.
+여러 로고를 페이지네이션과 함께 조회하기 위한 대량 동기화용 엔드포인트입니다. 자체 보유한 로고 사본을 최신 상태로 유지하려면 [로고 캐시 및 업데이트](/ko/api-reference/logos-api/cache-and-update-logos)를 참조하세요.
 
-<div id="search-filters">
-  ## 검색 필터
-</div>
+## 검색 필터 {#search-filters}
 
 API는 다음 두 가지 주요 파라미터를 통해 유연한 검색을 지원합니다:
 
-- `search_keys` - 검색하려는 식별자 값
-- `search_keys_type` - 식별자 유형 (선택 사항; 기본값은 `symbol`)
+* `search_keys` - 검색하려는 식별자 값
+* `search_keys_type` - 식별자 유형 (선택 사항; 기본값은 `symbol`)
 
-<div id="1-filter-by-symbol">
-  ### 1. 심볼로 필터링
-</div>
+### 1. 심볼로 필터링 {#1-filter-by-symbol}
 
 주식 티커 심볼을 사용하여 로고를 검색합니다.
 
@@ -51,10 +39,7 @@ API는 다음 두 가지 주요 파라미터를 통해 유연한 검색을 지�
 GET /api/v2/logos/search?search_keys=AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="2-filter-by-cik">
-  ### 2. CIK으로 필터링
-</div>
+### 2. CIK으로 필터링 {#2-filter-by-cik}
 
 SEC의 CIK(Central Index Key)를 사용해 검색합니다. 앞에 0이 포함된 값과 포함되지 않은 값 모두를 지원합니다.
 
@@ -75,10 +60,7 @@ GET /api/v2/logos/search?search_keys=320193&search_keys_type=cik&fields=logo_lig
 GET /api/v2/logos/search?search_keys=0000320193&search_keys_type=cik&fields=logo_light,logo_dark
 ```
 
-
-<div id="3-filter-by-isin">
-  ### 3. ISIN으로 필터링
-</div>
+### 3. ISIN으로 필터링 {#3-filter-by-isin}
 
 국제증권식별번호(ISIN)로 검색합니다.
 
@@ -93,32 +75,11 @@ GET /api/v2/logos/search?search_keys=0000320193&search_keys_type=cik&fields=logo
 GET /api/v2/logos/search?search_keys=US0378331005&search_keys_type=isin&fields=logo_light,logo_dark
 ```
 
-
-<div id="4-filter-by-figi-share-class">
-  ### 4. FIGI Share Class로 필터링
-</div>
-
-Bloomberg의 Financial Instrument Global Identifier(FIGI)를 사용해 주식 클래스를 검색합니다.
-
-**매개변수:**
-
-* `search_keys`: FIGI Share Class ID (예: `BBG001SQKGD7`)
-* `search_keys_type`: `figi_share_class`
-
-**예시:**
-
-```
-GET /api/v2/logos/search?search_keys=BBG001SQKGD7&search_keys_type=figi_share_class&fields=logo_light,logo_dark
-```
-
-
-<div id="5-filter-by-cusip">
-  ### 5. CUSIP으로 필터링
-</div>
+### 4. CUSIP으로 필터링 {#4-filter-by-cusip}
 
 Committee on Uniform Securities Identification Procedures 번호로 검색합니다.
 
-**매개변수:**
+**파라미터:**
 
 * `search_keys`: CUSIP 번호 (예: `88160R101`)
 * `search_keys_type`: `cusip`
@@ -129,10 +90,7 @@ Committee on Uniform Securities Identification Procedures 번호로 검색합니
 GET /api/v2/logos/search?search_keys=88160R101&search_keys_type=cusip&fields=logo_light,logo_dark
 ```
 
-
-<div id="6-filter-by-symbol-with-currency-country">
-  ### 6. 통화 및 국가별 심볼 필터링
-</div>
+### 5. 통화 및 국가별 심볼 필터링 {#5-filter-by-symbol-with-currency-country}
 
 콜론(`:`) 또는 마침표(`.`)를 구분자로 사용하여 심볼에 국가 코드 또는 통화 코드를 함께 지정합니다.
 
@@ -149,10 +107,7 @@ GET /api/v2/logos/search?search_keys=AAPL:USD&search_keys_type=symbol&fields=log
 GET /api/v2/logos/search?search_keys=AAPL.US&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="7-filter-by-exchange-and-symbol">
-  ### 7. 거래소와 심볼로 필터링
-</div>
+### 6. 거래소와 심볼로 필터링 {#6-filter-by-exchange-and-symbol}
 
 거래소 코드와 심볼을 조합하여 검색합니다. 블룸버그 스타일(레거시)과 LSEG 스타일 형식을 모두 지원합니다.
 
@@ -173,35 +128,28 @@ GET /api/v2/logos/search?search_keys=NASDAQ:AAPL&search_keys_type=symbol&fields=
 GET /api/v2/logos/search?search_keys=NSQ:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="8-filter-by-iso-mic-and-symbol">
-  ### 8. ISO MIC 및 심볼로 필터링
-</div>
+### 7. ISO MIC 및 심볼로 필터링 {#7-filter-by-iso-mic-and-symbol}
 
 ISO Market Identifier Code와 심볼을 함께 사용해 검색합니다.
 
-**매개변수:**
+**파라미터:**
 
-* `search_keys`: MIC 코드와 심볼 (예: `XYNS:AAPL`)
+* `search_keys`: MIC 코드와 심볼 (예: `XNAS:AAPL`, `XNYS:IBM`)
 * `search_keys_type`: `symbol`
 
 **예시:**
 
 ```
-GET /api/v2/logos/search?search_keys=XYNS:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
+GET /api/v2/logos/search?search_keys=XNAS:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="9-crypto-logo-filters">
-  ### 9. 크립토 로고 필터
-</div>
+### 8. 암호화폐 로고 필터 {#8-crypto-logo-filters}
 
 여러 형식으로 암호화폐 로고를 검색할 수 있습니다. `search_keys_type`을 지정하지 않아도 API는 암호화폐 형식을 자동으로 인식합니다.
 
 **지원 형식:**
 
 * `CRYPTO:BTC`
-* `CRYPTO/BTC`
 * `$BTC`
 * `BTC/USD`
 
@@ -209,15 +157,11 @@ GET /api/v2/logos/search?search_keys=XYNS:AAPL&search_keys_type=symbol&fields=lo
 
 ```
 GET /api/v2/logos/search?search_keys=CRYPTO:BTC&fields=logo_light,logo_dark
-GET /api/v2/logos/search?search_keys=CRYPTO/BTC&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=$BTC&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=BTC/USD&fields=logo_light,logo_dark
 ```
 
-
-<div id="available-fields">
-  ## 사용 가능한 필드
-</div>
+## 사용 가능한 필드 {#available-fields}
 
 `fields` 파라미터를 사용하여 특정 로고 유형을 요청할 수 있습니다. 사용 가능한 필드는 다음과 같습니다.
 
@@ -240,41 +184,30 @@ GET /api/v2/logos/search?search_keys=BTC/USD&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vector_composite_light
 ```
 
+## 추가 파라미터 {#additional-parameters}
 
-<div id="additional-parameters">
-  ## 추가 파라미터
-</div>
+### 이미지 설정 {#image-customization}
 
-<div id="image-customization">
-  ### 이미지 설정
-</div>
+* `scale` - 이미지 크기 비율 (예: `100x100`, `300x300`)
+* `max_width` - 반환되는 이미지의 최대 너비
+* `composite_radius` - 합성 이미지의 모서리 반경 (정수, 범위 `0-50`)
+* `composite_auto` - 합성 이미지 자동 생성 여부 (boolean)
 
-- `scale` - 이미지 크기 비율 (예: `100x100`, `300x300`)
-- `max_width` - 반환되는 이미지의 최대 너비
-- `composite_radius` - 합성 이미지의 모서리 반경 (정수, 범위 `0-50`)
-- `composite_auto` - 합성 이미지 자동 생성 여부 (boolean)
+### 페이지네이션 (sync 전용) {#pagination-sync-only}
 
-<div id="pagination-bulk-sync-only">
-  ### 페이지네이션 (bulk-sync 전용)
-</div>
+* `page` - 페이지 번호(정수). 첫 페이지는 `0`입니다
+* `pagesize` - 페이지당 결과 수(정수, 최대 `1000`)
+* `updated_since` - 초 단위 유닉스 타임스탬프(UTC). 예: `1797379200`. 이 시각 이후(해당 시각 포함)에 업데이트된 로고만 반환합니다
 
-- `page` - 페이지 번호(정수)
-- `pagesize` - 페이지당 결과 개수(정수)
-- `updated_since` - 업데이트 시각 기준 필터(ISO 8601 형식)
+### 종목 세부 정보 {#security-details}
 
-<div id="security-details">
-  ### 증권 세부 정보
-</div>
+* `securities` - `true`로 설정하면 각 결과의 종목 세부 정보가 담긴 `securities` 배열이 포함됩니다. 설정하지 않으면 응답에 `securities` 필드가 포함되지 않습니다.
 
-- `securities` - 응답에 상세한 증권 정보를 포함할지 여부(boolean)
+## 응답 예시 {#response-examples}
 
-<div id="response-examples">
-  ## 응답 예시
-</div>
+### 200 성공 응답 {#200-success-response}
 
-<div id="200-success-response">
-  ### 200 성공 응답
-</div>
+`GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark&securities=true` 요청에 대한 응답입니다(축약본: 실제 응답에는 다른 거래소 상장분, 예탁 증서 등 해당 기업의 모든 종목이 나열되며, `files` URL은 일부 생략되어 있습니다).
 
 ```json
 {
@@ -296,6 +229,7 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
           "country": "US",
           "figi_share_class": "BBG001SQKGD7",
           "figi": "BBG000N9MNX3",
+          "name_short": "Tesla",
           "security_type": "Common Stock"
         }
       ],
@@ -310,46 +244,37 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 }
 ```
 
-
-<div id="401-unauthorized-response">
-  ### 401 Unauthorized 응답
-</div>
+### 401 Unauthorized 응답 {#401-unauthorized-response}
 
 ```json
 {
   "ok": false,
   "errors": [
     {
+      "id": "U5bE6rCevyGmDPXtE7WmfD",
       "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Invalid or missing authentication token"
+      "value": "authentication failed"
     }
   ]
 }
 ```
 
-
-<div id="404-not-found-response">
-  ### 404 Not Found 응답
-</div>
+### 404 Not Found 응답 {#404-not-found-response}
 
 ```json
 {
   "ok": false,
   "errors": [
     {
+      "id": "oAfHe9xkvVxEERXy75SwfY",
       "code": "no_data_found",
-      "id": "not_found",
-      "value": "지정된 검색 키에 대한 로고를 찾을 수 없습니다"
+      "value": "lookup failed for given search keys"
     }
   ]
 }
 ```
 
-
-<div id="500-internal-server-error-response">
-  ### 500 내부 서버 오류 응답
-</div>
+### 500 내부 서버 오류 응답 {#500-internal-server-error-response}
 
 ```json
 {
@@ -364,10 +289,7 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 }
 ```
 
-
-<div id="authentication">
-  ## 인증
-</div>
+## 인증 {#authentication}
 
 모든 Logos API 엔드포인트는 API 키 기반 인증이 필요합니다. 토큰을 쿼리 매개변수로 포함하세요:
 
@@ -375,25 +297,18 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 ?token=YOUR_API_KEY
 ```
 
+## 모범 사례 {#best-practices}
 
-<div id="best-practices">
-  ## 모범 사례
-</div>
-
-1. **search_keys_type을 지정하세요** - API의 기본값은 `symbol`이지만, 명시적으로 유형을 지정하면 가독성과 성능이 향상됩니다
+1. **search&#95;keys&#95;type을 지정하세요** - API의 기본값은 `symbol`이지만, 명시적으로 유형을 지정하면 가독성과 성능이 향상됩니다
 2. **필요한 필드만 요청하세요** - 응답 크기를 최소화하고 성능을 개선하기 위해 필요한 로고 유형만 요청하세요
-3. **대용량 데이터셋에는 bulk-sync를 사용하세요** - 여러 로고를 조회할 때는 페이지네이션과 함께 `/logos/bulk-sync` 엔드포인트를 사용하세요
-4. **응답을 캐시하세요** - 로고 URL에는 만료 타임스탬프가 포함되므로, 적절히 캐시하여 API 호출을 줄이세요
+3. **대용량 데이터셋에는 sync를 사용하세요** - 많은 로고를 조회할 때는 페이지네이션과 함께 `/api/v2.1/logos/sync` 엔드포인트를 사용하세요
+4. **링크 대신 로고 파일을 저장하세요** - 로고 링크는 응답 시점으로부터 24시간 후에 만료됩니다. 파일을 저장해 두고 `updated_since`를 사용해 변경된 로고만 다운로드하세요. 자세한 내용은 [로고 캐시 및 업데이트](/ko/api-reference/logos-api/cache-and-update-logos)를 참조하세요
 5. **오류를 적절히 처리하세요** - 항상 응답의 `ok` 필드를 확인하고 오류 상황을 적절히 처리하세요
 
-<div id="rate-limits">
-  ## 요청 한도
-</div>
+## 요청 한도 {#rate-limits}
 
 요청 한도에 대한 자세한 내용은 사용 중인 API 구독 플랜을 참고하세요. 애플리케이션에 더 높은 요청 한도가 필요하다면 지원팀에 문의하세요.
 
-<div id="support">
-  ## 지원
-</div>
+## 지원 {#support}
 
 Logos API에 대해 추가적인 도움이 필요하거나 문의 사항이 있는 경우 Benzinga API 지원팀에 연락하시거나 엔드포인트에 대한 자세한 문서를 참조하세요.

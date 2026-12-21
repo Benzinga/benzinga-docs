@@ -8,8 +8,17 @@ info:
 paths:
   /api/v1/transcripts/calls:
     get:
-      description: 任意のフィルタやページネーションを指定して、コールの一覧を取得します。デフォルトでは、ステータスが COMPLETED
-        のコールのみが返されます。すべてのステータスを取得するには、status=ALL を使用してください。
+      description: >-
+        任意のフィルタやページネーションを指定して、コールの一覧を取得します。デフォルトでは、ステータスが COMPLETED
+        のコールのみが返されます。すべてのステータスを取得するには status=ALL を、まだ開始されていない今後のコールを取得するには
+        status=SCHEDULED を使用してください。
+
+        一覧の各コールには、メタデータと書き起こしのテキストのみが含まれます。セグメント、サマリー、録音（音声/HLS）、PDF
+        とアセットへのリンク、参加者は含まれません。これらは GET /api/v1/transcripts/calls/{call_id}
+        でコールごとに取得してください。info_only=true の場合は、書き起こしも除外されます。
+
+        条件に一致するコールがないページでは、ステータスコード 200 とともに "data": [] と通常のページネーションが返されます。不明な
+        status、または有効な日付ではない from/to を指定すると、400 が返されます。
       operationId: get-conference-calls
       parameters:
         - description: ページネーション用のページ番号（1から始まります）
@@ -24,12 +33,73 @@ paths:
           schema:
             type: integer
             default: 10
-        - description: コールのステータスでフィルタします。デフォルトは COMPLETED です。すべてのステータスを返すには ALL を使用してください。
+        - description: コールのステータスでフィルタします。大文字と小文字は区別しません。デフォルトは COMPLETED です。すべてのステータスを返すには
+            ALL を使用してください。SCHEDULED
+            は、スケジュールに登録された今後のコールを返します。デフォルトでは開始時刻が近い順に並びます。ALL
+            または既知のステータス以外の値を指定すると、有効な値の一覧を含む 400 が返されます。COMPLETED
+            は最終状態です。FAILED、INVALID、LINK_EXTRACTION_FAILED
+            は、コールが再処理されない限り最終状態です。SCHEDULED、STARTED、IN_PROGRESS、LIVE_COMPLETED
+            は最終状態ではありません。
           in: query
           name: status
           schema:
             type: string
             default: COMPLETED
+        - description: 株式のティッカーシンボルでフィルタします（例：AAPL）。
+          in: query
+          name: symbol
+          schema:
+            type: string
+        - description: この時刻以降に開始するコールに絞り込みます。Z またはオフセットを含む RFC3339
+            形式で指定します（例：2024-01-01T00:00:00Z または
+            2024-01-01T00:00:00-04:00）。オフセットのない値（2024-01-01T00:00:00）は UTC
+            として解釈されます。
+          in: query
+          name: from
+          schema:
+            type: string
+        - description: この時刻以前に開始するコールに絞り込みます。Zまたはオフセットを含むRFC3339形式（例：2024-12-31T23:59:59Z）で指定します。オフセットのない値はUTCとして解釈されます。fromより前の時刻は指定できません。
+          in: query
+          name: to
+          schema:
+            type: string
+        - description: 並べ替え順：コールの開始時刻で並べ替える場合はascまたはdesc、コールの最終変更日時で並べ替える場合はupdated_at /
+            updated_ascを指定します。デフォルトはdescです。ただし、status=SCHEDULEDの場合はデフォルトがasc（開始が近い順）となり、コールの開始時刻のみで並べ替えます。updated_sinceを指定した場合、並べ替え順は常にupdated_ascになります。
+          in: query
+          name: sort_by
+          schema:
+            type: string
+        - description: 指定した時刻以降に変更されたコールのみを返します（タイムゾーンを含むRFC3339形式、例：2026-11-09T14:00:00.123456Z）。このAPIがコールについて返す情報（書き起こし、セグメント、話者、サマリー、参加者、録音、PDF、アセット、ステータス）のいずれかが変わると、コールが変更されたと見なされます。結果はupdated_at、call_idの順に昇順で並べ替えられます。status=SCHEDULEDでは利用できません。同期するには、status=ALL&updated_since=<cursor>でリクエストし、最終行のupdated_atとcall_idをそれぞれupdated_sinceとafter_call_idとして次のリクエストに渡します。返される件数がページサイズを下回るまで繰り返し、最後の値の組を次回の同期用カーソルとして保存します。
+          in: query
+          name: updated_since
+          schema:
+            type: string
+        - description: updated_sinceと併用するキーセットカーソルです。updated_at、call_idの順序で、(updated_since,
+            after_call_id)より後のコールを返します。このカーソルを設定した場合、pageは無視されます。
+          in: query
+          name: after_call_id
+          schema:
+            type: string
+        - description: 株式クラスのFIGIで絞り込みます。複数指定する場合はカンマで区切ります（例：Appleの場合はBBG001S5N8V8）。
+          in: query
+          name: share_class_figi
+          schema:
+            type: string
+        - description: trueの場合、レスポンスに証券情報を含めます。
+          in: query
+          name: securities
+          schema:
+            type: boolean
+        - description: trueの場合、書き起こしの内容を含めず、コールのメタデータのみを返します。
+          in: query
+          name: info_only
+          schema:
+            type: boolean
+        - description: シンボル、取引所、ISIN（国際証券識別番号）、名称、CUSIP、ステータスを対象に、大文字と小文字を区別せずに部分一致で検索します。ステータスフィルターは変更されません。すべてのステータスを対象にするにはstatus=ALLを指定してください。
+          in: query
+          name: filter
+          schema:
+            type: string
       responses:
         "200":
           description: OK
@@ -70,12 +140,13 @@ paths:
           required: true
           schema:
             type: string
-        - description: true の場合、音声録音の事前署名付きURLを含めます
+        - description: 音声録音を除外するにはfalseに設定します。デフォルトはtrueです。音声録音を含める場合は、事前署名付きURL/CDN
+            URLを返します。
           in: query
           name: audio
           schema:
             type: boolean
-        - description: true の場合、PDF トランスクリプト用の事前署名済み URL を含めます。
+        - description: true の場合、PDF 書き起こし用の事前署名付き URL を含めます。
           in: query
           name: pdf
           schema:
@@ -90,7 +161,7 @@ paths:
           name: clean
           schema:
             type: boolean
-        - description: "レスポンス形式（例: 'json' または 'html'）"
+        - description: "レスポンス形式: 'json'（デフォルト）または 'html'"
           in: query
           name: format
           schema:
@@ -101,15 +172,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/domain.Calls"
-        "400":
-          description: 不正なリクエスト
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
+                $ref: "#/components/schemas/domain.CallDetail"
         "404":
           description: 見つかりませんでした
           content:
@@ -133,7 +196,7 @@ paths:
         - calls
   /api/v1/transcripts/summaries:
     get:
-      description: 要約一覧をページネーション付きで取得する
+      description: サマリー一覧を任意のフィルタリングとページネーション付きで取得する
       operationId: get-summaries
       parameters:
         - description: ページネーションのページ番号（1から始まります）
@@ -148,6 +211,31 @@ paths:
           schema:
             type: integer
             default: 10
+        - description: 株式のティッカーシンボルでフィルタリング（例：AAPL）
+          in: query
+          name: symbol
+          schema:
+            type: string
+        - description: この時刻以降に開始するコールのサマリーに絞り込みます。Zまたはオフセット付きのRFC3339形式で指定します（例：2024-01-01T00:00:00Z）。オフセットのない値はUTCとして解釈されます。
+          in: query
+          name: from
+          schema:
+            type: string
+        - description: この時刻以前に開始するコールのサマリーに絞り込みます。Zまたはオフセット付きのRFC3339形式で指定します（例：2024-12-31T23:59:59Z）。オフセットのない値はUTCとして解釈されます。
+          in: query
+          name: to
+          schema:
+            type: string
+        - description: 結果の並べ替えに使用するフィールド（例：created_at）
+          in: query
+          name: sort_by
+          schema:
+            type: string
+        - description: 株式クラスのFiGi識別子でフィルタリング（例：BBG000B9XRY4）
+          in: query
+          name: share_class_figi
+          schema:
+            type: string
       responses:
         "200":
           description: OK
@@ -223,10 +311,24 @@ components:
       name: token
       type: apiKey
   schemas:
-    domain.Calls:
+    domain.AudioTypeMeta:
+      properties:
+        content_type:
+          type: string
+        file_link:
+          type: string
+        quality:
+          type: string
+        size:
+          type: integer
+      type: object
+    domain.CallDetail:
       properties:
         assets:
-          $ref: "#/components/schemas/pgtype.JSONB"
+          description: スライド資料のPDFなどの外部アセット（事前署名付きリンク付き）。assets=trueの場合にのみ含まれます。コールにアセットがない場合はnullです。
+          items:
+            $ref: "#/components/schemas/domain.AudioTypeMeta"
+          type: array
         call_id:
           example: 80753086-444f-4dcf-961d-15509ba09dc7
           type: string
@@ -234,8 +336,6 @@ components:
           example: Q3 2023 Earnings Call
           type: string
         created_at:
-          type: string
-        deleted_at:
           type: string
         description:
           example: Quarterly earnings report
@@ -278,7 +378,8 @@ components:
           example: 2023-10-25T14:00:00Z
           type: string
         status:
-          example: completed
+          description: コールのステータス。SCHEDULED、STARTED、IN_PROGRESS、LIVE_COMPLETED：コールは開始前または処理中で、ステータスは今後変わります。COMPLETED：最終状態で、この状態から遷移することはありません。FAILED、INVALID、LINK_EXTRACTION_FAILED：コールが再処理されない限り最終状態です。再処理される場合は、IN_PROGRESSを経てCOMPLETEDに遷移する可能性があります。
+          example: COMPLETED
           type: string
         summary:
           $ref: "#/components/schemas/domain.Summaries"
@@ -297,14 +398,10 @@ components:
         year:
           example: 2023
           type: integer
-        youtube_url:
-          type: string
       type: object
     domain.Participants:
       properties:
         call_id:
-          type: string
-        deleted_at:
           type: string
         human_verified:
           type: boolean
@@ -321,8 +418,6 @@ components:
       type: object
     domain.Recordings:
       properties:
-        bucket:
-          type: string
         created_at:
           type: string
         duration:
@@ -330,8 +425,6 @@ components:
         formats:
           $ref: "#/components/schemas/pgtype.JSONB"
         language:
-          type: string
-        location:
           type: string
         recording_id:
           type: string
@@ -348,8 +441,6 @@ components:
           example: 770e8400-e29b-41d4-a716-446655440000
           type: string
         created_at:
-          type: string
-        deleted_at:
           type: string
         language:
           example: en
@@ -377,6 +468,14 @@ components:
         confidence:
           type: number
         end_time:
+          type: string
+        id:
+          description: セグメントの一意のID。segment_idは文字起こしシステムが付与する連番で、同じ書き起こし内で重複する場合があります。
+          example: 48213907
+          type: integer
+        participant_id:
+          description: 名前がspeakerと一致するコール参加者（大文字と小文字は区別しません）。一致する参加者がいない場合はnullです。
+          example: 5b0f8c1e-2d3a-4c1e-9f7a-0a1b2c3d4e5f
           type: string
         segment_id:
           type: integer

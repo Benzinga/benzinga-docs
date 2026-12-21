@@ -1,0 +1,5696 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: このREST
+    APIは、電話会議、配当、決算（今後の決算発表日を含む）、経済指標、医薬品関連の発表、業績予想、IPO、株式売出し、アナリスト評価、M&A活動、株式分割に関する構造化データを返します。
+  termsOfService: http://swagger.io/terms/
+  title: Calendar API
+  version: 2.1.0
+paths:
+  /api/v1/analyst/insights:
+    get:
+      description: 金融アナリストによる詳細な分析や投資推奨など、証券に関するアナリストの知見や調査に基づく見解を返します
+      operationId: get-analyst-insights-v1
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由から、指定範囲は0 -
+            100000に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toが同じ場合に、両方をまとめて指定できます。デフォルトは最新の日付です
+          in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です
+          in: query
+          name: symbols
+          schema:
+            type: string
+            format: csv
+        - description: アナリスト
+          in: query
+          name: analyst
+          schema:
+            type: string
+        - description: 評価ID
+          in: query
+          name: rating_id
+          schema:
+            type: string
+        - description: 検索キーの種類
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - firm_id
+              - firm
+              - analyst_id
+              - analyst_name
+        - description: 検索キー
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: 並べ替えに使用するフィールド。形式：field:order（例：date:asc）。デフォルトはdescです。
+          in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - date
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analyst Insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.AnalystInsightsResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: Analyst Insights V1
+      tags:
+        - Analyst Insights
+  /api/v1/bulls_bears_say:
+    get:
+      description: 指定した株式のティッカーシンボルについて、最新の強気・弱気の投資ケースを返します。強気のケースはその株式の購入を支持する根拠を、弱気のケースは購入に反対する根拠を示します。
+      operationId: get-bulls-say-bears-say-v1
+      parameters:
+        - description: 強気・弱気の投資ケースを取得する株式のティッカーシンボル
+          in: query
+          name: symbols
+          required: true
+          schema:
+            type: string
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由から、指定範囲は0 -
+            100000に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は200件です
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            maximum: 200
+            default: 100
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 指定したティッカーシンボルに対する強気・弱気の投資ケースを格納した配列
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.BullsSayBearsSayResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "401":
+          description: 認証情報がないか、無効です
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "404":
+          description: 指定されたティッカーシンボルの強気・弱気の投資ケースが見つかりませんでした
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 指定したティッカーシンボルの最新の強気・弱気の投資ケース
+      tags:
+        - Bulls Say Bears Say
+  /api/v1/consensus-ratings:
+    get:
+      description: 指定したティッカーシンボルについて、アナリストレーティングのコンセンサス集計データを返します。このエンドポイントは、最近のアナリストレーティングに基づき、目標株価のコンセンサス、評価の分布、アナリスト数を提供します。
+      operationId: get-consensus-ratings-v1
+      parameters:
+        - description: 戻り値の形式を指定します。クエリパラメータはどちらの形式でも同じように機能します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: クエリ対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 集計対象のティッカーシンボル。指定できるのは最大1銘柄です
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+        - description: 集計する評価をBUY、SELL、HOLDのみに簡略化します。デフォルトではすべての評価（STRONG_BUY、BUY、HOLD、SELL、STRONG_SELL）を返します
+          in: query
+          name: simplify
+          schema:
+            type: boolean
+            default: false
+        - description: 評価を件数または割合で集計します
+          in: query
+          name: aggregate_type
+          schema:
+            type: string
+            enum:
+              - number
+              - percentage
+            default: number
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.ConsensusRating"
+        "204":
+          description: コンテンツなし
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: アナリストレーティングのコンセンサスデータを返します
+      tags:
+        - consensus_ratings
+  /api/v1/erx_gaps:
+    get:
+      description: 決算発表後に生じる重要な価格ギャップを追跡した、決算反応ギャップデータを返します
+      operationId: get-erx-gaps
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由から、指定範囲は0 -
+            100000に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toが同じ場合に、両方をまとめて指定できます。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: date
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ERx Gaps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.ErxGaps"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.ErxGaps"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: ERx Gaps
+      tags:
+        - ERx Gaps
+  /api/v1/gov/usa/congress/trades:
+    get:
+      description: 米国の下院議員および上院議員による取引を含む、政府高官の証券取引データを返します
+      operationId: get-government-trades
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由から、指定範囲は0 -
+            100000に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: updated_since
+          schema:
+            type: integer
+        - description: YYYY-MM-DD形式の日付
+          in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - description: 議院
+          in: query
+          name: chamber
+          schema:
+            type: string
+            enum:
+              - House
+              - Senate
+        - description: フィールド
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 検索キーの種類
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - report_id
+              - ticker
+        - description: 検索キー
+          in: query
+          name: search_keys
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 政府関係者の証券取引
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.GovernmentTradeJSON"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 政府関係者の証券取引
+      tags:
+        - Government Trades
+  /api/v1/gov/usa/congress/trades/reports:
+    get:
+      description: 連邦議会議員が提出する定期取引報告書を含む、政府関係者の証券取引に関する詳細な開示報告書を返します
+      operationId: get-government-trade-reports
+      parameters:
+        - description: ページ番号
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: ページサイズ
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+        - description: 開始日
+          in: query
+          name: date_from
+          schema:
+            type: integer
+            format: int64
+        - description: 終了日
+          in: query
+          name: date_to
+          schema:
+            type: integer
+            format: int64
+        - description: 更新日時の下限
+          in: query
+          name: updated_since
+          schema:
+            type: integer
+            format: int64
+        - description: 日付
+          in: query
+          name: date
+          schema:
+            type: integer
+            format: int64
+        - description: 議院
+          in: query
+          name: chamber
+          schema:
+            type: string
+            enum:
+              - '"House"'
+              - '"Senate"'
+        - description: フィールド
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 検索キーの種類
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - '"report_id"'
+              - '"ticker"'
+        - description: 検索キー
+          in: query
+          name: search_keys
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 政府関係者の証券取引報告書
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.GovernmentTradeReportsResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 政府関係者の証券取引報告書
+      tags:
+        - Government Trade Reports
+  /api/v1/sec/insider_transactions/{view_type}:
+    get:
+      description: SEC Form
+        4提出書類に基づく内部関係者の取引データを返します。提出書類ごとにグループ化した形式（各提出書類の下に取引をネスト）で取得するには/filingsエンドポイントを、個々の取引をフラットな形式で取得するには/transactionsエンドポイントを使用してください。どちらのエンドポイントも同じクエリパラメータをサポートしています。
+      operationId: get-insider-transaction
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由から、指定範囲は0 -
+            100000に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: レコードの最終更新日時を表すUnixタイムスタンプ（UTC）。指定されたタイムスタンプ以降のレコードのみが対象となります
+          in: query
+          name: updated_since
+          schema:
+            type: integer
+        - description: YYYY-MM-DD形式の日付
+          in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - description: 議院
+          in: query
+          name: chamber
+          schema:
+            type: string
+            enum:
+              - House
+              - Senate
+        - description: フィールド
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 検索キーの種類
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - symbol
+              - accession_number
+              - cik
+              - id
+        - description: 検索キー
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: 表示
+          in: query
+          name: display
+          schema:
+            type: string
+            enum:
+              - flat
+              - nested
+        - description: レスポンス形式：'filings'は提出書類ごとにグループ化し、取引をネストしたビューを返します。'transactions'は個々の取引をフラット化したビューを返します
+          in: path
+          name: view_type
+          required: true
+          schema:
+            type: string
+            enum:
+              - filings
+              - transactions
+      responses:
+        "200":
+          description: 内部者取引データ。レスポンス構造はエンドポイントによって異なり、/filingsはネストされた提出書類データを返し、/transactionsはフラット化された取引データを返します
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.InsiderTransactionFilingDoc"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 内部者取引
+      tags:
+        - Insider Transaction
+  /api/v1/sec/insider_transactions/owners:
+    get:
+      description: 企業の役員、取締役、実質的所有者など、内部関係者取引に関わる保有者の情報を返します
+      operationId: get-insider-transaction-owner
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンスおよび技術上の理由により、ページオフセットは0 -
+            100000に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: レコードの最終更新日時を表すUnixタイムスタンプ（UTC）。指定されたタイムスタンプ以降のレコードのみが対象となります
+          in: query
+          name: updated_since
+          schema:
+            type: integer
+        - description: YYYY-MM-DD形式の日付
+          in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - description: 議院
+          in: query
+          name: chamber
+          schema:
+            type: string
+            enum:
+              - House
+              - Senate
+        - description: フィールド
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 検索キーの種類
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - symbol
+              - cik
+              - name_fuzzy
+              - name_starts_with
+        - description: 検索キー
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: 表示
+          in: query
+          name: display
+          schema:
+            type: string
+            enum:
+              - flat
+              - nested
+      responses:
+        "200":
+          description: 内部者取引の保有者
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.InsiderTransactionFilingDoc"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 内部者取引の証券保有者
+      tags:
+        - Insider Transaction
+  /api/v1/signal/block_trade:
+    get:
+      description: 機関投資家による取引の可能性を示す、通常より大規模な取引を含むブロック取引データを返します
+      operationId: get-block-trade-v1
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンスおよび技術上の理由により、ページオフセットは0 -
+            100000に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です
+          in: query
+          name: tickers
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を表すUnixタイムスタンプ（UTC）。指定されたタイムスタンプ以降のレコードのみが対象となります
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ブロック取引
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.BlockTradeResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: BlockTrade V1
+      tags:
+        - Block Trade
+  /api/v1/signal/halt_resume:
+    get:
+      description: 停止理由や再開予定時刻など、証券の取引停止および再開に関する情報を返します
+      operationId: get-halt-resume-v1
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンスおよび技術上の理由により、ページオフセットは0 -
+            100000に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です
+          in: query
+          name: tickers
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を表すUnixタイムスタンプ（UTC）。指定されたタイムスタンプ以降のレコードのみが対象となります
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 取引停止・再開
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.HaltResume"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: HaltResume V1
+      tags:
+        - Halt Resume
+  /api/v1/signal/option_activity:
+    get:
+      description: 通常と異なるオプション取引動向のデータを返します。重要な情報に基づく取引の可能性を示す、大口取引や通常と異なる取引が含まれます
+      operationId: get-option-activity-v1
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンスおよび技術上の理由により、ページオフセットは0 -
+            100000に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: カレンダーデータを照会する日付。date_fromとdate_toが同じ場合に、まとめて指定できます。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: date
+        - description: 日付順に並べ替え
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - date
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: ID
+          in: query
+          name: parameters[id]
+          schema:
+            type: string
+        - description: レコードの最終更新日時を表すUnixタイムスタンプ（UTC）。指定されたタイムスタンプ以降のレコードのみが対象となります
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: オプション取引動向
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.OptionActivity"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: OptionActivity V1
+      tags:
+        - Option Activity
+  /api/v2.1/calendar-removed/:
+    get:
+      description: 指定されたイベント種別のうち、削除または中止されたカレンダーイベントを返します
+      operationId: get-removed
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンスおよび技術上の理由により、ページオフセットは0 -
+            100000に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: 種類
+          in: query
+          name: type
+          schema:
+            type: string
+            enum:
+              - ratings
+              - earnings
+              - dividends
+              - splits
+              - ipos
+              - offerings
+              - economics
+              - guidance
+              - ma
+              - conference calls
+        - description: レコードの最終更新日時を表すUnixタイムスタンプ（UTC）。指定されたタイムスタンプ以降のレコードのみが対象となります
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 削除済み
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RemovedJSON"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RemovedJSON"
+        "500":
+          description: 内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 削除済み（v2）
+      tags:
+        - removed
+  /api/v2.1/calendar/conference-calls:
+    get:
+      description: 選択した期間や証券に該当するカンファレンスコールのデータを返します。カンファレンスコールは、企業の経営陣が四半期または通期の決算や事業の最新状況を説明し、アナリストや投資家からの質問に回答する、事前に予定された電話会議です。
+      operationId: get-conference-calls
+      parameters:
+        - description: レスポンス形式を指定します。クエリパラメータはどちらの形式でも同じように機能します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンスおよび技術上の理由により、ページオフセットは0 -
+            100000に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータを照会する日付。date_fromとdate_toが同じ場合に、まとめて指定できます。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 照会対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 照会対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を表すUnixタイムスタンプ（UTC）。指定されたタイムスタンプ以降のレコードのみが対象となります
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ConferenceResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ConferenceResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 電話会議データを返します
+      tags:
+        - conference_calls
+  /api/v2.1/calendar/dividends:
+    get:
+      description: 選択した期間や証券に該当する配当データを返します。配当額、配当落ち日、支払日、配当利回りなど、株式の配当に関する情報が含まれます。
+      operationId: get-dividends
+      parameters:
+        - description: レスポンス形式を指定します。クエリパラメータはどちらの形式でも同じように機能します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンスおよび技術上の理由により、ページオフセットは0 -
+            100000に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータを照会する日付。date_fromとdate_toが同じ場合に、まとめて指定できます。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 照会対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 照会対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 並べ替えに使用する配当の日付フィールド（新しい順）
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - announced
+              - ex
+              - payable
+              - record
+        - description: 配当利回りによる絞り込み方法を指定します。gt = 超、gte = 以上、eq = 等しい、lt = 未満、lte = 以下
+          in: query
+          name: parameters[dividend_yield_operation]
+          schema:
+            type: string
+            enum:
+              - gt
+              - gte
+              - eq
+              - lte
+              - lt
+        - description: 絞り込みに使用する配当利回りの値。デフォルトでは指定値と等しいものを対象とします。1 = 100%
+          in: query
+          name: parameters[dividend_yield]
+          schema:
+            type: number
+        - description: 絞り込みに使用する重要度。指定した重要度以上を対象とします
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降のレコードが対象となるよう、並べ替え条件が強制的に設定されます
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.DividendResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.DividendResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 配当イベント
+      tags:
+        - Dividends
+  /api/v2.1/calendar/earnings:
+    get:
+      description: 指定した会計期間や証券の決算データを返します。1株当たり利益と売上高の実績値、予想値、予想との差異、過去との比較が含まれます。決算データは、投資家が企業業績を評価するうえで不可欠です。
+      operationId: get-earnings
+      parameters:
+        - description: レスポンス形式を指定します。クエリパラメータはどちらの形式でも同じように動作します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toに同じ日付を指定する場合の省略形です。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 決算カレンダーの並べ替えに使用するフィールド。並べ替え順序は`:desc`、`:asc`で指定します
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - date
+        - description: 絞り込みに使用する重要度。指定した重要度以上を対象とします
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降のレコードが対象となるよう、並べ替え条件が強制的に設定されます
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.EarningResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.EarningResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 決算データを返します
+      tags:
+        - earnings
+  /api/v2.1/calendar/economics:
+    get:
+      description: 各国の経済指標や発表、報告書を含む経済カレンダーデータを返します。GDP、雇用統計、インフレ指標などの経済イベントについて、実績値、市場予想、前回値が含まれます。
+      operationId: get-economics
+      parameters:
+        - description: レスポンス形式を指定します。クエリパラメータはどちらの形式でも同じように動作します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            maximum: 1000
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toに同じ日付を指定する場合の省略形です。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 絞り込みに使用する重要度。指定した重要度以上を対象とします
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 1
+              - 2
+              - 3
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降のレコードが対象となるよう、並べ替え条件が強制的に設定されます
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+        - description: 3文字の国コード（例：USA、CAN、GBR）
+          in: query
+          name: country
+          schema:
+            type: string
+            format: A-Z:3
+        - description: カンマ区切りの1つ以上のイベント名の接頭辞（例：CPIはCPI、CPI (MoM)、CPI (Mom) - Prelimに一致します）
+          in: query
+          name: event_name
+          schema:
+            type: string
+            format: csv
+        - description: カンマ区切りの1つ以上のカテゴリ
+          in: query
+          name: event_category
+          schema:
+            type: string
+            format: csv
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.EconomicResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.EconomicResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 経済カレンダーデータを返します
+      tags:
+        - economics
+  /api/v2.1/calendar/fda:
+    get:
+      description: 製薬企業およびバイオテクノロジー企業に関するFDA承認、臨床試験、PDUFA（処方薬ユーザーフィー法）に基づく審査期限日を返します。医薬品の開発段階、試験結果、承認結果、規制上のマイルストーンに関する情報が含まれます。
+      operationId: get-fda
+      parameters:
+        - description: レスポンス形式を指定します。クエリパラメータはどちらの形式でも同じように動作します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toに同じ日付を指定する場合の省略形です。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: カレンダーの絞り込みと並べ替えに使用する日付。デフォルトは`announced`です
+          in: query
+          name: parameters[date_search_field]
+          schema:
+            type: string
+            enum:
+              - announced
+              - target
+            default: announced
+        - description: 一部の日付フィールド（FDAカレンダーの目標日など）には、2021-Q1のように日付が確定していない値が含まれます。絞り込み時には、こうした曖昧な日付も対象に含めるか、指定した日付範囲内で厳密に一致する日付のみを検索するかを選択できます。デフォルトは`TRUE`です
+          in: query
+          name: parameters[date_search_strict]
+          schema:
+            type: boolean
+            default: true
+        - description: カンマ区切りの1つ以上の証券識別子。最大50銘柄。証券識別子はティッカーシンボル形式で指定する必要があり、米国上場株式のみが対象です
+          in: query
+          name: parameters[securities]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降のレコードが対象となるよう、並べ替え条件が強制的に設定されます
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.FDAResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.FDAResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: FDA承認、臨床試験、PDUFA審査期限
+      tags:
+        - fda
+  /api/v2.1/calendar/guidance:
+    get:
+      description: 企業の経営陣が示す将来の利益や売上高の見通しなど、会社業績予想データを返します。1株当たり利益の予想範囲（最小値／最大値）、売上高の予想範囲、従来の業績予想との比較が含まれます。業績予想は、将来の業績に対する経営陣の見通しを理解するうえで不可欠です。
+      operationId: get-guidance
+      parameters:
+        - description: レスポンス形式を指定します。クエリパラメータはどちらの形式でも同じように動作します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されます。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toに同じ日付を指定する場合の省略形です。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 絞り込みに使用する重要度。指定した重要度以上を対象とします
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 返される業績予想をプライマリ、セカンダリ、すべてのいずれにするかを指定します。デフォルトはYです
+          in: query
+          name: parameters[is_primary]
+          schema:
+            type: string
+            enum:
+              - Y
+              - N
+              - All
+            default: Y
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.GuidanceResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.GuidanceResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 業績予想データを返します
+      tags:
+        - guidance
+  /api/v2.1/calendar/ipos:
+    get:
+      description: 価格情報、引受会社、案件のステータス、募集の詳細を含む新規株式公開（IPO）データを返します
+      operationId: get-ipos-v21
+      parameters:
+        - description: ページ番号
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: ページサイズ
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: YYYY-MM-DD形式のIPO日（新しい推奨パラメータ）
+          in: query
+          name: ipo_date
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式のIPO日（非推奨）
+          in: query
+          name: parameters[ipo_date]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: date
+        - description: ティッカー
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+        - description: IPOの種類
+          in: query
+          name: parameters[ipo_type]
+          schema:
+            type: string
+        - description: Unix形式の更新日時
+          in: query
+          name: parameters[updated]
+          schema:
+            type: string
+            format: int64
+      responses:
+        "200":
+          description: IPO
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.IPOResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.IPOResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: IPO V2.1
+      tags:
+        - ipos
+  /api/v2.1/calendar/ma:
+    get:
+      description: 案件の発表や完了、買収企業および買収対象企業の詳細を含む合併・買収（M&A）データを返します。企業統合に関する案件規模、支払方法、案件のステータス、完了予定日および完了日が含まれます。
+      operationId: get-ma
+      parameters:
+        - description: 戻り値の形式を指定します。クエリパラメータはどちらの形式でも同様に機能します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toが同じ場合に、両方の指定をこのパラメータで代替できます。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 絞り込みに使用する重要度。指定した重要度以上が対象となります
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+        - description: 並べ替えに使用するM&Aの日付フィールド（expectedとcompletedは新しい順、announcedは古い順）
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - expected
+              - completed
+              - announced
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.AcquisitionResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.AcquisitionResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 合併・買収データを返します
+      tags:
+        - ma
+  /api/v2.1/calendar/offerings:
+    get:
+      description: IPO後に追加の株式を発行する上場企業の追加募集データを返します。募集価格、調達額、株式数、棚卸登録による募集、および証券を一定期間にわたって分割して販売するか、当初の募集日に販売するかの情報が含まれます。
+      operationId: get-offerings
+      parameters:
+        - description: 戻り値の形式を指定します。クエリパラメータはどちらの形式でも同様に機能します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toが同じ場合に、両方の指定をこのパラメータで代替できます。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 絞り込みに使用する重要度。指定した重要度以上が対象となります
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.OfferingResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.OfferingResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 株式売出しデータを返します
+      tags:
+        - offerings
+  /api/v2.1/calendar/ratings:
+    get:
+      description: ウォール街のアナリストによる格上げ、格下げ、評価開始、目標株価の変更を含むアナリストレーティングデータを返します。現在および変更前の評価、目標株価、アナリスト情報に加え、利用可能な場合は評価精度の指標も含まれます。
+      operationId: get-ratings
+      parameters:
+        - description: 戻り値の形式を指定します。クエリパラメータはどちらの形式でも同様に機能します
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 返すフィールドのカンマ区切りリスト。利用可能なフィールド：id, date, time, ticker, exchange,
+            name, currency, action_pt, action_company, rating_current,
+            pt_current, rating_prior, pt_prior, pt_pct_change, url,
+            url_calendar, url_news, analyst, analyst_id, analyst_name, firm_id,
+            ratings_accuracy, importance, notes,
+            updated。ratings_accuracyを含むすべてのフィールドを取得するには*を使用してください
+          in: query
+          name: fields
+          schema:
+            type: string
+            format: csv
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toが同じ場合に、両方の指定をこのパラメータで代替できます。デフォルトは最新の日付です
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 絞り込みに使用する重要度。指定した重要度以上が対象となります
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+        - description: カンマ区切りの1つ以上のアナリストID（analyst_id）
+          in: query
+          name: parameters[analyst_id]
+          schema:
+            type: string
+            format: csv
+        - description: カンマ区切りの1つ以上の所属会社ID（firm_id）
+          in: query
+          name: parameters[firm_id]
+          schema:
+            type: string
+            format: csv
+        - description: 特定のaction_company（評価に関するアクション）で絞り込みます。これらの用語はすべて厳密に定義されています
+          in: query
+          name: parameters[action]
+          schema:
+            type: string
+            enum:
+              - Downgrades
+              - Maintains
+              - Reinstates
+              - Reiterates
+              - Upgrades
+              - Assumes
+              - Initiates Coverage On
+              - Terminates Coverage On
+              - Removes
+              - Suspends
+              - Firm Dissolved
+        - description: 取得対象のアナリスト（個人）IDのカンマ区切りリスト。省略すると、利用可能なすべてのアナリストが返されます
+          in: query
+          name: analyst
+          schema:
+            type: string
+            format: csv
+        - description: 取得対象のアナリスト所属会社IDのカンマ区切りリスト。省略すると、利用可能なすべての所属会社が返されます
+          in: query
+          name: firm
+          schema:
+            type: string
+            format: csv
+        - description: 評価を標準化されたカテゴリにまとめます
+          in: query
+          name: simplify
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.RatingResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.RatingResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: アナリストレーティングデータを返します
+      tags:
+        - ratings
+  /api/v2.1/calendar/ratings/analysts:
+    get:
+      description: 評価を提供しているすべてのアナリストの一覧を返します
+      operationId: get-ratings-analysts
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: フィールド
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: アナリスト
+          in: query
+          name: analyst
+          schema:
+            type: string
+        - description: アナリスト名
+          in: query
+          name: analyst_name
+          schema:
+            type: string
+        - description: 所属会社
+          in: query
+          name: firm
+          schema:
+            type: string
+        - description: 所属会社名
+          in: query
+          name: firm_name
+          schema:
+            type: string
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。指定したタイムスタンプ以降に更新されたレコードのみが対象になります
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 評価担当アナリスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RatingsAnalyst"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RatingsAnalyst"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 評価担当アナリスト
+      tags:
+        - ratings_analysts
+  /api/v2.1/calendar/ratings/firms:
+    get:
+      description: アナリストレーティングを提供する会社のうち、利用可能な会社の一覧を返します
+      operationId: get-ratings-firms
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です。
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です。
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: フィールド
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 証券会社
+          in: query
+          name: firm
+          schema:
+            type: string
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。並べ替えには、指定されたタイムスタンプ以上という条件が強制的に適用されます。
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 投資判断を提供する証券会社
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RatingsFirm"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RatingsFirm"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 評価担当会社
+      tags:
+        - ratings_firms
+  /api/v2.1/calendar/splits:
+    get:
+      description: 分割比率、発表日、権利落ち日、交付日などの株式分割データを返します。株式分割は、企業が株価を調整するために発行済株式数を増減させる際に行われます。対象株式がオプション取引の対象かどうかを示す情報も含まれます。
+      operationId: get-splits
+      parameters:
+        - description: レスポンスの形式を指定します。クエリパラメータはどちらの形式でも同じように機能します。
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です。
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toに同じ日付を指定する場合の省略形です。デフォルトは最新の日付です。
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日。
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日。
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: カレンダーの絞り込みと並べ替えに使用する日付。デフォルトは`announced`です。
+          in: query
+          name: parameters[date_search_field]
+          schema:
+            type: string
+            enum:
+              - announced
+              - ex
+            default: announced
+        - description: 絞り込みに使用する重要度。指定された重要度以上を対象とします。
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です。
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。並べ替えには、指定されたタイムスタンプ以上という条件が強制的に適用されます。
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.SplitResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.SplitResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 株式分割カレンダーデータを返します
+      tags:
+        - splits
+  /api/v2.2/calendar/dividends:
+    get:
+      description: 指定した期間や銘柄の配当データを返します。確定済みおよび未確定の配当日が含まれます。V2.2では、confirmed、period、yearフィールドが追加されています。このバージョンでは、配当の確定状況と支払い周期に関するより詳細な情報を提供します。
+      operationId: get-dividends-v22
+      parameters:
+        - description: レスポンスの形式を指定します。クエリパラメータはどちらの形式でも同じように機能します。
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です。
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toに同じ日付を指定する場合の省略形です。デフォルトは最新の日付です。
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日。
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日。
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 並べ替えに使用する配当日フィールド（新しい順）。
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - announced
+              - ex
+              - payable
+              - record
+        - description: 配当利回りによる絞り込み方法を指定します。gt = より大きい、gte = 以上、eq = 等しい、lt = より小さい、lte =
+            以下。
+          in: query
+          name: parameters[dividend_yield_operation]
+          schema:
+            type: string
+            enum:
+              - gt
+              - gte
+              - eq
+              - lte
+              - lt
+        - description: 絞り込みに使用する配当利回りの値。デフォルトでは、指定された値と等しいものを対象とします。1 = 100%。
+          in: query
+          name: parameters[dividend_yield]
+          schema:
+            type: number
+        - description: 絞り込みに使用する重要度。指定された重要度以上を対象とします。
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です。
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。並べ替えには、指定されたタイムスタンプ以上という条件が強制的に適用されます。
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.DividendResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.DividendResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 配当イベント V2.2
+      tags:
+        - Dividends
+  /api/v2/calendar/events:
+    get:
+      description: 投資家向け説明会、カンファレンス、特別発表などの企業イベントを返します。
+      operationId: get-events
+      parameters:
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。デフォルトは0です。
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です。
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toに同じ日付を指定する場合の省略形です。デフォルトは最新の日付です。
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の開始日
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD形式の終了日
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: date
+        - description: 絞り込みに使用する重要度。指定された重要度以上を対象とします。
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です。
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。並べ替えには、指定されたタイムスタンプ以上という条件が強制的に適用されます。
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+        - description: 検索キーの種類
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - event_type
+        - description: 検索キー
+          in: query
+          name: search_keys
+          schema:
+            type: string
+      responses:
+        "200":
+          description: イベント
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.EventsResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.EventsResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: イベント
+      tags:
+        - events
+  /api/v2/calendar/ipos:
+    get:
+      description: 価格情報、引受会社、案件の進捗状況、募集の詳細などの新規株式公開（IPO）データを返します。IPOとは、非公開企業が初めて一般投資家に株式を公開することです。IPOエンドポイントでは、新しいティッカーは対象企業のデータに自動的に関連付けられないため、すぐに結果が返されない場合があります。最新のレコードを取得するには、tickersパラメータを指定せずにクエリを送信してください。
+      operationId: get-ipos-v2
+      parameters:
+        - description: レスポンスの形式を指定します。クエリパラメータはどちらの形式でも同じように機能します。
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: ページオフセット。最適化、パフォーマンス、技術上の理由により、ページオフセットは0 -
+            100000の範囲に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 返される結果の件数。上限は1000件です。
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: カレンダーデータのクエリ対象日。date_fromとdate_toに同じ日付を指定する場合の省略形です。デフォルトは最新の日付です。
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の開始日。
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: クエリ対象期間の終了日。
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: カンマ区切りの1つ以上のティッカーシンボル。最大50銘柄です。新しいティッカーでは、すぐに結果が返されない場合があります。
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: カンマ区切りの1つ以上のIPOの種類。例：Ordinary Shares,SPAC
+          in: query
+          name: parameters[ipo_type]
+          schema:
+            type: string
+            format: csv
+        - description: レコードの最終更新日時を示すUnixタイムスタンプ（UTC）。並べ替えには、指定されたタイムスタンプ以上という条件が強制的に適用されます。
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.IPOResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.IPOResponse"
+        "400":
+          description: 不正なリクエスト
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: IPOデータを返します
+      tags:
+        - ipos
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    api.AcquisitionResponse:
+      description: M&Aレコードの配列を含むAPIレスポンス
+      properties:
+        ma:
+          description: M&Aレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Acquisition"
+          type: array
+      type: object
+    api.AnalystInsightsResponse:
+      description: Analyst Insightsの配列を含むAPIレスポンス
+      properties:
+        analyst-insights:
+          description: Analyst Insightsレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.AnalystInsights"
+          type: array
+      type: object
+    api.BlockTradeResponse:
+      description: ブロック取引レコードの配列を含むAPIレスポンス
+      properties:
+        block-trade:
+          description: ブロック取引レコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.BlockTrade"
+          type: array
+      type: object
+    api.BullsSayBearsSayResponse:
+      description: Bulls Say Bears Sayレコードの配列を含むAPIレスポンス
+      properties:
+        bulls-say-bears-say:
+          description: Bulls Say Bears Sayレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.BullsSayBearsSay"
+          type: array
+      type: object
+    api.ConferenceResponse:
+      description: 電話会議レコードの配列を含むAPIレスポンス
+      properties:
+        conference-calls:
+          description: 電話会議レコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Conference"
+          type: array
+      type: object
+    api.DividendResponse:
+      description: 配当レコードの配列を含むAPIレスポンス
+      properties:
+        dividends:
+          description: 配当レコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Dividend"
+          type: array
+      type: object
+    api.EarningResponse:
+      description: 決算レコードの配列を含むAPIレスポンス
+      properties:
+        earnings:
+          description: 決算レコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Earning"
+          type: array
+      type: object
+    api.EconomicResponse:
+      description: 経済イベントレコードの配列を含むAPIレスポンス
+      properties:
+        economics:
+          description: 経済イベントレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Economic"
+          type: array
+      type: object
+    api.ErrorResponse:
+      properties:
+        text:
+          type: string
+      type: object
+    api.EventsResponse:
+      description: イベントレコードの配列を含むAPIレスポンス
+      properties:
+        events:
+          description: イベントレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Events"
+          type: array
+      type: object
+    api.FDAResponse:
+      description: FDAイベントレコードの配列を含むAPIレスポンス
+      properties:
+        fda:
+          description: FDAイベントレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.FDA"
+          type: array
+      type: object
+    api.GovernmentTradeReportsResponse:
+      description: 政府関係者の取引報告レコードの配列を含むAPIレスポンス
+      properties:
+        data:
+          description: 政府関係者の取引報告レコードの配列
+          items:
+            $ref: "#/components/schemas/api.SwaggerGovtTradeReport"
+          type: array
+      type: object
+    api.GuidanceResponse:
+      description: 業績予想レコードの配列を含むAPIレスポンス
+      properties:
+        guidance:
+          description: 業績予想レコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Guidance"
+          type: array
+      type: object
+    api.IPOResponse:
+      description: IPOレコードの配列を含むAPIレスポンス
+      properties:
+        ipos:
+          description: IPOレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.IPO"
+          type: array
+      type: object
+    api.OfferingResponse:
+      description: 募集・売出しレコードの配列を含むAPIレスポンス
+      properties:
+        offerings:
+          description: 募集・売出しレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Offering"
+          type: array
+      type: object
+    api.RatingResponse:
+      description: アナリストレーティングの配列を含むAPIレスポンス
+      properties:
+        ratings:
+          description: アナリストレーティングレコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Rating"
+          type: array
+      type: object
+    api.SplitResponse:
+      description: 株式分割レコードの配列を含むAPIレスポンス
+      properties:
+        splits:
+          description: 株式分割レコードの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Split"
+          type: array
+      type: object
+    api.SwaggerGovtTradeReport:
+      properties:
+        amendment_number:
+          example: 0
+          type: integer
+        disclosure_url:
+          example: https://disclosurespreview.house.gov/ld/ldxmlrelease/2024/RR/123456.xml
+          type: string
+        filer_info:
+          $ref: "#/components/schemas/api.SwaggerGovtTradeReportFilerInfo"
+        id:
+          example: 60a7f5e8e4b0f5a3c8e9f5c4
+          type: string
+        latest:
+          example: true
+          type: boolean
+        report_date:
+          example: 2024-01-09
+          type: string
+        report_id:
+          example: RPT-2024-5678
+          type: string
+        transactions:
+          items:
+            $ref: "#/components/schemas/api.SwaggerGovtTradeReportTransaction"
+          type: array
+        updated:
+          example: 1704819600
+          type: integer
+      type: object
+    api.SwaggerGovtTradeReportFilerInfo:
+      properties:
+        chamber:
+          example: House
+          type: string
+        committees:
+          additionalProperties:
+            type: string
+          type: object
+        display_name:
+          example: Pelosi, Nancy
+          type: string
+        district:
+          example: "11"
+          type: string
+        headshot:
+          example: https://example.com/headshots/pelosi.jpg
+          type: string
+        id:
+          example: 60a7f5e8e4b0f5a3c8e9f5c3
+          type: string
+        leadership_positions:
+          example:
+            - Speaker Emerita
+          items:
+            type: string
+          type: array
+        member_id:
+          example: P000197
+          type: string
+        member_name:
+          example: Nancy Pelosi
+          type: string
+        party:
+          example: Democrat
+          type: string
+        state:
+          example: CA
+          type: string
+        status:
+          example: Active
+          type: string
+        updated:
+          example: 1704819600
+          type: integer
+        website:
+          example: https://pelosi.house.gov
+          type: string
+      type: object
+    api.SwaggerGovtTradeReportSecurity:
+      properties:
+        name:
+          example: Apple Inc. - Common Stock
+          type: string
+        ticker:
+          example: AAPL
+          type: string
+        type:
+          example: Stock
+          type: string
+      type: object
+    api.SwaggerGovtTradeReportTransaction:
+      properties:
+        amendment_number:
+          example: 0
+          type: integer
+        amount:
+          example: $15,001 - $50,000
+          type: string
+        chamber:
+          example: Senate
+          type: string
+        description:
+          example: Common Stock
+          type: string
+        disclosure_url:
+          example: https://disclosurespreview.house.gov/ld/ldxmlrelease/2024/RR/123456.xml
+          type: string
+        id:
+          example: 60a7f5e8e4b0f5a3c8e9f5c5
+          type: string
+        notification_date:
+          example: 2024-01-15
+          type: string
+        ownership:
+          example: Joint
+          type: string
+        report_date:
+          example: 2024-01-09
+          type: string
+        report_id:
+          example: RPT-2024-5678
+          type: string
+        security:
+          $ref: "#/components/schemas/api.SwaggerGovtTradeReportSecurity"
+        transaction_date:
+          example: 2024-01-05
+          type: string
+        transaction_id:
+          example: TXN-2024-001234
+          type: string
+        transaction_type:
+          example: Purchase
+          type: string
+        updated:
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Acquisition:
+      properties:
+        acquirer_cusip:
+          description: 買収企業のCUSIP
+          example: "594918104"
+          type: string
+        acquirer_exchange:
+          description: 買収企業の上場取引所
+          example: NASDAQ
+          type: string
+        acquirer_isin:
+          description: 買収企業のISIN（国際証券識別番号）
+          example: US5949181045
+          type: string
+        acquirer_name:
+          description: 買収企業の名称
+          example: Microsoft Corporation
+          type: string
+        acquirer_ticker:
+          description: 買収企業のticker
+          example: MSFT
+          type: string
+        currency:
+          description: 取引金額の通貨コード
+          example: USD
+          type: string
+        date:
+          description: 買収の発表日または完了日
+          example: 2024-01-09
+          type: string
+        date_completed:
+          description: 買収の実際の完了日
+          example: 2024-06-15
+          type: string
+        date_expected:
+          description: 買収の完了予定日
+          example: 2024-06-30
+          type: string
+        deal_payment_type:
+          description: 取引の支払方法（Cash、Stock、Mixed）
+          example: Cash
+          type: string
+        deal_size:
+          description: 取引規模（金額）
+          example: "68700000000"
+          type: string
+        deal_status:
+          description: 取引のステータス（Announced、Pending、Completed、Terminated）
+          example: Completed
+          type: string
+        deal_terms_extra:
+          description: 取引の追加条件
+          example: All-cash transaction
+          type: string
+        deal_type:
+          description: 取引の種類（Merger、Acquisition、Buyout）
+          example: Merger
+          type: string
+        id:
+          description: 買収レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5ac
+          type: string
+        importance:
+          description: 買収の重要度（0-5）
+          example: 5
+          type: integer
+        notes:
+          description: 買収に関する補足事項
+          example: Subject to regulatory approval
+          type: string
+        target_cusip:
+          description: 買収対象企業のCUSIP
+          example: 00507V109
+          type: string
+        target_exchange:
+          description: 買収対象企業の上場取引所
+          example: NASDAQ
+          type: string
+        target_isin:
+          description: 買収対象企業のISIN（国際証券識別番号）
+          example: US00507V1098
+          type: string
+        target_name:
+          description: 買収対象企業の名称
+          example: Activision Blizzard Inc.
+          type: string
+        target_ticker:
+          description: 買収対象企業のticker
+          example: ATVI
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.AggregateRating:
+      properties:
+        buy:
+          description: 買い評価の件数
+          example: 10
+          type: integer
+        hold:
+          description: ホールド評価の件数
+          example: 3
+          type: integer
+        sell:
+          description: 売り評価の件数
+          example: 1
+          type: integer
+        strong_buy:
+          description: 強い買い評価の件数
+          example: 5
+          type: integer
+        strong_sell:
+          description: 強い売り評価の件数
+          example: 0
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.AnalystInsights:
+      properties:
+        action:
+          description: アナリストによる判断（Maintains、Raises、Lowers、Initiates）
+          example: Maintains
+          type: string
+        analyst_id:
+          description: アナリストの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5b8
+          type: string
+        analyst_insights:
+          description: アナリストの見解と解説
+          example: Strong fundamentals support higher valuation
+          type: string
+        date:
+          description: アナリストの見解の発表日
+          example: 2024-01-09
+          type: string
+        firm:
+          description: アナリストの所属企業名
+          example: Goldman Sachs
+          type: string
+        firm_id:
+          description: アナリストの所属企業の一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5b7
+          type: string
+        id:
+          description: アナリストの見解レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5b6
+          type: string
+        pt:
+          description: 目標株価
+          example: "200.00"
+          type: string
+        rating:
+          description: アナリストレーティング（Strong Buy、Buy、Hold、Sell、Strong Sell）
+          example: Buy
+          type: string
+        rating_id:
+          description: 関連する評価ID
+          example: 60a7f5e8e4b0f5a3c8e9f5b9
+          type: string
+        security:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.AnalystInsightsSecurity"
+          description: 証券情報
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.AnalystInsightsSecurity:
+      properties:
+        cik:
+          description: SEC中央索引キー（CIK）
+          example: "320193"
+          type: string
+        exchange:
+          description: 当該証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        isin:
+          description: 国際証券識別番号
+          example: US0378331005
+          type: string
+        name:
+          description: 企業名
+          example: Apple Inc.
+          type: string
+        symbol:
+          description: 株式ティッカーシンボル
+          example: AAPL
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.BlockTrade:
+      properties:
+        ask:
+          description: 取引時の売り気配値
+          example: "185.44"
+          type: string
+        bid:
+          description: 取引時の買い気配値
+          example: "185.40"
+          type: string
+        count:
+          description: 当該期間のブロック取引件数
+          example: 1
+          type: integer
+        cusip:
+          description: CUSIP番号（米国証券識別番号）
+          example: "037833100"
+          type: string
+        date:
+          description: ブロック取引の日付
+          example: 2024-01-09
+          type: string
+        description:
+          description: ブロック取引の説明
+          example: Large institutional trade
+          type: string
+        exchange:
+          description: 当該証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        executing_exchange:
+          description: 取引が約定した取引所のコード
+          example: Q
+          type: string
+        id:
+          description: ブロック取引レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5b4
+          type: string
+        importance:
+          description: ブロック取引の重要度（0-5）
+          example: 4
+          type: integer
+        isin:
+          description: 国際証券識別番号
+          example: US0378331005
+          type: string
+        name:
+          description: 企業名
+          example: Apple Inc.
+          type: string
+        price:
+          description: ブロック取引の1株当たり価格
+          example: "185.42"
+          type: string
+        sale_conditions:
+          description: 売買条件コード
+          example: "@"
+          type: string
+        size:
+          description: ブロック取引の株数
+          example: "500000"
+          type: string
+        ticker:
+          description: 株式ティッカーシンボル
+          example: AAPL
+          type: string
+        time:
+          description: ブロック取引の時刻（EST）
+          example: 15:45:30
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.BullsSayBearsSay:
+      properties:
+        analyst_firms_referenced:
+          description: 分析で参照されたアナリスト所属企業の数
+          example: 12
+          type: integer
+        bear_case:
+          description: 当該銘柄に対する弱気見通しの根拠
+          example: Market saturation and competitive pressures
+          type: string
+        bull_case:
+          description: 当該銘柄に対する強気見通しの根拠
+          example: Strong product pipeline and ecosystem lock-in effect
+          type: string
+        created:
+          description: レコード作成時のUnixタイムスタンプ
+          example: 1704819000
+          type: integer
+        exchange:
+          description: 当該証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        id:
+          description: Bulls Say Bears Sayレコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5c0
+          type: string
+        latest:
+          description: 最新バージョンかどうか
+          example: true
+          type: boolean
+        securities:
+          description: 証券情報
+          items:
+            properties:
+              cik:
+                description: SEC中央索引キー（CIK）
+                example: "320193"
+                type: string
+              exchange:
+                description: 当該証券が取引される証券取引所
+                example: NASDAQ
+                type: string
+              isin:
+                description: 国際証券識別番号
+                example: US0378331005
+                type: string
+              name:
+                description: 企業名
+                example: Apple Inc.
+                type: string
+              symbol:
+                description: 株式ティッカーシンボル
+                example: AAPL
+                type: string
+            type: object
+          type: array
+        ticker:
+          description: 株式ティッカーシンボル
+          example: AAPL
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ClosingRangeAlert:
+      properties:
+        alert_date:
+          description: アラートが発生した日付
+          example: 2024-01-09
+          type: string
+        alert_type:
+          description: 終値レンジアラートの種類
+          example: Upper Third Close
+          type: string
+        closing_id:
+          description: 終値レンジアラートの一意の識別子
+          example: 4001
+          type: integer
+        closing_range_percentage:
+          description: 当日の値幅における終値の位置（パーセント）
+          example: 85.5
+          type: number
+        day_high:
+          description: 当日の高値
+          example: 157.5
+          type: number
+        day_low:
+          description: 当日の安値
+          example: 153.25
+          type: number
+        description:
+          description: アラートの詳細説明
+          example: Stock closed in the upper third of the day's range
+          type: string
+        gap_id:
+          description: 親ギャップIDへの参照
+          example: 500
+          type: integer
+        symbol:
+          description: 株式ティッカーシンボル
+          example: AAPL
+          type: string
+        title:
+          description: アラートのタイトル
+          example: Upper Third Close
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Company:
+      properties:
+        cik:
+          description: SEC中央索引キー（CIK）
+          example: "1682852"
+          type: string
+        id:
+          description: 企業の一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5be
+          type: string
+        name:
+          description: 企業名
+          example: Moderna Inc.
+          type: string
+        securities:
+          description: 企業に関連する証券
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Security"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Conference:
+      properties:
+        access_code:
+          description: 電話会議のアクセスコード
+          example: "123456"
+          type: string
+        confirmed:
+          description: 電話会議の詳細が確定しているかどうか
+          example: true
+          type: boolean
+        cusip:
+          description: CUSIP番号（米国証券識別番号）
+          example: "037833100"
+          type: string
+        date:
+          description: 電話会議の日付
+          example: 2024-01-09
+          type: string
+        exchange:
+          description: 当該証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        id:
+          description: 電話会議レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5ae
+          type: string
+        importance:
+          description: 電話会議の重要度（0-5）
+          example: 4
+          type: integer
+        international_num:
+          description: 海外からのダイヤルイン番号
+          example: 1-201-389-0918
+          type: string
+        isin:
+          description: 国際証券識別番号
+          example: US0378331005
+          type: string
+        name:
+          description: 企業名
+          example: Apple Inc.
+          type: string
+        notes:
+          description: カンファレンスコールに関する補足事項
+          example: Q1 2024 Earnings Conference Call
+          type: string
+        period:
+          description: 四半期（Q1,Q2,Q3,Q4）
+          example: Q1
+          type: string
+        period_year:
+          description: コールの実施年
+          example: 2025
+          type: integer
+        phone_num:
+          description: カンファレンスコールのダイヤルイン電話番号
+          example: 1-877-407-0890
+          type: string
+        reservation_num:
+          description: カンファレンスコールの予約番号
+          example: "13744123"
+          type: string
+        start_time:
+          description: カンファレンスコールの開始時刻
+          example: 16:30:00
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        time:
+          description: カンファレンスコールの時刻（EST）
+          example: 16:30:00
+          type: string
+        updated:
+          description: 最終更新日時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+        webcast_url:
+          description: ウェブキャスト配信のURL
+          example: https://event.webcasts.com/example
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ConsensusRating:
+      properties:
+        aggregate_ratings:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.AggregateRating"
+          description: カテゴリー別のレーティング集計件数
+        aggregate_type:
+          description: 集計期間（30D, 90D, 1Y）
+          example: 90D
+          type: string
+        consensus_price_target:
+          description: コンセンサス（平均）目標株価
+          example: 195.5
+          type: number
+        consensus_rating:
+          description: コンセンサス評価（強い買い、買い、ホールド、売り、強い売り）
+          example: Buy
+          type: string
+        consensus_rating_val:
+          description: コンセンサス評価の数値（1-5の尺度）
+          example: 4.2
+          type: number
+        high_price_target:
+          description: アナリストによる目標株価の最高値
+          example: 225
+          type: number
+        low_price_target:
+          description: アナリストによる目標株価の最低値
+          example: 150
+          type: number
+        total_analyst_count:
+          description: レーティングを提供するアナリストの総数
+          example: 19
+          type: integer
+        unique_analyst_count:
+          description: 重複を除いたアナリスト数
+          example: 15
+          type: integer
+        updated_at:
+          description: コンセンサスの最終更新日時のタイムスタンプ
+          example: 2024-01-09T16:00:00Z
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.DayAlert:
+      properties:
+        alert_date:
+          type: string
+        alert_type:
+          type: string
+        day:
+          type: integer
+        day_alert_id:
+          type: integer
+        description:
+          type: string
+        gap_id:
+          type: integer
+        price:
+          type: number
+        price_type:
+          type: string
+        title:
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Dividend:
+      properties:
+        confirmed:
+          description: 配当が確定しているかどうか
+          example: true
+          type: boolean
+        currency:
+          description: 配当額の通貨コード
+          example: USD
+          type: string
+        cusip:
+          description: CUSIP番号（証券識別手続統一委員会が定める証券識別番号）
+          example: "037833100"
+          type: string
+        date:
+          description: 配当の発表日
+          example: 2024-01-09
+          type: string
+        dividend:
+          description: 1株当たりの配当額
+          example: "0.25"
+          type: string
+        dividend_prior:
+          description: 前回の1株当たり配当額
+          example: "0.24"
+          type: string
+        dividend_type:
+          description: 配当の種類（現金配当、株式配当、特別配当）
+          example: Cash
+          type: string
+        dividend_yield:
+          description: 配当利回り（パーセント）
+          example: "0.55"
+          type: string
+        end_regular_dividend:
+          description: 今回で定期配当が終了するかどうか
+          example: false
+          type: boolean
+        ex_dividend_date:
+          description: 配当落ち日
+          example: 2024-01-12
+          type: string
+        exchange:
+          description: 証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        frequency:
+          description: 年間の配当支払回数
+          example: 4
+          type: integer
+        id:
+          description: 配当レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5a7
+          type: string
+        importance:
+          description: 配当の重要度（0-5の尺度）
+          example: 3
+          type: integer
+        isin:
+          description: 国際証券識別番号
+          example: US0378331005
+          type: string
+        name:
+          description: 企業名
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 配当に関する補足事項
+          example: Regular quarterly dividend
+          type: string
+        payable_date:
+          description: 配当の支払予定日
+          example: 2024-02-15
+          type: string
+        period:
+          description: 配当の対象会計期間（Q1, Q2, Q3, Q4）
+          example: Q1
+          type: string
+        record_date:
+          description: 配当の権利確定日
+          example: 2024-01-15
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        updated:
+          description: 最終更新日時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+        year:
+          description: 配当の対象年
+          example: 2024
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Drug:
+      properties:
+        generic:
+          description: 後発医薬品かどうか（不明な場合はnull）
+          example: false
+          type: boolean
+        id:
+          description: 医薬品の一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5bf
+          type: string
+        indication_symptom:
+          description: 医薬品の適応症または治療対象の症状
+          example:
+            - '["COVID-19"]'
+          items:
+            type: string
+          type: array
+        name:
+          description: 医薬品名（商品名または一般名）
+          example: Spikevax
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Earning:
+      properties:
+        currency:
+          description: 財務数値の通貨コード
+          example: USD
+          type: string
+        cusip:
+          description: CUSIP番号（証券識別手続統一委員会が定める証券識別番号）
+          example: "037833100"
+          type: string
+        date:
+          description: 決算発表日
+          example: 2024-01-09
+          type: string
+        date_confirmed:
+          description: 決算発表日が確定しているかどうか（1=確定、0=暫定）
+          example: 1
+          type: integer
+        eps:
+          description: 発表された1株当たり利益の実績値
+          example: "2.18"
+          type: string
+        eps_est:
+          description: 1株当たり利益の予想値（アナリストコンセンサス）
+          example: "2.10"
+          type: string
+        eps_prior:
+          description: 前会計期間の1株当たり利益
+          example: "1.88"
+          type: string
+        eps_surprise:
+          description: 1株当たり利益の実績値と予想値の差
+          example: "0.08"
+          type: string
+        eps_surprise_percent:
+          description: 1株当たり利益の予想値に対する乖離率（パーセント）
+          example: "3.81"
+          type: string
+        eps_type:
+          description: 1株当たり利益の算定方式（GAAP, Non-GAAP）
+          example: GAAP
+          type: string
+        exchange:
+          description: 証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        id:
+          description: 決算レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5a3
+          type: string
+        importance:
+          description: 決算イベントの重要度（0-5の尺度）
+          example: 5
+          type: integer
+        isin:
+          description: 国際証券識別番号
+          example: US0378331005
+          type: string
+        name:
+          description: 企業名
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 決算に関する補足事項または解説
+          example: Beat on EPS and revenue
+          type: string
+        period:
+          description: 報告対象の会計期間（Q1, Q2, Q3, Q4）
+          example: Q1
+          type: string
+        period_year:
+          description: 報告対象の会計期間が属する年
+          example: 2024
+          type: integer
+        revenue:
+          description: 発表された売上高の実績値
+          example: "89537000000"
+          type: string
+        revenue_est:
+          description: 売上高の予想値（アナリストコンセンサス）
+          example: "88500000000"
+          type: string
+        revenue_prior:
+          description: 前会計期間の売上高
+          example: "81800000000"
+          type: string
+        revenue_surprise:
+          description: 売上高の実績値と予想値の差
+          example: "1037000000"
+          type: string
+        revenue_surprise_percent:
+          description: 売上高の予想値に対する乖離率（パーセント）
+          example: "1.17"
+          type: string
+        revenue_type:
+          description: 売上高の算定方式（GAAP, Non-GAAP）
+          example: GAAP
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        time:
+          description: 決算発表の時間帯（bmo=取引開始前、amc=取引終了後）
+          example: amc
+          type: string
+        updated:
+          description: 最終更新日時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Economic:
+      properties:
+        actual:
+          description: 発表された実績値
+          example: "216000"
+          type: string
+        actual_t:
+          description: 千・百万単位の略記を使用した実績値
+          example: 216K
+          type: string
+        confirmed:
+          description: イベントの詳細が確定しているかどうか
+          example: true
+          type: boolean
+        consensus:
+          description: コンセンサス予想値
+          example: "170000"
+          type: string
+        consensus_t:
+          description: 千・百万単位の略記を使用したコンセンサス値
+          example: 170K
+          type: string
+        country:
+          description: 経済データの対象国
+          example: United States
+          type: string
+        date:
+          description: 経済イベントの日付
+          example: 2024-01-09
+          type: string
+        description:
+          description: 経済指標の説明
+          example: The change in the number of employed people
+          type: string
+        event_category:
+          description: 経済イベントのカテゴリー
+          example: Employment
+          type: string
+        event_name:
+          description: 経済イベント名
+          example: Nonfarm Payrolls
+          type: string
+        event_period:
+          description: データの報告対象期間
+          example: December
+          type: string
+        id:
+          description: 経済イベントレコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5af
+          type: string
+        importance:
+          description: 経済イベントの重要度（0-5の尺度）
+          example: 5
+          type: integer
+        notes:
+          description: 経済イベントに関する補足事項
+          example: Nonfarm payrolls beat expectations
+          type: string
+        period_year:
+          description: 報告対象期間が属する年
+          example: 2023
+          type: integer
+        prior:
+          description: 前期の値
+          example: "199000"
+          type: string
+        prior_t:
+          description: 千・百万単位の略記を使用した前回値
+          example: 199K
+          type: string
+        time:
+          description: 経済イベントの発表時刻（EST）
+          example: 08:30:00
+          type: string
+        updated:
+          description: 最終更新日時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.EmaCrossover:
+      properties:
+        crossover_date:
+          description: クロスオーバーが発生した日付
+          example: 2024-01-12
+          type: string
+        crossover_id:
+          description: EMAクロスオーバーイベントの一意の識別子
+          example: 6001
+          type: integer
+        crossover_price:
+          description: クロスオーバー発生時の価格
+          example: 154.75
+          type: number
+        crossover_type:
+          description: EMAクロスオーバーの種類（例：EMA8, EMA21, EMA50）
+          example: EMA21
+          type: string
+        days_from_gap:
+          description: ギャップ発生からの経過日数
+          example: "3"
+          type: string
+        description:
+          description: クロスオーバーの詳細な説明
+          example: Price crossed above EMA21
+          type: string
+        gap_id:
+          description: 親ギャップIDへの参照
+          example: 500
+          type: integer
+        title:
+          description: クロスオーバーイベントのタイトル
+          example: EMA21 Crossover
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ErxGaps:
+      properties:
+        closing_range_alerts:
+          description: 終値レンジアラートの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.ClosingRangeAlert"
+          type: array
+        day:
+          description: ギャップ発生からの経過日数
+          example: 5
+          type: integer
+        day_alerts:
+          description: 日別アラートの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.DayAlert"
+          type: array
+        day1_valid:
+          description: 1日目の条件が有効かどうか
+          example: true
+          type: boolean
+        earnings_surprise:
+          description: 決算サプライズ率
+          example: 0.15
+          type: number
+        ema_crossovers:
+          description: EMAクロスオーバーイベントの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.EmaCrossover"
+          type: array
+        ema_status:
+          description: 現在のEMAクロスオーバーの状態
+          example: Above EMA21
+          type: string
+        ema_status_updated:
+          description: EMAの状態の最終更新日時のタイムスタンプ
+          example: 2024-01-09T10:30:00Z
+          type: string
+        fibonacci_alerts:
+          description: フィボナッチ水準アラートの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.FibonacciAlert"
+          type: array
+        fibonacci_status:
+          description: 現在のフィボナッチリトレースメントの状態
+          example: Above 50%
+          type: string
+        fibonacci_status_updated:
+          description: フィボナッチの状態の最終更新日時のタイムスタンプ
+          example: 2024-01-09T10:30:00Z
+          type: string
+        first_13min_close:
+          description: 取引開始後の最初の13分間の終値
+          example: 155.75
+          type: number
+        gap_date:
+          description: ギャップが発生した日付
+          example: 2024-01-09
+          type: string
+        gap_day_high:
+          description: ギャップ発生日の高値
+          example: 157.5
+          type: number
+        gap_day_low:
+          description: ギャップ発生日の安値
+          example: 153.25
+          type: number
+        gap_percentage:
+          description: 前日終値に対するギャップ率
+          example: 3.75
+          type: number
+        hvc_price:
+          description: 大出来高時の終値（High Volume Close）
+          example: 156
+          type: number
+        hvc_undercut:
+          description: HVCを下回る価格水準
+          example: 155.5
+          type: number
+        id:
+          description: ギャップの一意の識別子
+          example: 64a1b2c3d4e5f6789012345
+          type: string
+        market_session_alerts:
+          description: 取引セッションアラートの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.MarketSessionAlert"
+          type: array
+        milestone_measurements:
+          description: マイルストーン測定値の配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.MilestoneMeasurement"
+          type: array
+        monster_gap:
+          description: モンスターギャップ（>10%）かどうか
+          example: true
+          type: boolean
+        monster_power_earning_gap:
+          description: モンスターパワー決算ギャップかどうか
+          example: false
+          type: boolean
+        next_ms_date:
+          description: 次のマイルストーンの日付
+          example: 2024-01-19
+          type: string
+        next_ms_day:
+          description: 次のマイルストーンの経過日数
+          example: 10
+          type: integer
+        oel_gap:
+          description: 寄り付き決算ロングギャップかどうか
+          example: true
+          type: boolean
+        open:
+          description: ギャップ発生日の始値
+          example: 154.5
+          type: number
+        power_earning_gap:
+          description: パワー決算ギャップかどうか
+          example: true
+          type: boolean
+        previous_close:
+          description: 前日の終値
+          example: 150.25
+          type: number
+        price:
+          description: 現在価格
+          example: 156.25
+          type: number
+        price_alerts:
+          description: 価格水準アラートの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.PriceAlert"
+          type: array
+        status:
+          description: ギャップが有効かどうか
+          example: true
+          type: boolean
+        symbol:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        triggered_date:
+          description: ギャップが発生した日付
+          example: 2024-01-09
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704758400
+          type: integer
+        volume:
+          description: ギャップ発生日の出来高
+          example: 12500000
+          type: integer
+        volume_50d:
+          description: 50日間の平均出来高
+          example: 8500000
+          type: integer
+        volume_alerts:
+          description: 出来高に基づくアラートの配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.VolumeAlert"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Events:
+      properties:
+        date_end:
+          description: イベントの終了日
+          example: 2024-01-11
+          type: string
+        date_start:
+          description: イベントの開始日
+          example: 2024-01-09
+          type: string
+        event_name:
+          description: イベント名
+          example: CES 2024
+          type: string
+        event_type:
+          description: イベントの種類（Conference、Trade Show、Webinar、Presentation）
+          example: Conference
+          type: string
+        id:
+          description: イベントレコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5bc
+          type: string
+        importance:
+          description: イベントの重要度（0-5の尺度）
+          example: 3
+          type: integer
+        international_number:
+          description: イベントの国際電話番号
+          example: +1-212-555-0100
+          type: string
+        location:
+          description: イベントの開催場所
+          example: Las Vegas Convention Center
+          type: string
+        phone_number:
+          description: イベントの電話番号
+          example: 1-800-555-0100
+          type: string
+        securities:
+          description: このイベントに関連する証券のリスト
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Securities"
+          type: array
+        source_link:
+          description: イベントの情報源または詳細へのURL
+          example: https://www.example.com/event-details
+          type: string
+        start_time:
+          description: イベントの開始時刻
+          example: 09:00:00
+          type: string
+        tags:
+          description: イベントのタグまたはカテゴリ
+          example:
+            - '["Technology"'
+            - '"Innovation"]'
+          items:
+            type: string
+          type: array
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+        webcast_link:
+          description: ウェブ配信またはオンラインイベントへのURL
+          example: https://webcast.example.com/event123
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.FDA:
+      properties:
+        commentary:
+          description: 追加の解説または分析
+          example: Approval was expected based on positive Phase 3 results
+          type: string
+        companies:
+          description: FDAイベントに関係する企業
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Company"
+          type: array
+        created:
+          description: レコード作成時のUnixタイムスタンプ
+          example: 1704819000
+          type: integer
+        date:
+          description: FDAイベントの日付
+          example: 2024-01-09
+          type: string
+        drug:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.Drug"
+          description: 医薬品情報
+        event_type:
+          description: FDAイベントの種類（PDUFA、AdComm、Approval、Rejection）
+          example: PDUFA
+          type: string
+        id:
+          description: FDAイベントレコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5bd
+          type: string
+        nic_number:
+          description: 新薬承認申請（NDA）または生物製剤承認申請（BLA）の番号
+          example: "022527"
+          type: string
+        notes:
+          description: 追加の注記
+          example: Breakthrough therapy designation
+          type: string
+        outcome:
+          description: 結果の詳細情報
+          example: FDA approved the drug for treatment of condition X
+          type: string
+        outcome_brief:
+          description: 結果の概要
+          example: Approved
+          type: string
+        source_link:
+          description: 情報源へのURL
+          example: https://www.fda.gov/drugs/news-events
+          type: string
+        source_type:
+          description: 情報源（FDA、Company、News）
+          example: FDA
+          type: string
+        status:
+          description: FDAイベントのステータス（Pending、Approved、Rejected）
+          example: Pending
+          type: string
+        target_date:
+          description: FDAの審査完了目標日（PDUFA日）
+          example: 2024-03-15
+          type: string
+        time:
+          description: FDAイベントの時刻（EST）
+          example: 00:00:00
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.FibonacciAlert:
+      properties:
+        alert_date:
+          description: アラートが発生した日付
+          example: 2024-01-09
+          type: string
+        alert_type:
+          description: フィボナッチアラートの種類
+          example: Fibonacci Retracement
+          type: string
+        description:
+          description: アラートの詳細な説明
+          example: Price reached 50% Fibonacci retracement level
+          type: string
+        fib_id:
+          description: フィボナッチアラートの一意の識別子
+          example: 2001
+          type: integer
+        fibonacci_level:
+          description: フィボナッチリトレースメント水準（例：23.6%、38.2%、50%、61.8%）
+          example: 50%
+          type: string
+        gap_id:
+          description: 親ギャップIDへの参照
+          example: 500
+          type: integer
+        level_price:
+          description: フィボナッチ水準に対応する価格
+          example: 153.5
+          type: number
+        open:
+          description: 始値
+          example: 154.5
+          type: number
+        prev_close:
+          description: 前回の終値
+          example: 150.25
+          type: number
+        symbol:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        title:
+          description: アラートのタイトル
+          example: 50% Fibonacci Retracement
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.GovernmentTradeJSON:
+      properties:
+        data:
+          items:
+            additionalProperties: true
+            type: object
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Guidance:
+      properties:
+        confirmed:
+          type: boolean
+        currency:
+          description: 財務数値の通貨コード
+          example: USD
+          type: string
+        cusip:
+          description: CUSIP番号（統一証券識別手続委員会による識別番号）
+          example: "037833100"
+          type: string
+        date:
+          description: 業績予想の発表日
+          example: 2024-01-09
+          type: string
+        eps_guidance_est:
+          description: 1株当たり利益の業績予想の推定値
+          example: "1.55"
+          type: string
+        eps_guidance_max:
+          description: 1株当たり利益の業績予想レンジの上限
+          example: "1.60"
+          type: string
+        eps_guidance_min:
+          description: 1株当たり利益の業績予想レンジの下限
+          example: "1.50"
+          type: string
+        eps_guidance_prior_max:
+          description: 前回の1株当たり利益の業績予想の上限
+          example: "1.45"
+          type: string
+        eps_guidance_prior_min:
+          description: 前回の1株当たり利益の業績予想の下限
+          example: "1.35"
+          type: string
+        eps_type:
+          description: 1株当たり利益の種類（GAAP、Adj、FFO）
+          example: GAAP
+          type: string
+        exchange:
+          description: 証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        id:
+          description: 業績予想レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5b1
+          type: string
+        importance:
+          description: 業績予想の重要度（0-5の尺度）
+          example: 4
+          type: integer
+        is_primary:
+          description: 主要ガイダンスかどうか
+          example: "true"
+          type: string
+        name:
+          description: 企業名
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 業績予想に関する追加の注記
+          example: Raised guidance above analyst expectations
+          type: string
+        period:
+          description: 業績予想の対象会計期間（Q1、Q2、Q3、Q4、FY）
+          example: Q2
+          type: string
+        period_year:
+          description: 業績予想の対象年度
+          example: 2024
+          type: integer
+        prelim:
+          description: 暫定的な業績予想かどうか
+          example: "false"
+          type: string
+        revenue_guidance_est:
+          description: 売上高の業績予想の推定値
+          example: "93000000000"
+          type: string
+        revenue_guidance_max:
+          description: 売上高の業績予想レンジの上限
+          example: "95000000000"
+          type: string
+        revenue_guidance_min:
+          description: 売上高の業績予想レンジの下限
+          example: "91000000000"
+          type: string
+        revenue_guidance_prior_max:
+          description: 前回の売上高の業績予想の上限
+          example: "89000000000"
+          type: string
+        revenue_guidance_prior_min:
+          description: 前回の売上高の業績予想の下限
+          example: "87000000000"
+          type: string
+        revenue_type:
+          description: 売上高の種類（GAAP、Adj、FFO）
+          example: GAAP
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        time:
+          description: 業績予想の発表時刻（EST）
+          example: 16:05:00
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.HaltResume:
+      properties:
+        count:
+          description: この証券の取引停止・再開の回数
+          example: 1
+          type: integer
+        cusip:
+          description: CUSIP番号（統一証券識別手続委員会による識別番号）
+          example: 88160R101
+          type: string
+        date:
+          description: 取引停止または再開の日付
+          example: 2024-01-09
+          type: string
+        description:
+          description: 取引停止・再開の理由の説明
+          example: Trading halted due to news pending
+          type: string
+        exchange:
+          description: 証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        halt_type:
+          description: 取引停止の種類（News Pending、Volatility、Regulatory、Resume）
+          example: News Pending
+          type: string
+        id:
+          description: 取引停止・再開レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5b3
+          type: string
+        importance:
+          description: 取引停止・再開の重要度（0-5の尺度）
+          example: 4
+          type: integer
+        isin:
+          description: 国際証券識別番号
+          example: US88160R1014
+          type: string
+        name:
+          description: 企業名
+          example: Tesla Inc.
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: TSLA
+          type: string
+        time:
+          description: 取引停止または再開の時刻（EST）
+          example: 14:25:00
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.IPO:
+      properties:
+        currency:
+          description: 価格の通貨コード
+          example: USD
+          type: string
+        cusip:
+          description: CUSIP番号（統一証券識別手続委員会による識別番号）
+          example: "038744101"
+          type: string
+        date:
+          description: IPOの予定日または実施日
+          example: 2024-01-09
+          type: string
+        deal_status:
+          description: IPO案件のステータス（Filed、Priced、Withdrawn、Postponed）
+          example: Priced
+          type: string
+        description:
+          description: 事業内容
+          example: Online marketplace for lodging and tourism experiences
+          type: string
+        exchange:
+          description: IPOで上場を予定している証券取引所
+          example: NASDAQ
+          type: string
+        id:
+          description: IPOレコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5a9
+          type: string
+        initial_filing_date:
+          description: SECへの初回提出日
+          example: 2023-11-15
+          type: string
+        insider_lockup_date:
+          description: 内部関係者のロックアップ満了日
+          example: 2024-07-07
+          type: string
+        insider_lockup_days:
+          description: 内部関係者のロックアップ期間の日数
+          example: 180
+          type: integer
+        ipo_type:
+          description: IPOの種類（IPO、SPAC、Direct Listing）
+          example: IPO
+          type: string
+        last_yr_income:
+          description: 前会計年度の純利益
+          example: -674000000
+          type: integer
+        last_yr_income_year:
+          description: 最新の利益データの年度
+          example: 2023
+          type: integer
+        last_yr_revenue:
+          description: 前会計年度の売上高
+          example: 4805000000
+          type: integer
+        last_yr_revenue_year:
+          description: 最新の売上高データの年度
+          example: 2023
+          type: integer
+        lead_underwriters:
+          description: IPOの主幹事証券会社
+          example:
+            - '[{"name":"Morgan Stanley"}]'
+          items:
+            type: string
+          type: array
+        market_cap_at_offer:
+          description: 公開価格に基づく時価総額
+          example: 47000000000
+          type: integer
+        name:
+          description: 企業名
+          example: Airbnb Inc.
+          type: string
+        notes:
+          description: IPOに関する追加の注記
+          example: Strong first day trading
+          type: string
+        offering_shares:
+          description: 募集・売出株式の総数
+          example: 51500000
+          type: integer
+        offering_shares_ord_adr:
+          description: 募集・売出対象の普通株式またはADRの数
+          example: 51500000
+          type: integer
+        offering_value:
+          description: 募集・売出株式の総額
+          example: 3500000000
+          type: integer
+        open_date_verified:
+          description: 取引開始日が検証済みかどうか
+          example: true
+          type: boolean
+        ord_shares_out_after_offer:
+          description: 募集・売出後の発行済普通株式数
+          example: 615000000
+          type: integer
+        other_underwriters:
+          description: IPOのその他の引受証券会社
+          example:
+            - '[{"name":"Goldman Sachs"}]'
+          items:
+            type: string
+          type: array
+        price_max:
+          description: IPOの価格レンジの上限
+          example: "50.00"
+          type: string
+        price_min:
+          description: IPOの価格レンジの下限
+          example: "44.00"
+          type: string
+        price_open:
+          description: 初値
+          example: "146.00"
+          type: string
+        price_public_offering:
+          description: 最終的な公開価格
+          example: "68.00"
+          type: string
+        pricing_date:
+          description: IPOの公開価格決定日
+          example: 2024-01-08
+          type: string
+        pricing_date_verified:
+          description: 価格決定日が検証済みかどうか
+          example: true
+          type: boolean
+        sec_accession_number:
+          description: SEC受付番号
+          example: 0001559720-20-000079
+          type: string
+        sec_filing_url:
+          description: SEC提出書類へのURL
+          example: https://www.sec.gov/cgi-bin/browse-edgar
+          type: string
+        shares_outstanding:
+          description: 発行済株式総数
+          example: 615000000
+          type: integer
+        sic:
+          description: 標準産業分類コード
+          example: 7389
+          type: integer
+        spac_converted_to_target:
+          description: SPACが買収対象企業への転換を完了しているかどうか
+          example: false
+          type: boolean
+        state_location:
+          description: 法人設立州
+          example: Delaware
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: ABNB
+          type: string
+        time:
+          description: IPOの取引開始時刻（EST）
+          example: 09:30:00
+          type: string
+        underwriter_quiet_expiration_date:
+          description: 引受証券会社のクワイエット・ピリオドの終了日
+          example: 2024-02-03
+          type: string
+        underwriter_quiet_expiration_days:
+          description: 引受証券会社のクワイエット・ピリオド終了までの日数
+          example: 25
+          type: integer
+        updated:
+          description: 最終更新日時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.InsiderTransaction:
+      properties:
+        accession_number:
+          description: 提出書類のSEC受付番号
+          example: 0001127602-24-000123
+          type: string
+        company_cik:
+          description: SECが割り当てた中央索引キー（CIK）
+          example: "0000320193"
+          type: string
+        company_name:
+          description: 企業名
+          example: Apple Inc.
+          type: string
+        company_symbol:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        filing_date:
+          description: Form 4がSECに提出された日付
+          example: 2024-01-09T00:00:00Z
+          type: string
+        footnotes:
+          description: 補足情報を記載した脚注の配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.SECFootnotes"
+          type: array
+        form_type:
+          description: SEC提出書類の種類（内部者取引の場合は通常Form 4）
+          example: "4"
+          type: string
+        html_url:
+          description: SEC提出書類のHTML版のURL
+          example: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000320193
+          type: string
+        id:
+          description: 内部者取引の一意の識別子
+          example: 64a1b2c3d4e5f6789012345
+          type: string
+        is_10b5:
+          description: 10b5-1取引計画に基づく取引かどうかを示します
+          example: true
+          type: boolean
+        owner:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.Owner"
+          description: 取引を行う内部関係者に関する情報
+        remaining_shares:
+          description: 取引後の保有株式数
+          example: "125000"
+          type: string
+        remaining_underlying_shares:
+          description: 取引後の原株式の保有数
+          example: "50000"
+          type: string
+        traded_percentage:
+          description: 保有総数に対する取引数量の割合
+          example: "15.5"
+          type: string
+        transactions:
+          description: この提出書類に含まれる個別取引の配列
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Transaction"
+          type: array
+        updated:
+          description: 最終更新日時のUnixタイムスタンプ
+          example: 1704758400
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.InsiderTransactionFilingDoc:
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.InsiderTransaction"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.MarketSessionAlert:
+      properties:
+        description:
+          description: アラートの詳細説明
+          example: Price broke above first 15-minute high
+          type: string
+        first_5min_close:
+          description: 最初の5分間の終値
+          example: 155.25
+          type: number
+        first_5min_high:
+          description: 最初の5分間の高値
+          example: 155.5
+          type: number
+        first_15min_close:
+          description: 最初の15分間の終値
+          example: 155.75
+          type: number
+        first_15min_high:
+          description: 最初の15分間の高値
+          example: 156
+          type: number
+        gap_id:
+          description: 親ギャップIDへの参照
+          example: 500
+          type: integer
+        session_date:
+          description: 取引セッションの日付
+          example: 2024-01-09
+          type: string
+        session_high:
+          description: 取引セッションの高値
+          example: 157.5
+          type: number
+        session_id:
+          description: 取引セッションアラートの一意の識別子
+          example: 5001
+          type: integer
+        session_type:
+          description: 取引セッションの種類（Regular、Pre-Market、After-Hours）
+          example: Regular
+          type: string
+        session_volume:
+          description: 取引セッションの総出来高
+          example: 12500000
+          type: integer
+        symbol:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        title:
+          description: アラートのタイトル
+          example: First 15 Min Breakout
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.MilestoneMeasurement:
+      properties:
+        above_hvc_pct:
+          description: HVC価格を上回る割合
+          example: 1.6
+          type: number
+        above_milestone_avg_pct:
+          description: マイルストーン平均値を上回る割合
+          example: 0.79
+          type: number
+        alert_type:
+          description: マイルストーンアラートの種類
+          example: Milestone Day 10
+          type: string
+        close_price:
+          description: マイルストーン当日の終値
+          example: 158.5
+          type: number
+        description:
+          description: マイルストーンの詳細説明
+          example: Stock held above HVC on Day 10
+          type: string
+        gap_id:
+          description: 親ギャップIDへの参照
+          example: 500
+          type: integer
+        milestone_avg:
+          description: マイルストーン期間の平均価格
+          example: 157.25
+          type: number
+        milestone_date:
+          description: マイルストーンの日付
+          example: 2024-01-19
+          type: string
+        milestone_day:
+          description: マイルストーンの経過日数（例：10日目、20日目）
+          example: 10
+          type: integer
+        milestone_id:
+          description: マイルストーン測定の一意の識別子
+          example: 7001
+          type: integer
+        price_type:
+          description: 使用する価格の種類（Close、High、Low）
+          example: Close
+          type: string
+        title:
+          description: マイルストーンのタイトル
+          example: Day 10 Milestone
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Offering:
+      properties:
+        currency:
+          description: 募集・売出金額の通貨コード
+          example: USD
+          type: string
+        cusip:
+          description: CUSIP番号（統一証券識別手順委員会による識別番号）
+          example: 88160R101
+          type: string
+        date:
+          description: 募集・売出日
+          example: 2024-01-09
+          type: string
+        dollar_shares:
+          description: 募集・売出株式の総額（ドル）
+          example: "5000000000"
+          type: string
+        exchange:
+          description: 証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        id:
+          description: 募集・売出レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5ab
+          type: string
+        importance:
+          description: 募集・売出の重要度（0-5段階）
+          example: 4
+          type: integer
+        name:
+          description: 企業名
+          example: Tesla Inc.
+          type: string
+        notes:
+          description: 募集・売出に関する補足事項
+          example: Common stock offering
+          type: string
+        number_shares:
+          description: 募集・売出株式数
+          example: 20592018
+          type: integer
+        offering_type:
+          description: 募集・売出の種類（Follow-on、Secondary、PIPE、Rights）
+          example: Follow-on
+          type: string
+        price:
+          description: 1株当たりの募集・売出価格
+          example: "242.84"
+          type: string
+        proceeds:
+          description: 募集・売出による予想調達額
+          example: "5000000000"
+          type: string
+        shelf:
+          description: 一括登録による募集・売出かどうか
+          example: false
+          type: boolean
+        ticker:
+          description: 株式のティッカーシンボル
+          example: TSLA
+          type: string
+        time:
+          description: 募集・売出の時刻（EST）
+          example: 09:30:00
+          type: string
+        updated:
+          description: 最終更新日時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+        url:
+          description: 募集・売出の詳細情報のURL
+          example: https://www.benzinga.com/offering/123456
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.OptionActivity:
+      properties:
+        aggressor_ind:
+          description: アグレッサー指標（1=買い手、2=売り手）
+          example: "1"
+          type: string
+        ask:
+          description: 売り気配値
+          example: "4.35"
+          type: string
+        bid:
+          description: 買い気配値
+          example: "4.25"
+          type: string
+        cost_basis:
+          description: 取引の総取得原価
+          example: "2156000"
+          type: string
+        date:
+          description: オプション取引動向の日付
+          example: 2024-01-09
+          type: string
+        date_expiration:
+          description: オプションの満期日
+          example: 2024-01-19
+          type: string
+        description:
+          description: 取引動向の簡単な説明
+          example: Trade
+          type: string
+        description_extended:
+          description: 補足情報を含む詳細説明
+          example: Sweep | Bullish | Above Ask
+          type: string
+        exchange:
+          description: 原証券が取引される取引所
+          example: NASDAQ
+          type: string
+        execution_estimate:
+          description: ビッド・アスク・スプレッド内での推定約定位置
+          example: Above Ask
+          type: string
+        id:
+          description: オプション取引動向レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5ad
+          type: string
+        midpoint:
+          description: 買い気配値と売り気配値の中間値
+          example: "4.30"
+          type: string
+        open_interest:
+          description: このオプションの建玉数
+          example: "1523"
+          type: string
+        option_activity_type:
+          description: オプション取引動向の種類（Sweep、Block、Large、Unusual）
+          example: Sweep
+          type: string
+        option_symbol:
+          description: OCCオプションシンボル
+          example: AAPL240119C00195000
+          type: string
+        price:
+          description: オプション1契約当たりの価格
+          example: "4.31"
+          type: string
+        put_call:
+          description: オプションの種類（Call、Put）
+          example: Call
+          type: string
+        sentiment:
+          description: 取引の市場センチメント（Bullish、Bearish、Neutral）
+          example: Bullish
+          type: string
+        size:
+          description: 取引された契約数
+          example: "500"
+          type: string
+        strike_price:
+          description: オプションの権利行使価格
+          example: "195.00"
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        time:
+          description: オプション取引動向の時刻（EST）
+          example: 14:35:22
+          type: string
+        trade_count:
+          description: この取引動向に含まれる取引件数
+          example: 1
+          type: integer
+        underlying_price:
+          description: 取引時点の原証券の価格
+          example: "185.92"
+          type: string
+        underlying_type:
+          description: 原証券の種類
+          example: Common Stock
+          type: string
+        updated:
+          description: 最終更新日時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+        volume:
+          description: このオプションの総出来高
+          example: "2845"
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Owner:
+      properties:
+        insider_cik:
+          description: 内部関係者の中央索引キー（CIK）
+          example: "0001234567"
+          type: string
+        insider_name:
+          description: 内部関係者の氏名
+          example: Tim Cook
+          type: string
+        insider_title:
+          description: 内部関係者の企業内での肩書または役職
+          example: Chief Executive Officer
+          type: string
+        is_director:
+          description: 内部関係者が取締役かどうかを示します
+          example: true
+          type: boolean
+        is_officer:
+          description: 内部関係者が執行役員かどうかを示します
+          example: true
+          type: boolean
+        is_ten_percent_owner:
+          description: 内部関係者が企業の株式を10%以上保有しているかどうかを示します
+          example: false
+          type: boolean
+        raw_signature:
+          description: SEC提出書類に記載された署名の原文テキスト
+          example: /s/ Tim Cook
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.PriceAlert:
+      properties:
+        description:
+          description: アラートの詳細説明
+          example: Price moved above High Volume Close level
+          type: string
+        direction:
+          description: 価格変動の方向（AboveまたはBelow）
+          example: Above
+          type: string
+        gap_id:
+          description: 親ギャップIDへの参照
+          example: 500
+          type: integer
+        level_name:
+          description: 価格水準の名称（例：HVC、Gap High、Gap Low）
+          example: HVC
+          type: string
+        level_price:
+          description: アラート水準の価格
+          example: 156
+          type: number
+        price:
+          description: アラート発生時の現在価格
+          example: 156.25
+          type: number
+        price_alert_id:
+          description: 価格アラートの一意の識別子
+          example: 3001
+          type: integer
+        title:
+          description: アラートのタイトル
+          example: Price Above HVC
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Rank:
+      properties:
+        rank:
+          description: アナリストの順位
+          example: 15
+          type: integer
+        total:
+          description: ランキング対象のアナリスト総数
+          example: 500
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Rating:
+      properties:
+        action_company:
+          description: 投資判断を発表したアナリストの所属企業名
+          example: Goldman Sachs
+          type: string
+        action_pt:
+          description: 目標株価に対する変更内容（Maintains、Raises、Lowers、Announces、Removes）
+          example: Raises
+          type: string
+        adjusted_pt_current:
+          description: 株式分割調整後の現在の目標株価
+          example: "200.00"
+          type: string
+        adjusted_pt_prior:
+          description: 株式分割調整後の従来の目標株価
+          example: "185.00"
+          type: string
+        analyst:
+          description: アナリストの所属企業名
+          example: Goldman Sachs
+          type: string
+        analyst_id:
+          description: アナリストの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5a6
+          type: string
+        analyst_name:
+          description: アナリストの氏名
+          example: John Smith
+          type: string
+        currency:
+          description: 目標株価の通貨コード
+          example: USD
+          type: string
+        cusip:
+          description: CUSIP番号（統一証券識別手順委員会による識別番号）
+          example: "037833100"
+          type: string
+        date:
+          description: アナリストの投資判断の日付
+          example: 2024-01-09
+          type: string
+        exchange:
+          description: 証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        firm_id:
+          description: アナリストの所属企業の一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5a5
+          type: string
+        id:
+          description: 投資判断レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5a4
+          type: string
+        importance:
+          description: アナリストの投資判断の重要度（0-5段階）
+          example: 3
+          type: integer
+        isin:
+          description: 国際証券識別番号
+          example: US0378331005
+          type: string
+        name:
+          description: 企業名
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 投資判断に関する補足事項または解説
+          example: Upgraded due to strong quarterly performance
+          type: string
+        pt_current:
+          description: 現在の目標株価
+          example: "200.00"
+          type: string
+        pt_prior:
+          description: 前回の目標株価
+          example: "185.00"
+          type: string
+        rating_current:
+          description: 現在のアナリスト評価（強い買い、買い、ホールド、売り、強い売り）
+          example: Buy
+          type: string
+        rating_prior:
+          description: 前回のアナリスト評価
+          example: Neutral
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        time:
+          description: 評価の発表時刻（EST）
+          example: 09:30:00
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+        url:
+          description: 評価記事全文のURL
+          example: https://www.benzinga.com/ratings/123456
+          type: string
+        url_calendar:
+          description: カレンダー項目のURL
+          example: https://www.benzinga.com/calendar/ratings/123456
+          type: string
+        url_news:
+          description: 関連ニュース記事のURL
+          example: https://www.benzinga.com/news/123456
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsAccuracy:
+      properties:
+        1m_average_return:
+          description: 1か月間の平均リターン率
+          example: "3.5"
+          type: string
+        1m_gain_count:
+          description: 1か月間で利益が出た評価の件数
+          example: 52
+          type: integer
+        1m_loss_count:
+          description: 1か月間で損失が出た評価の件数
+          example: 28
+          type: integer
+        1m_smart_score:
+          description: 1か月間のパフォーマンスに基づくスマートスコア
+          example: "82.5"
+          type: string
+        1m_stdev:
+          description: 1か月間のリターンの標準偏差
+          example: "2.5"
+          type: string
+        1m_success_rate:
+          description: 1か月間の成功率
+          example: "65.0"
+          type: string
+        1y_average_return:
+          description: 1年間の平均リターン率
+          example: "18.5"
+          type: string
+        1y_gain_count:
+          description: 1年間で利益が出た評価の件数
+          example: 57
+          type: integer
+        1y_loss_count:
+          description: 1年間で損失が出た評価の件数
+          example: 23
+          type: integer
+        1y_smart_score:
+          description: 1年間のパフォーマンスに基づくスマートスコア
+          example: "87.0"
+          type: string
+        1y_stdev:
+          description: 1年間のリターンの標準偏差
+          example: "9.5"
+          type: string
+        1y_success_rate:
+          description: 1年間の成功率
+          example: "71.5"
+          type: string
+        2y_average_return:
+          description: 2年間の平均リターン率
+          example: "22.5"
+          type: string
+        2y_gain_count:
+          description: 2年間で利益が出た評価の件数
+          example: 55
+          type: integer
+        2y_loss_count:
+          description: 2年間で損失が出た評価の件数
+          example: 25
+          type: integer
+        2y_smart_score:
+          description: 2年間のパフォーマンスに基づくスマートスコア
+          example: "85.5"
+          type: string
+        2y_stdev:
+          description: 2年間のリターンの標準偏差
+          example: "11.5"
+          type: string
+        2y_success_rate:
+          description: 2年間の成功率
+          example: "69.0"
+          type: string
+        3m_average_return:
+          description: 3か月間の平均リターン率
+          example: "7.5"
+          type: string
+        3m_gain_count:
+          description: 3か月間で利益が出た評価の件数
+          example: 54
+          type: integer
+        3m_loss_count:
+          description: 3か月間で損失が出た評価の件数
+          example: 26
+          type: integer
+        3m_smart_score:
+          description: 3か月間のパフォーマンスに基づくスマートスコア
+          example: "84.0"
+          type: string
+        3m_stdev:
+          description: 3か月間のリターンの標準偏差
+          example: "4.5"
+          type: string
+        3m_success_rate:
+          description: 3か月間の成功率
+          example: "67.5"
+          type: string
+        3y_average_return:
+          description: 3年間の平均リターン率
+          example: "25.5"
+          type: string
+        3y_gain_count:
+          description: 3年間で利益が出た評価の件数
+          example: 53
+          type: integer
+        3y_loss_count:
+          description: 3年間で損失が出た評価の件数
+          example: 27
+          type: integer
+        3y_smart_score:
+          description: 3年間のパフォーマンスに基づくスマートスコア
+          example: "84.0"
+          type: string
+        3y_stdev:
+          description: 3年間のリターンの標準偏差
+          example: "13.5"
+          type: string
+        3y_success_rate:
+          description: 3年間の成功率
+          example: "68.5"
+          type: string
+        9m_average_return:
+          description: 9か月間の平均リターン率
+          example: "15.5"
+          type: string
+        9m_gain_count:
+          description: 9か月間で利益が出た評価の件数
+          example: 56
+          type: integer
+        9m_loss_count:
+          description: 9か月間で損失が出た評価の件数
+          example: 24
+          type: integer
+        9m_smart_score:
+          description: 9か月間のパフォーマンスに基づくスマートスコア
+          example: "86.5"
+          type: string
+        9m_stdev:
+          description: 9か月間のリターンの標準偏差
+          example: "7.5"
+          type: string
+        9m_success_rate:
+          description: 9か月間の成功率
+          example: "70.0"
+          type: string
+        overall_average_return:
+          description: 全評価の平均リターン率
+          example: "12.5"
+          type: string
+        overall_avg_return_percentile:
+          description: 他のアナリストと比較した平均リターンのパーセンタイル順位
+          example: "72.3"
+          type: string
+        overall_gain_count:
+          description: 利益が出た評価の総件数
+          example: 168
+          type: integer
+        overall_loss_count:
+          description: 損失が出た評価の総件数
+          example: 77
+          type: integer
+        overall_stdev:
+          description: 全体のリターンの標準偏差
+          example: "8.5"
+          type: string
+        overall_success_rate:
+          description: 全評価の成功率
+          example: "68.5"
+          type: string
+        smart_score:
+          description: アナリストの総合スマートスコア評価
+          example: "85.5"
+          type: string
+        total_ratings:
+          description: アナリストが発表した評価の総件数
+          example: 245
+          type: integer
+        total_ratings_percentile:
+          description: 評価の総件数に基づくパーセンタイル順位
+          example: "85.0"
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704758400
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsAnalyst:
+      properties:
+        firm_id:
+          description: アナリストの所属企業の一意の識別子
+          example: FIRM-123456
+          type: string
+        firm_name:
+          description: アナリストの所属企業名
+          example: Goldman Sachs
+          type: string
+        id:
+          description: アナリストの一意の識別子
+          example: 64a1b2c3d4e5f6789012345
+          type: string
+        name_first:
+          description: アナリストの名
+          example: John
+          type: string
+        name_full:
+          description: アナリストの氏名
+          example: John Smith
+          type: string
+        name_last:
+          description: アナリストの姓
+          example: Smith
+          type: string
+        rank:
+          description: 期間別のアナリスト順位
+          properties:
+            1m_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 1か月間のスマートスコアに基づくアナリスト順位
+            1y_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 1年間のスマートスコアに基づくアナリスト順位
+            2y_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 2年間のスマートスコアに基づくアナリスト順位
+            3m_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 3か月間のスマートスコアに基づくアナリスト順位
+            3y_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 3年間のスマートスコアに基づくアナリスト順位
+            9m_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 9か月間のスマートスコアに基づくアナリスト順位
+            overall_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: スマートスコアに基づくアナリストの総合順位
+          type: object
+        ratings_accuracy:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.RatingsAccuracy"
+          description: アナリスト評価の精度に関する詳細指標
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704758400
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsFirm:
+      properties:
+        currency:
+          description: 企業が使用する主要通貨
+          example: USD
+          type: string
+        homepage:
+          description: 評価会社のホームページURL
+          example: https://www.goldmansachs.com
+          type: string
+        id:
+          description: 評価会社の一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5ba
+          type: string
+        name:
+          description: 評価会社名
+          example: Goldman Sachs
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Removed:
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        updated:
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RemovedJSON:
+      properties:
+        removed:
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Removed"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.SECFootnotes:
+      properties:
+        id:
+          description: 脚注の識別子
+          example: F1
+          type: string
+        text:
+          description: 補足情報を示す脚注テキスト
+          example: Shares were sold pursuant to a Rule 10b5-1 trading plan
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Securities:
+      properties:
+        country:
+          description: 国コード
+          example: US
+          type: string
+        cusip:
+          description: CUSIP番号（米国統一証券識別番号）
+          example: "037833100"
+          type: string
+        exchange:
+          description: 当該証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        isin:
+          description: 国際証券識別番号
+          example: US0378331005
+          type: string
+        symbol:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Security:
+      properties:
+        exchange:
+          description: 当該証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        symbol:
+          description: 株式のティッカーシンボル
+          example: MRNA
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Split:
+      properties:
+        cusip:
+          description: CUSIP番号（米国統一証券識別番号）
+          example: 88160R101
+          type: string
+        date_announced:
+          description: 株式分割の発表日
+          example: 2024-01-09
+          type: string
+        date_distribution:
+          description: 分割株式の交付予定日
+          example: 2024-02-15
+          type: string
+        date_ex:
+          description: 分割調整後の株価で取引が始まる権利落ち日
+          example: 2024-02-14
+          type: string
+        date_recorded:
+          description: 株式分割の権利確定基準日
+          example: 2024-02-10
+          type: string
+        exchange:
+          description: 当該証券が取引される証券取引所
+          example: NASDAQ
+          type: string
+        id:
+          description: 株式分割レコードの一意の識別子
+          example: 60a7f5e8e4b0f5a3c8e9f5a8
+          type: string
+        importance:
+          description: 株式分割の重要度（0-5の尺度）
+          example: 4
+          type: integer
+        name:
+          description: 企業名
+          example: Tesla Inc.
+          type: string
+        notes:
+          description: 株式分割に関する補足事項
+          example: Forward stock split
+          type: string
+        optionable:
+          description: 当該証券にオプションがあるかどうか（1=あり、0=なし）
+          example: true
+          type: boolean
+        ratio:
+          description: 株式分割比率（例：3-1は旧株式1株につき新株式3株を意味します）
+          example: 3-1
+          type: string
+        split_type:
+          description: 分割の種類（Split、Reverse Split）
+          example: Split
+          type: string
+        ticker:
+          description: 株式のティッカーシンボル
+          example: TSLA
+          type: string
+        updated:
+          description: 最終更新時のUnixタイムスタンプ
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Transaction:
+      properties:
+        acquired_or_disposed:
+          description: 証券を取得したか（A）、処分したか（D）
+          example: D
+          type: string
+        conversion_exercise_price_derivative:
+          description: デリバティブ証券の転換価格または権利行使価格
+          example: "150.25"
+          type: string
+        date_deemed_execution:
+          description: 取引が執行されたとみなされる日
+          example: 2024-01-09T00:00:00Z
+          type: string
+        date_exercisable:
+          description: デリバティブ証券の権利行使が可能になる日
+          example: 2024-01-09T00:00:00Z
+          type: string
+        date_expiration:
+          description: デリバティブ証券の満期日
+          example: 2025-01-09T00:00:00Z
+          type: string
+        date_transaction:
+          description: 取引が行われた日
+          example: 2024-01-09T00:00:00Z
+          type: string
+        is_derivative:
+          description: デリバティブ証券の取引かどうかを示します
+          example: false
+          type: boolean
+        ownership:
+          description: 保有形態（DirectまたはIndirect）
+          example: Direct
+          type: string
+        post_transaction_quantity:
+          description: 取引後の証券保有数
+          example: "250000"
+          type: string
+        price_per_share:
+          description: 取引の1株当たり価格
+          example: "150.25"
+          type: string
+        remaining_underlying_shares:
+          description: 取引後に残る原資産株式数
+          example: "50000"
+          type: string
+        security_title:
+          description: 取引対象の証券の名称
+          example: Common Stock
+          type: string
+        shares:
+          description: 取引対象の株式数
+          example: "10000"
+          type: string
+        transaction_code:
+          description: SEC取引コード（例：P=購入、S=売却、M=権利行使）
+          example: S
+          type: string
+        transaction_id:
+          description: 取引の一意の識別子
+          example: TXN-20240109-001
+          type: string
+        underlying_security_title:
+          description: 原資産証券の名称
+          example: Common Stock
+          type: string
+        underlying_shares:
+          description: デリバティブ証券の原資産株式数
+          example: "10000"
+          type: string
+        voluntarily_reported:
+          description: 取引が自主的に報告されたかどうかを示します
+          example: false
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.VolumeAlert:
+      properties:
+        alert_date:
+          description: アラートが発生した日
+          example: 2024-01-09
+          type: string
+        alert_id:
+          description: 出来高アラートの一意の識別子
+          example: 1001
+          type: integer
+        alert_type:
+          description: 出来高アラートの種類
+          example: High Volume
+          type: string
+        average_volume_50d:
+          description: 50日平均出来高
+          example: 8500000
+          type: integer
+        description:
+          description: アラートの詳細説明
+          example: Volume exceeded 1.5x the 50-day average
+          type: string
+        gap_id:
+          description: 親ギャップIDへの参照
+          example: 500
+          type: integer
+        symbol:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+        title:
+          description: アラートのタイトル
+          example: Volume Spike Alert
+          type: string
+        volume:
+          description: 実際の取引出来高
+          example: 15000000
+          type: integer
+        volume_ratio:
+          description: 50日平均出来高に対する現在の出来高の比率
+          example: 1.76
+          type: number
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD

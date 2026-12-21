@@ -1,5 +1,5 @@
 ---
-title: "جلب نص المكالمة حسب المعرّف"
+title: "جلب نص المكالمة والتسجيل الصوتي حسب المعرّف"
 openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_id}
 ---
 
@@ -33,8 +33,8 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
           {
             "segment_id": 0,
             "speaker": "المشغّل",
-            "start_time": "00:00:01",
-            "end_time": "00:08:06",
+            "start_time": "1600",
+            "end_time": "486590",
             "confidence": 0.95141685,
             "text": "مساء الخير. صباح الخير للجميع. قبل أن يستعرض جان بيير تفاصيل نتائج الربع الثالث ..{{مقتطع}}.. سأحوّل المكالمة الآن إلى جان بيير الذي سيستعرض تفاصيل البيانات المالية للربع الأول.",
             "sentiment": 0.45
@@ -42,39 +42,11 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
           {
             "segment_id": 1,
             "speaker": "Jean Pierre",
-            "start_time": "00:08:07",
-            "end_time": "00:19:16",
+            "start_time": "487640",
+            "end_time": "1156460",
             "confidence": 0.95684206,
             "text": "شكراً باتريك. سأبدأ بالتعليق على بيئة الأسعار في الربع الثالث مقارنة بالربع الثاني. بلغ متوسط خام برنت 69 دولاراً للبرميل خلال الربع الثالث مقابل 68 دولاراً للبرميل في الربع الثاني ..{{مقتطع}}.. لذا يُرجى فتح الخط للأسئلة.",
             "sentiment": 0.2
-          },
-          {
-            "segment_id": 2,
-            "speaker": "المشغّل",
-            "start_time": "00:19:18",
-            "end_time": "00:19:49",
-            "confidence": 0.9713833,
-            "text": "شكراً لكم سيداتي وسادتي. سنبدأ الآن جلسة الأسئلة والأجوبة. كتذكير، إذا كنتم ترغبون في طرح سؤال، يُرجى الضغط على نجمة ثم 1 على هاتفكم والانتظار حتى يُعلن عن اسمكم. يُرجى كتم أي مصادر صوتية عند طرح السؤال. إذا كنتم ترغبون في إلغاء طلبكم، يُرجى الضغط على مفتاح الشباك. مرة أخرى، يُرجى الضغط على 1 إذا كنتم ترغبون في طرح سؤال. السؤال الأول من ليديا راينفورث من Barclays. تفضلي.",
-            "sentiment": 0
-          },
-          {
-            "segment_id": 3,
-            "speaker": "Lydia Rainforth",
-            "start_time": "00:19:51",
-            "end_time": "00:20:26",
-            "confidence": 0.9671036,
-            "text": "شكراً ومساء الخير لكليكما وشكراً على العرض التقديمي. عندما تفكرون في عام 2026، هل يمكنكم إعطاءنا مؤشراً على مقدار نمو التدفق النقدي مقارنة بالإنتاج للعام المقبل؟ وهل يمكنكم تذكيرنا بذلك؟",
-            "sentiment": 0.1
-          },
-          {....},
-          {
-            "segment_id": 98,
-            "speaker": "Patrick",
-            "start_time": "01:29:45",
-            "end_time": "01:30:25",
-            "confidence": 0.9567434,
-            "text": "حسناً. شكراً لكم جميعاً على حضوركم. آمل أن ينعكس كل التحليل الذي قمتم به على سعر السهم وهو ما لم يحدث هذا الصباح. شكراً لحضوركم.",
-            "sentiment": 0.5
           }
         ],
         "type": "غير مباشر"
@@ -88,25 +60,25 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
         "type": "مباشر"
       }
     ],
-    "recording": {
-      "recording_id": "f18c5664-bfb5-4e50-8434-498a1f5f1080",
-      "total_files": 42,
-      "total_size": 7350006,
-      "duration": 239,
-      "location": "assets/68c1684993d1da0001953084",
-      "bucket": "earnings-call-media",
-      "language": "en",
-      "formats": [
-        {
-          "file_link": "assets/mp3/audio.mp3",
-          "size": 5758476,
-          "content_type": "audio/mpeg",
-          "quality": "192kbps"
-        }
-      ],
-      "created_at": "2025-10-30T10:59:17.801739Z",
-      "updated_at": "2025-10-30T10:59:17.801739Z"
-    },
+    "recordings": [
+      {
+        "recording_id": "f18c5664-bfb5-4e50-8434-498a1f5f1080",
+        "total_files": 42,
+        "total_size": 7350006,
+        "duration": 239,
+        "language": "en",
+        "formats": [
+          {
+            "file_link": "https://example-bucket.s3.amazonaws.com/assets/68c1684993d1da0001953084/mp3/audio.mp3?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=…",
+            "size": 5758476,
+            "content_type": "audio/mpeg",
+            "quality": "192kbps"
+          }
+        ],
+        "created_at": "2025-10-30T10:59:17.801739Z",
+        "updated_at": "2025-10-30T10:59:17.801739Z"
+      }
+    ],
     "summary": {
       "summary_id": "d3a9f050-dcfe-4baf-b5d2-5abf3a4cd0fc",
       "transcript_id": "",
@@ -115,8 +87,8 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
       "symbol": "",
       "sentiment": 0.78,
       "language": "",
-      "created_at": "2025-10-30T01:29:03Z",
-      "updated_at": "2025-10-30T01:29:03Z"
+      "created_at": "2025-10-30T12:47:19Z",
+      "updated_at": "2025-10-30T12:47:19Z"
     },
     "participants": [
       {
@@ -128,7 +100,6 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
         "mentions": 11,
         "human_verified": false
       },
-      {....},
       {
         "participant_id": "8f82b104-01fb-47f6-8554-d15fc282be4e",
         "call_id": "68c1684993d1da0001953084",
@@ -154,14 +125,19 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
   }
   ```
 
-  ```json Response (400 Bad Request)
+  ```json Response (200 OK, assets=true)
   {
-    "ok": false,
-    "errors": [
+    "call_id": "68c1684993d1da0001953084",
+    "call_title": "TotalEnergies تُعلن عن نمو قوي في الربع الثالث وتعزز توزيعات الأرباح رغم تحديات السوق",
+    "symbol": "TTE",
+    "exchange": "NYSE",
+    "status": "COMPLETED",
+    "assets": [
       {
-        "code": "bad_request",
-        "id": "invalid_parameter",
-        "value": "معامل search_keys_type غير صالح"
+        "file_link": "https://example-bucket.s3.amazonaws.com/assets/68c1684993d1da0001953084/slides.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Signature=…",
+        "size": 2483912,
+        "content_type": "application/pdf",
+        "quality": ""
       }
     ]
   }
@@ -172,9 +148,9 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
     "ok": false,
     "errors": [
       {
+        "id": "DohiCArA5y7FknyXz4ASvh",
         "code": "auth_failed",
-        "id": "unauthorized",
-        "value": "رمز الوصول غير صالح أو مفقود"
+        "value": "authentication failed"
       }
     ]
   }
@@ -182,27 +158,14 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls/{call_i
 
   ```json Response (404 Not Found)
   {
-    "ok": false,
-    "errors": [
-      {
-        "code": "no_data_found",
-        "id": "not_found",
-        "value": "لم يتم العثور على شعارات للمفتاح المحدد"
-      }
-    ]
+    "error": "call_not_found",
+    "message": "No call exists with this ID"
   }
   ```
 
   ```json Response (500 Internal Server Error)
   {
-    "ok": false,
-    "errors": [
-      {
-        "code": "internal_server_error",
-        "id": "server_error",
-        "value": "حدث خطأ غير متوقع أثناء معالجة الطلب"
-      }
-    ]
+    "message": "Internal Server Error"
   }
   ```
 </ResponseExample>

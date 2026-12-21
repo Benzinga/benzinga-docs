@@ -4,62 +4,30 @@ openapi: /ko/openapi/calendar-api.spec.yml GET /api/v1/bulls_bears_say
 ---
 
 <ResponseExample>
-```json Response (200 OK)
-{
-  "bulls_say_bears_say": [
-    {
-      "bear_case": "이번 분석은 중국 매출이 전년 대비 3.6% 감소한 점을 강조하며, 핵심 지역에서의 시장 성과에 대한 우려를 제기합니다. 또한 매출총이익률은 전년 대비 약 47% 수준으로 안정적이지만, 증가하는 영업비용이 수익성에 대한 위험 요인으로 작용하고 있습니다. 더 나아가 iPhone 매출 성장 둔화 가능성과 Apple의 평판 하락 가능성은 기업 가치에 하방 압력을 가해 투자자들의 불안을 키울 수 있습니다.",
-      "bull_case": "Apple의 4분기 매출은 8% 증가한 1,025억 달러를 기록해 예상치와 대체로 부합했으며, 특히 견조한 iPhone 매출 성과에 힘입어 다음 분기에는 총매출이 10%~12% 증가할 것으로 전망됩니다. 회사는 또한 324억 달러의 영업이익을 보고했으며, 이는 전년 대비 10% 증가한 수치이고, 서비스 매출은 15% 증가해 매출총이익률 개선에 긍정적으로 기여했습니다. 아울러 중국 지역에서의 예상 성장과 AI 및 제품 개발에 대한 전략적 투자를 바탕으로, Apple은 운영비 증가에도 불구하고 지속 가능한 장기 성장을 달성할 수 있는 유리한 위치를 확보하고 있습니다.",
-      "id": "6951d73e304f6ecd69d00189",
-      "securities": [
-        {
-          "cik": "0000320193",
-          "exchange": "NASDAQ Global Select Consolidated",
-          "isin": "US0378331005",
-          "name": "APPLE INC",
-          "symbol": "AAPL"
-        }
-      ],
-      "ticker": "AAPL",
-      "updated": 1766971198
-    }
-  ]
-}
-```
-```json Response (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "인증 토큰이 없거나 유효하지 않습니다"
-    }
-  ]
-}
-```
-```json Response (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "지정된 매개변수에 해당하는 데이터를 찾을 수 없습니다"
-    }
-  ]
-}
-```
-```json Response (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "요청을 처리하는 중 예기치 않은 오류가 발생했습니다"
-    }
-  ]
-}
-```
+  ```json Response (200 OK)
+  {
+    "bulls_say_bears_say": [
+      {
+        "bear_case": "이번 분석은 중국 매출이 전년 대비 3.6% 감소한 점을 강조하며, 핵심 지역에서의 시장 성과에 대한 우려를 제기합니다. 또한 매출총이익률은 전년 대비 약 47% 수준으로 안정적이지만, 증가하는 영업비용이 수익성에 대한 위험 요인으로 작용하고 있습니다. 더 나아가 iPhone 매출 성장 둔화 가능성과 Apple의 평판 하락 가능성은 기업 가치에 하방 압력을 가해 투자자들의 불안을 키울 수 있습니다.",
+        "bull_case": "Apple의 4분기 매출은 8% 증가한 1,025억 달러를 기록해 예상치와 대체로 부합했으며, 특히 견조한 iPhone 매출 성과에 힘입어 다음 분기에는 총매출이 10%~12% 증가할 것으로 전망됩니다. 회사는 또한 324억 달러의 영업이익을 보고했으며, 이는 전년 대비 10% 증가한 수치이고, 서비스 매출은 15% 증가해 매출총이익률 개선에 긍정적으로 기여했습니다. 아울러 중국 지역에서의 예상 성장과 AI 및 제품 개발에 대한 전략적 투자를 바탕으로, Apple은 운영비 증가에도 불구하고 지속 가능한 장기 성장을 달성할 수 있는 유리한 위치를 확보하고 있습니다.",
+        "id": "6951d73e304f6ecd69d00189",
+        "securities": [
+          {
+            "cik": "0000320193",
+            "exchange": "NASDAQ Global Select Consolidated",
+            "isin": "US0378331005",
+            "name": "APPLE INC",
+            "symbol": "AAPL"
+          }
+        ],
+        "ticker": "AAPL",
+        "updated": 1766971198
+      }
+    ]
+  }
+  ```
+
+  ```json Response (401 Unauthorized)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
 </ResponseExample>

@@ -4,9 +4,7 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 "
 ---
 
-<div id="message-structure">
-  ## メッセージ構造
-</div>
+## メッセージ構造 {#message-structure}
 
 ```json
 {
@@ -24,9 +22,7 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 ```
 
 
-<div id="field-reference">
-  ## フィールドリファレンス
-</div>
+## フィールドリファレンス {#field-reference}
 
 | フィールド | 型 | 説明 |
 |-------|------|-------------|
@@ -41,9 +37,7 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 | `status` | String | 公開ステータス（通常は "Published"） |
 | `link` | String/null | Benzinga 上の記事全文への URL（利用可能な場合） |
 
-<div id="ticker-object">
-  ### Ticker オブジェクト
-</div>
+### Ticker オブジェクト {#ticker-object}
 
 ```json
 {
@@ -60,13 +54,9 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 | `sentiment` | Integer | センチメント指標（0 = 中立）           |
 
 
-<div id="example-messages">
-  ## メッセージ例
-</div>
+## メッセージ例 {#example-messages}
 
-<div id="option-alert">
-  ### オプションアラート
-</div>
+### オプションアラート {#option-alert}
 
 ```json
 {
@@ -84,9 +74,7 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 ```
 
 
-<div id="block-trade">
-  ### ブロック取引
-</div>
+### ブロック取引 {#block-trade}
 
 ```json
 {
@@ -104,9 +92,7 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 ```
 
 
-<div id="press-release">
-  ### プレスリリース
-</div>
+### プレスリリース {#press-release}
 
 ```json
 {
@@ -124,9 +110,7 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 ```
 
 
-<div id="trading-halt">
-  ### 売買停止
-</div>
+### 売買停止 {#trading-halt}
 
 ```json
 {
@@ -144,9 +128,7 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 ```
 
 
-<div id="analyst-rating">
-  ### アナリスト評価
-</div>
+### アナリスト評価 {#analyst-rating}
 
 ```json
 {
@@ -164,9 +146,7 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 ```
 
 
-<div id="common-channels">
-  ## 一般的なチャンネル
-</div>
+## 一般的なチャンネル {#common-channels}
 
 | Channel | 説明 |
 |---------|-------------|
@@ -179,17 +159,13 @@ description: "Benzinga の TCP ストリームから配信されるすべての�
 | `General` | 市場全般に関するコンテンツ |
 | `Opinion` | オピニオン記事や分析 |
 
-<div id="processing-tips">
-  ## 処理に関するヒント
-</div>
+## 処理に関するヒント {#processing-tips}
 
 <Tip>
 メッセージは改行区切りの JSON として配信されます。各行には完全な JSON オブジェクトが 1 つ含まれます。
 </Tip>
 
-<div id="best-practices">
-  ### ベストプラクティス
-</div>
+### ベストプラクティス {#best-practices}
 
 1. **各行をパースする**: 各改行は 1 つの完全な JSON メッセージを表します
 2. **本文中の HTML を処理する**: `body` フィールドには HTML エンティティやタグが含まれる場合があります

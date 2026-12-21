@@ -8,9 +8,7 @@ icon: microchip
   تم تصميم بنية Benzinga التحتية لتحقيق **توفر بنسبة 99.9%**، مما يضمن لتطبيقاتك تلقي بيانات مالية آنية وموثوقة في الوقت الفعلي على مدار الساعة. بيئة الإنتاج لدينا مجرَّبة في ظروف عالية الضغط، وتخضع لمراقبة كاملة، ومدعومة بدعم هندسي متوفر على مدار الساعة طوال 5 أيام في الأسبوع.
 </Note>
 
-<div id="overview">
-  ## نظرة عامة
-</div>
+## نظرة عامة {#overview}
 
 تم بناء منصتنا على بنية عصرية أصلية للسحابة تعتمد على خدمات AWS المُدارة، وأتمتة Kubernetes، وممارسات نشر GitOps. هذه **البنية التحتية الجاهزة للإنتاج** تُشغِّل ملايين طلبات واجهة برمجة التطبيقات API يوميًا مع الحفاظ على أزمنة استجابة أقل من 100 مللي ثانية، مع قابلية مراقبة شاملة وتوسّع آلي.
 
@@ -30,13 +28,9 @@ icon: microchip
 
 ---
 
-<div id="core-infrastructure">
-  ## البنية التحتية الأساسية
-</div>
+## البنية التحتية الأساسية {#core-infrastructure}
 
-<div id="aws-cloud-foundation">
-  ### أساس البنية السحابية على AWS
-</div>
+### أساس البنية السحابية على AWS {#aws-cloud-foundation}
 
 تعمل بنيتنا التحتية بالكامل على **Amazon Web Services (AWS)**، مستفيدة من:
 
@@ -55,9 +49,7 @@ icon: microchip
   </Card>
 </CardGroup>
 
-<div id="kubernetes-infrastructure">
-  ### البنية التحتية لـ Kubernetes
-</div>
+### البنية التحتية لـ Kubernetes {#kubernetes-infrastructure}
 
 نُشغِّل **عنقودين مخصصين من Kubernetes** لضمان عمليات نشر آمنة وعزل البيئات:
 
@@ -66,9 +58,7 @@ icon: microchip
 | **Staging Cluster** | اختبار المطورين، التحقق من ضمان الجودة (QA)، اختبارات التكامل | تُنشر تغييرات الشيفرة هنا أولًا لأغراض التحقق |
 | **Production Cluster** | حركة مرور عملاء فعلية مع ضمانات اتفاقيات مستوى الخدمة (SLA) | يتم ترقية الإصدارات التي تم التحقق منها فقط |
 
-<div id="key-kubernetes-components">
-  #### مكوّنات Kubernetes الرئيسية
-</div>
+#### مكوّنات Kubernetes الرئيسية {#key-kubernetes-components}
 
 - **Karpenter** — أداة أصلية في AWS لتوسيع العُقد تلقائيًا، تقوم بتوفير سعة حوسبة بالحجم المناسب في ثوانٍ بدلًا من دقائق
 - **Horizontal Pod Autoscaler (HPA)** — مُوسِّع أفقي تلقائي للحاويات (Pods) يعتمد على وحدة المعالجة المركزية والذاكرة ومقاييس مخصّصة
@@ -77,13 +67,9 @@ icon: microchip
 
 ---
 
-<div id="api-gateway-traffic-management">
-  ## بوابة واجهة برمجة التطبيقات API وإدارة حركة البيانات
-</div>
+## بوابة واجهة برمجة التطبيقات API وإدارة حركة البيانات {#api-gateway-traffic-management}
 
-<div id="kong-gateway">
-  ### بوابة Kong
-</div>
+### بوابة Kong {#kong-gateway}
 
 تتدفق كل حركة مرور واجهة برمجة التطبيقات عبر **Kong Gateway**، ما يوفّر ما يلي:
 
@@ -102,9 +88,7 @@ icon: microchip
   </Step>
 </Steps>
 
-<div id="route-53-dns">
-  ### Route 53 DNS
-</div>
+### Route 53 DNS {#route-53-dns}
 
 يوفر AWS Route 53 ما يلي:
 
@@ -114,15 +98,11 @@ icon: microchip
 
 ---
 
-<div id="cicd-pipeline">
-  ## مسار CI/CD
-</div>
+## مسار CI/CD {#cicd-pipeline}
 
 تفرض عملية النشر لدينا معايير جودة صارمة قبل أن تصل أي شيفرة إلى بيئة الإنتاج.
 
-<div id="development-workflow">
-  ### سير عمل التطوير
-</div>
+### سير عمل التطوير {#development-workflow}
 
 ```mermaid
 flowchart LR
@@ -139,9 +119,7 @@ flowchart LR
 ```
 
 
-<div id="pipeline-stages">
-  ### مراحل خطّ الأنابيب
-</div>
+### مراحل خطّ الأنابيب {#pipeline-stages}
 
 | المرحلة | الوصف | بوابة الجودة |
 |--------|--------|--------------|
@@ -152,9 +130,7 @@ flowchart LR
 | **Peer Review** | مراجعة الشفرة يدويًا من قِبل مطوّرين اثنين | يتطلّب اعتمادًا مزدوجًا |
 | **GitOps Update** | تحديث وسم الصورة في مستودع ArgoCD | ترويج يدوي |
 
-<div id="gitops-with-argocd">
-  ### GitOps باستخدام ArgoCD
-</div>
+### GitOps باستخدام ArgoCD {#gitops-with-argocd}
 
 تُدار جميع عمليات النشر من خلال **ArgoCD** وفقًا لمبادئ GitOps:
 
@@ -169,15 +145,11 @@ flowchart LR
 
 ---
 
-<div id="auto-scaling-architecture">
-  ## بنية التوسّع التلقائي
-</div>
+## بنية التوسّع التلقائي {#auto-scaling-architecture}
 
 تتوسع بنيتنا التحتية تلقائيًا على عدّة مستويات للتعامل مع الارتفاعات المفاجئة في حجم الحركة.
 
-<div id="pod-level-scaling-hpa">
-  ### التحجيم على مستوى الـ Pod ‏(HPA)
-</div>
+### التحجيم على مستوى الـ Pod ‏(HPA) {#pod-level-scaling-hpa}
 
 يتضمن كل نشر لخدمة تكوين `Horizontal Pod Autoscaler`:
 
@@ -204,9 +176,7 @@ spec:
 * مقاييس مخصّصة (عمق قائمة انتظار الطلبات، القيم المئوية لزمن الاستجابة)
 
 
-<div id="node-level-scaling-karpenter">
-  ### التحجيم على مستوى العقدة (Karpenter)
-</div>
+### التحجيم على مستوى العقدة (Karpenter) {#node-level-scaling-karpenter}
 
 يتولى **Karpenter** إدارة سعة الـ cluster من خلال:
 
@@ -217,15 +187,11 @@ spec:
 
 ---
 
-<div id="production-grade-observability-monitoring">
-  ## قابلية الرصد والمراقبة على مستوى بيئة الإنتاج
-</div>
+## قابلية الرصد والمراقبة على مستوى بيئة الإنتاج {#production-grade-observability-monitoring}
 
 تستخدم بنيتنا التحتية **مراقبة على مستوى المؤسسات** مع طبقات متعددة من قابلية الرصد، مما يضمن رؤية كاملة لصحة النظام وأدائه وموثوقيته. تتم مراقبة كل مكوّن بشكل مستمر مع تنبيهات مؤتمتة وبروتوكولات استجابة للحوادث.
 
-<div id="comprehensive-monitoring-stack">
-  ### حزمة مراقبة شاملة
-</div>
+### حزمة مراقبة شاملة {#comprehensive-monitoring-stack}
 
 <CardGroup cols={2}>
   <Card title="Coralogix" icon="magnifying-glass-chart">
@@ -248,9 +214,7 @@ spec:
   </Card>
 </CardGroup>
 
-<div id="coralogix-tracing-logging">
-  ### Coralogix: التتبّع وتسجيل السجلات
-</div>
+### Coralogix: التتبّع وتسجيل السجلات {#coralogix-tracing-logging}
 
 توفر Coralogix **قابلية ملاحظة كاملة** لطبقة التطبيق لدينا:
 
@@ -276,9 +240,7 @@ spec:
 - **تكامل التنبيهات**: توجيه آلي إلى قنوات Slack والمهندسين المناوبين
 - **لوحات معلومات مخصّصة**: مقاييس خاصة بالأعمال مرئية لأصحاب المصلحة في الوقت الفعلي
 
-<div id="datadog-alerting-synthetics">
-  ### Datadog: التنبيه والاختبارات الاصطناعية
-</div>
+### Datadog: التنبيه والاختبارات الاصطناعية {#datadog-alerting-synthetics}
 
 يوفر Datadog **مراقبة استباقية** والتحقق المستمر:
 
@@ -306,9 +268,7 @@ spec:
 | **اختبارات الأداء** | كل 60 ثانية | 5 مناطق | زمن الاستجابة (p50/p95/p99)، الإنتاجية، معدلات الأخطاء |
 | **اختبارات المصادقة** | كل 5 دقائق | منطقتان | التحقق من مفتاح واجهة برمجة التطبيقات API، تقييد المعدل، تدفقات OAuth |
 
-<div id="slack-integration-incident-management">
-  ### تكامل Slack وإدارة الحوادث
-</div>
+### تكامل Slack وإدارة الحوادث {#slack-integration-incident-management}
 
 تتكامل جميع أنظمة المراقبة مع **قنوات Slack مخصّصة** لضمان الرصد الفوري والاستجابة السريعة:
 
@@ -348,9 +308,7 @@ flowchart LR
 ```
 
 
-<div id="alerting-incidents">
-  ### التنبيهات والحوادث
-</div>
+### التنبيهات والحوادث {#alerting-incidents}
 
 **عملية إسناد المطورين:**
 
@@ -371,22 +329,16 @@ flowchart LR
 
 ---
 
-<div id="security-compliance">
-  ## الأمان والامتثال
-</div>
+## الأمان والامتثال {#security-compliance}
 
-<div id="network-security">
-  ### أمان الشبكة
-</div>
+### أمان الشبكة {#network-security}
 
 - **VPC Isolation** — عزل كامل للشبكة عن الإنترنت العامة
 - **Security Groups** — قواعد دخول/خروج صارمة، مع سياسة افتراضية قائمة على الرفض (deny-by-default)
 - **TLS Everywhere** — تشفير لجميع حركة المرور الداخلية والخارجية
 - **Secrets Management** — استخدام AWS Secrets Manager لبيانات الاعتماد الحساسة
 
-<div id="access-control">
-  ### التحكم في الوصول
-</div>
+### التحكم في الوصول {#access-control}
 
 - **RBAC** — التحكم في الوصول المستند إلى الأدوار في Kubernetes لجميع العمليات
 - **SSO Integration** — تكامل تسجيل الدخول الأحادي مع موفّر الهوية المؤسسي
@@ -394,22 +346,16 @@ flowchart LR
 
 ---
 
-<div id="disaster-recovery">
-  ## التعافي من الكوارث
-</div>
+## التعافي من الكوارث {#disaster-recovery}
 
-<div id="recovery-objectives">
-  ### أهداف الاستعادة
-</div>
+### أهداف الاستعادة {#recovery-objectives}
 
 | المقياس | الهدف | الوضع الحالي |
 |--------|--------|---------|
 | **RTO** (هدف زمن الاستعادة) | &lt; 15 دقيقة | ~5 دقائق |
 | **RPO** (هدف نقطة الاستعادة) | &lt; 1 دقيقة | نسخ متماثل في الوقت الحقيقي |
 
-<div id="resilience-features">
-  ### ميزات المرونة
-</div>
+### ميزات المرونة {#resilience-features}
 
 - **النسخ المتماثل متعدد مناطق التوافر** — تُكرَّر البيانات عبر مناطق توافر متعددة
 - **التحويل التلقائي عند التعطّل** — فحوصات السلامة في Route 53 تُطلِق تحويل مسار DNS تلقائيًا
@@ -418,13 +364,9 @@ flowchart LR
 
 ---
 
-<div id="production-ready-reliability-guarantees">
-  ## ضمانات موثوقية بمستوى الإنتاج
-</div>
+## ضمانات موثوقية بمستوى الإنتاج {#production-ready-reliability-guarantees}
 
-<div id="why-our-infrastructure-is-rock-solid">
-  ### لماذا تُعدّ بنيتنا التحتية صلبة للغاية
-</div>
+### لماذا تُعدّ بنيتنا التحتية صلبة للغاية {#why-our-infrastructure-is-rock-solid}
 
 تُختبَر بنية Benzinga التحتية في بيئات الإنتاج **وعلى نطاق واسع**، حيث تتعامل مع ملايين الطلبات اليومية مع موثوقية مثبتة:
 
@@ -444,9 +386,7 @@ flowchart LR
   </Card>
 </CardGroup>
 
-<div id="monitoring-observability-excellence">
-  ### التميّز في المراقبة وقابلية الملاحظة
-</div>
+### التميّز في المراقبة وقابلية الملاحظة {#monitoring-observability-excellence}
 
 يضمن **نظام المراقبة الشامل لدينا** اكتشاف المشكلات وحلّها قبل أن تؤثر في أعمالك:
 
@@ -465,9 +405,7 @@ flowchart LR
   </Step>
 </Steps>
 
-<div id="client-confidence-what-this-means-for-you">
-  ### ثقة العملاء: ماذا يعني هذا بالنسبة لك
-</div>
+### ثقة العملاء: ماذا يعني هذا بالنسبة لك {#client-confidence-what-this-means-for-you}
 
 عند دمجك مع واجهات برمجة التطبيقات API الخاصة بـ Benzinga، فإنك تتصل ببنية تحتية **جاهزة للإنتاج** مدعومة بـ:
 
@@ -486,9 +424,7 @@ flowchart LR
 
 ---
 
-<div id="summary">
-  ## الملخص
-</div>
+## الملخص {#summary}
 
 توفّر بنية Benzinga التحتية **موثوقية بمستوى المؤسسات** من خلال:
 

@@ -5,9 +5,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 
 يقوم محرك webhook بدفع تحديثات calendar وsignal وsentiment مباشرةً إلى نقطة نهاية HTTP لديك مع محاولات إعادة تلقائية مضمّنة وخيارات للتصفية والتحويل. استخدم هذا الدليل لفهم آلية التسليم، وبنية الحمولة، وأفضل ممارسات التكامل.
 
-<div id="overview">
-  ## نظرة عامة
-</div>
+## نظرة عامة {#overview}
 
 تقوم خدمة Webhook لبيانات Benzinga بإرسال بيانات التقويم (calendar) والإشارات (signals) في الوقت الفعلي إلى نقاط الـ webhook التي قمتَ بتهيئتها. عند إنشاء أو تحديث أو إزالة أحداث التقويم (calendar) مثل الأرباح، والتوزيعات، والتقييمات، إلخ، أو الإشارات (signals) مثل نشاط الخيارات، والإيقافات، إلخ، تقوم الخدمة تلقائيًا بإرسال طلبات HTTP POST إلى عنوان الـ webhook الخاص بك مع حمولة البيانات (payload).
 
@@ -18,22 +16,16 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 - جدول إعادة محاولة متين يتدرج من محاولات سريعة بأسلوب أسي إلى محاولات طويلة الأمد تُجرى كل ساعة
 - تحويلات اختيارية على `content` لمواءمة الحمولات مع توقعات الأنظمة اللاحقة في سلسلة المعالجة
 
-<div id="webhook-delivery">
-  ## تسليم طلبات Webhook
-</div>
+## تسليم طلبات Webhook {#webhook-delivery}
 
-<div id="http-request-details">
-  ### تفاصيل طلب HTTP
-</div>
+### تفاصيل طلب HTTP {#http-request-details}
 
 - **Method**: `POST`
 - **Content-Type**: `application/json`
 - **User-Agent**: `Benzinga-Dispatch/v1.0.0 {build-version}`
 - **Custom Header**: `X-BZ-Delivery` - معرّف UUID فريد خاص بكل محاولة تسليم (مفيد لمنع التكرار)
 
-<div id="retry-policy">
-  ### سياسة إعادة المحاولة
-</div>
+### سياسة إعادة المحاولة {#retry-policy}
 
 تطبق خدمة Webhook للبيانات آلية قوية لإعادة المحاولة:
 
@@ -43,9 +35,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 - **أقصى مدة انتظار**: 5 دقائق بين المحاولات في المرحلة الأسية
 - **مهلة الطلب**: 30 ثانية لكل طلب
 
-<div id="response-requirements">
-  ### متطلبات الاستجابة
-</div>
+### متطلبات الاستجابة {#response-requirements}
 
 يجب أن تُرجِع نقطة نهاية الـ webhook الخاصة بك أحد رموز حالة HTTP التالية:
 
@@ -55,9 +45,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 
 **مهم**: يجب أن تستجيب نقطة النهاية الخاصة بك بسرعة (يفضل خلال 30 ثانية) لتفادي انتهاء المهلة. سيقوم المحرك بإعادة المحاولة في حال انتهاء المهلة.
 
-<div id="webhook-payload-structure">
-  ## بنية حمولة الـ Webhook
-</div>
+## بنية حمولة الـ Webhook {#webhook-payload-structure}
 
 يتضمن كل استدعاء Webhook حمولة JSON بالهيكلية التالية:
 
@@ -93,21 +81,15 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 ```
 
 
-<div id="payload-fields">
-  ### حقول الحمولة
-</div>
+### حقول الحمولة {#payload-fields}
 
-<div id="top-level-fields">
-  #### الحقول على المستوى الأعلى
-</div>
+#### الحقول على المستوى الأعلى {#top-level-fields}
 
 - **`id`** (string, UUID): معرّف فريد لتسليم الـ webhook هذا. استخدمه لمنع التكرار.
 - **`api_version`** (string): معرّف إصدار واجهة برمجة التطبيقات API. حاليًا `"webhook/v1"`.
 - **`kind`** (string): معرّف مسار نوع البيانات. راجع [أنواع البيانات المدعومة](#supported-data-types) لجميع القيم المحتملة.
 
-<div id="data-object">
-  #### كائن البيانات
-</div>
+#### كائن البيانات {#data-object}
 
 - **`action`** (string): نوع إجراء الحدث. القيم الممكنة:
   - `"Created"`: تم إنشاء بيانات جديدة (القيمة الافتراضية لمفاتيح webhook الجديدة)
@@ -118,15 +100,11 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 - **`timestamp`** (string، ISO 8601): الطابع الزمني عند إنشاء الـ webhook
 - **`content`** (object): بيانات calendar أو signal الفعلية. تختلف البنية حسب نوع البيانات (انظر [أنواع البيانات المدعومة](#supported-data-types))
 
-<div id="supported-data-types">
-  ## أنواع البيانات المدعومة
-</div>
+## أنواع البيانات المدعومة {#supported-data-types}
 
 تدعم خدمة Webhook الخاصة بالبيانات أنواع التقويم والإشارات التالية:
 
-<div id="calendar-data-types-v21">
-  ### أنواع بيانات calendar ‏(v2.1)
-</div>
+### أنواع بيانات calendar ‏(v2.1) {#calendar-data-types-v21}
 
 | نوع البيانات | مسار kind | الوصف |
 |-----------|-----------|-------------|
@@ -143,9 +121,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 | Splits | `data/v2.1/calendar/splits` | تجزئة الأسهم |
 | FDA | `data/v2.1/calendar/fda` | موافقات وإعلانات هيئة الغذاء والدواء الأمريكية (FDA) |
 
-<div id="signals-data-types-v1">
-  ### أنواع بيانات الإشارات (v1)
-</div>
+### أنواع بيانات الإشارات (v1) {#signals-data-types-v1}
 
 | نوع البيانات | مسار kind | الوصف |
 |-----------|-----------|-------------|
@@ -154,9 +130,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 | معاملات المطلعين لدى SEC | `data/v1/sec/insider_transactions/filings` | ملفات تداول المطلعين المقدَّمة إلى SEC |
 | تداولات الحكومة | `data/v1/gov/usa/congress` | بيانات تداول أعضاء الكونغرس الأمريكي |
 
-<div id="additional-data-types-v1">
-  ### أنواع بيانات إضافية (v1)
-</div>
+### أنواع بيانات إضافية (v1) {#additional-data-types-v1}
 
 | نوع البيانات | مسار kind | الوصف |
 |-----------|-----------|-------------|
@@ -165,13 +139,9 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 | Analyst Insights | `data/v1/analyst/insights` | تحليلات وتعليقات المحللين |
 | Consensus Ratings | `data/v1/consensus-ratings` | تقييمات إجماع مُجمَّعة |
 
-<div id="content-structure-examples">
-  ## أمثلة على بنية المحتوى
-</div>
+## أمثلة على بنية المحتوى {#content-structure-examples}
 
-<div id="earnings-example">
-  ### مثال للأرباح
-</div>
+### مثال للأرباح {#earnings-example}
 
 ```json
 {
@@ -213,9 +183,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 ```
 
 
-<div id="dividends-example">
-  ### مثال لتوزيعات الأرباح
-</div>
+### مثال لتوزيعات الأرباح {#dividends-example}
 
 ```json
 {
@@ -251,9 +219,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 ```
 
 
-<div id="ratings-example">
-  ### مثال للتقييمات
-</div>
+### مثال للتقييمات {#ratings-example}
 
 ```json
 {
@@ -298,9 +264,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 ```
 
 
-<div id="option-activity-example">
-  ### مثال على نشاط عقود الخيارات
-</div>
+### مثال على نشاط عقود الخيارات {#option-activity-example}
 
 ```json
 {
@@ -331,9 +295,7 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 ```
 
 
-<div id="event-actions">
-  ## إجراءات الأحداث
-</div>
+## إجراءات الأحداث {#event-actions}
 
 تقوم خدمة webhook للبيانات بإرسال أحداث لثلاثة أنواع من الإجراءات:
 
@@ -346,15 +308,11 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 - **مفاتيح webhook الجديدة**: تستقبل إجراءات بحروف كبيرة (`"Created"`, `"Updated"`, `"Removed"`)
 - **مفاتيح webhook القديمة (Legacy)**: تستقبل إجراءات بحروف صغيرة (`"created"`, `"updated"`, `"removed"`)
 
-<div id="content-filtering">
-  ## تصفية المحتوى
-</div>
+## تصفية المحتوى {#content-filtering}
 
 يمكن أن يتضمّن تكوين الـ webhook لديك عوامل تصفية للتحكم في البيانات التي تتلقّاها:
 
-<div id="filter-options">
-  ### خيارات التصفية
-</div>
+### خيارات التصفية {#filter-options}
 
 - **أنواع البيانات**: التصفية حسب أنواع معيّنة من `calendar`/الإشارات (مثلًا: الأرباح فقط، التقييمات فقط)
 - **عوامل التصفية الجغرافية**: التحكم في ما إذا كنت ستستقبل:
@@ -363,18 +321,14 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
   - بيانات السوق الهندية (`AllowIndia`) - لبيانات WIIMs
 - **عامل تصفية التاريخ**: استبعاد البيانات التاريخية الأقدم من تاريخ معيّن (`MaxHistoricalDate`)
 
-<div id="exchange-filtering">
-  ### التصفية حسب البورصة
-</div>
+### التصفية حسب البورصة {#exchange-filtering}
 
 تقوم الخدمة تلقائيًا بتصفية البورصات استنادًا إلى إعداداتك الجغرافية:
 
 - **البورصات الأمريكية**: NYSE, NASDAQ, AMEX, ARCA, OTC, OTCBB, PINX, PINK, BATS, IEX
 - **البورصات الكندية**: TSX, TSXV, CSE, CNSX
 
-<div id="content-transformation">
-  ## تحويل المحتوى
-</div>
+## تحويل المحتوى {#content-transformation}
 
 يدعم محرك الـ webhook تحويل المحتوى لأنواع بيانات محددة. يتم تطبيق التحويلات بناءً على إعدادات الـ webhook الخاصة بك، وقد تتضمن:
 
@@ -382,63 +336,45 @@ description: "إرسال بيانات Benzinga الخاصة بـ calendar وsign
 - تحويل تنسيقات البيانات
 - تصفية/إزالة الحقول
 
-<div id="best-practices">
-  ## أفضل الممارسات
-</div>
+## أفضل الممارسات {#best-practices}
 
-<div id="1-idempotency">
-  ### 1. Idempotency
-</div>
+### 1. Idempotency {#1-idempotency}
 
 استخدم الحقل `id` (UUID) في الـ payload لتطبيق خاصية idempotency. خزّن معرّفات التسليم التي جرى معالجتها لتفادي المعالجة المكرّرة.
 
-<div id="2-response-handling">
-  ### 2. التعامل مع الاستجابة
-</div>
+### 2. التعامل مع الاستجابة {#2-response-handling}
 
 - أرجِع `200 OK` أو `204 No Content` على الفور عند استلام الـ webhook
 - عالِج البيانات بشكل غير متزامن إذا لزم الأمر
 - لا تنفِّذ عمليات طويلة الأمد قبل إرسال الاستجابة
 
-<div id="3-error-handling">
-  ### ٣. معالجة الأخطاء
-</div>
+### ٣. معالجة الأخطاء {#3-error-handling}
 
 - أرجِع رموز حالة HTTP المناسبة
 - في حالة أخطاء المصادقة (401-403)، تأكّد من ضبط الـ endpoint بشكل صحيح
 - في حالة الإخفاقات المؤقتة، أرجِع رموز حالة من نوع 5xx لتفعيل إعادة المحاولة
 
-<div id="4-security">
-  ### 4. الأمان
-</div>
+### 4. الأمان {#4-security}
 
 - استخدم HTTPS لنقطة النهاية الخاصة بالـ webhook
 - نفِّذ آليات المصادقة/التفويض (مفاتيح واجهة برمجة التطبيقات API، رموز الوصول، إلخ)
 - تحقَّق من الترويسة `X-BZ-Delivery` لمزيد من الأمان
 
-<div id="5-monitoring">
-  ### 5. المراقبة
-</div>
+### 5. المراقبة {#5-monitoring}
 
 - راقب أزمنة استجابة نقطة النهاية الخاصة بك
 - اضبط تنبيهات لحالات الفشل المتكررة
 - تتبّع ترويسة `X-BZ-Delivery` لتحديد محاولات التسليم
 
-<div id="6-data-type-handling">
-  ### 6. التعامل مع أنواع البيانات
-</div>
+### 6. التعامل مع أنواع البيانات {#6-data-type-handling}
 
 - تحقق من حقل `kind` لتحديد نوع البيانات
 - حلّل كائن `content` وفقًا لبنية نوع البيانات
 - تعامل مع تنسيقات الإجراء المختلفة (أحرف كبيرة مقابل أحرف صغيرة) إذا كنت بحاجة إلى دعم المفاتيح القديمة
 
-<div id="example-webhook-handler">
-  ## مثال لمُعالج Webhook
-</div>
+## مثال لمُعالج Webhook {#example-webhook-handler}
 
-<div id="python-flask">
-  ### Python (Flask)
-</div>
+### Python (Flask) {#python-flask}
 
 ```python
 from flask import Flask, request, jsonify
@@ -484,9 +420,7 @@ def webhook():
 ```
 
 
-<div id="nodejs-express">
-  ### Node.js (Express)
-</div>
+### Node.js (Express) {#nodejs-express}
 
 ```javascript
 const express = require('express');
@@ -535,9 +469,7 @@ app.listen(3000);
 ```
 
 
-<div id="go">
-  ### Go
-</div>
+### Go {#go}
 
 ```go
 package main
@@ -615,13 +547,9 @@ func main() {
 ```
 
 
-<div id="troubleshooting">
-  ## استكشاف الأخطاء وإصلاحها
-</div>
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-<div id="common-issues">
-  ### المشكلات الشائعة
-</div>
+### المشكلات الشائعة {#common-issues}
 
 1. **عدم استلام أي webhooks**
    - تحقَّق من أن عنوان الـ webhook (URL) مكوَّن بشكل صحيح
@@ -654,9 +582,7 @@ func main() {
    - تحقَّق من عوامل التصفية الجغرافية (إعدادات US/Canada/India)
    - تأكَّد من أن عوامل تصفية التاريخ لا تستبعد البيانات الحديثة
 
-<div id="support">
-  ## الدعم
-</div>
+## الدعم {#support}
 
 للاستفسارات أو المشكلات المتعلقة بتسليم الـwebhook:
 
@@ -664,9 +590,7 @@ func main() {
 - تواصل مع ممثل حسابك في Benzinga
 - راجع إعدادات الـwebhook مع فريق التكامل لديك
 
-<div id="version-history">
-  ## سجل الإصدارات
-</div>
+## سجل الإصدارات {#version-history}
 
 - **v1.0.0**: الإصدار الأولي لخدمة Webhook للبيانات
 - **Current**: الإصدار الحالي مع تحسين آليات التصفية والتحويل وإعادة المحاولة

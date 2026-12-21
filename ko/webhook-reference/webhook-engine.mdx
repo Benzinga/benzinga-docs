@@ -5,9 +5,7 @@ description: "Benzinga calendar, 신호, 센티먼트 데이터를 실시간으�
 
 Webhook 엔진은 calendar, 신호, 센티먼트 업데이트를 HTTP 엔드포인트로 직접 푸시하며, 재시도, 필터링 및 변환 옵션을 기본으로 제공합니다. 이 가이드를 통해 데이터 전달 동작 방식, 페이로드 구조, 그리고 연동 모범 사례를 이해할 수 있습니다.
 
-<div id="overview">
-  ## 개요
-</div>
+## 개요 {#overview}
 
 Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시간 calendar 및 시그널 데이터를 전송합니다. calendar 이벤트(실적, 배당, 리서치 의견 변경 등)나 시그널(옵션 거래 동향, 거래 정지 등)이 생성, 업데이트 또는 제거되면, 서비스는 데이터 페이로드를 포함한 HTTP POST 요청을 자동으로 사용자의 webhook URL로 전송합니다.
 
@@ -18,22 +16,16 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 - 빠른 지수 백오프 재시도에서 장기 시간 간격(시간 단위) 재시도로 이어지는 견고한 재시도 스케줄
 - 다운스트림 시스템의 요구사항에 맞추기 위한 선택적 content 변환 기능
 
-<div id="webhook-delivery">
-  ## 웹훅 전송
-</div>
+## 웹훅 전송 {#webhook-delivery}
 
-<div id="http-request-details">
-  ### HTTP 요청 세부 정보
-</div>
+### HTTP 요청 세부 정보 {#http-request-details}
 
 - **Method**: `POST`
 - **Content-Type**: `application/json`
 - **User-Agent**: `Benzinga-Dispatch/v1.0.0 {build-version}`
 - **Custom Header**: `X-BZ-Delivery` - 각 전송 시도마다 부여되는 고유 UUID 값 (중복 제거에 유용)
 
-<div id="retry-policy">
-  ### 재시도 정책
-</div>
+### 재시도 정책 {#retry-policy}
 
 데이터 webhook 서비스는 다음과 같은 강력한 재시도 메커니즘을 사용합니다:
 
@@ -43,9 +35,7 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 - **최대 대기 시간**: 지수 단계에서 재시도 간 대기 시간은 최대 5분
 - **요청 타임아웃**: 요청당 30초
 
-<div id="response-requirements">
-  ### 응답 요구 사항
-</div>
+### 응답 요구 사항 {#response-requirements}
 
 웹훅 엔드포인트는 다음 HTTP 상태 코드 중 하나를 반환해야 합니다:
 
@@ -55,9 +45,7 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 
 **중요**: 타임아웃을 방지하려면 엔드포인트가 빠르게 응답해야 합니다(이상적으로 30초 이내). 타임아웃이 발생하면 엔진이 재시도를 수행합니다.
 
-<div id="webhook-payload-structure">
-  ## Webhook Payload 구조
-</div>
+## Webhook Payload 구조 {#webhook-payload-structure}
 
 각 Webhook 전달에는 다음과 같은 구조의 JSON Payload가 포함됩니다:
 
@@ -93,21 +81,15 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 ```
 
 
-<div id="payload-fields">
-  ### 페이로드 필드
-</div>
+### 페이로드 필드 {#payload-fields}
 
-<div id="top-level-fields">
-  #### 최상위 필드
-</div>
+#### 최상위 필드 {#top-level-fields}
 
 - **`id`** (string, UUID): 해당 webhook 전송의 고유 식별자입니다. 중복 제거를 위해 이 값을 사용하십시오.
 - **`api_version`** (string): API 버전 식별자입니다. 현재 값은 `"webhook/v1"`입니다.
 - **`kind`** (string): 데이터 유형 경로 식별자입니다. 가능한 모든 값은 [지원되는 데이터 유형](#supported-data-types)을 참조하십시오.
 
-<div id="data-object">
-  #### 데이터 객체
-</div>
+#### 데이터 객체 {#data-object}
 
 - **`action`** (string): 이벤트 action 유형. 가능한 값:
   - `"Created"`: 새로운 데이터가 생성됨 (새 webhook 키의 기본값)
@@ -118,15 +100,11 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 - **`timestamp`** (string, ISO 8601): webhook이 생성된 시점의 타임스탬프
 - **`content`** (object): 실제 calendar 또는 signal 데이터. 구조는 데이터 유형에 따라 달라짐 ([지원되는 데이터 유형](#supported-data-types) 참조)
 
-<div id="supported-data-types">
-  ## 지원되는 데이터 유형
-</div>
+## 지원되는 데이터 유형 {#supported-data-types}
 
 데이터 Webhook 서비스는 다음과 같은 calendar 및 시그널 유형을 지원합니다:
 
-<div id="calendar-data-types-v21">
-  ### 캘린더 데이터 유형 (v2.1)
-</div>
+### 캘린더 데이터 유형 (v2.1) {#calendar-data-types-v21}
 
 | 데이터 유형 | Kind 경로 | 설명 |
 |-----------|-----------|-------------|
@@ -143,9 +121,7 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 | 주식 분할 | `data/v2.1/calendar/splits` | 주식 분할 |
 | FDA | `data/v2.1/calendar/fda` | FDA 승인 및 발표 |
 
-<div id="signals-data-types-v1">
-  ### 시그널 데이터 타입 (v1)
-</div>
+### 시그널 데이터 타입 (v1) {#signals-data-types-v1}
 
 | 데이터 타입 | Kind Path | 설명 |
 |-----------|-----------|-------------|
@@ -154,9 +130,7 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 | SEC 내부자 거래 | `data/v1/sec/insider_transactions/filings` | SEC 내부자 거래 공시 데이터 |
 | 정부 거래 | `data/v1/gov/usa/congress` | 미국 의회 거래 데이터 |
 
-<div id="additional-data-types-v1">
-  ### 추가 데이터 유형 (v1)
-</div>
+### 추가 데이터 유형 (v1) {#additional-data-types-v1}
 
 | 데이터 유형 | Kind 경로 | 설명 |
 |-----------|-----------|-------------|
@@ -165,13 +139,9 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 | Analyst Insights | `data/v1/analyst/insights` | 애널리스트 인사이트 및 논평 |
 | Consensus Ratings | `data/v1/consensus-ratings` | 집계된 컨센서스 등급 |
 
-<div id="content-structure-examples">
-  ## content 구조 예제
-</div>
+## content 구조 예제 {#content-structure-examples}
 
-<div id="earnings-example">
-  ### 실적 예제
-</div>
+### 실적 예제 {#earnings-example}
 
 ```json
 {
@@ -213,9 +183,7 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 ```
 
 
-<div id="dividends-example">
-  ### 배당 예시
-</div>
+### 배당 예시 {#dividends-example}
 
 ```json
 {
@@ -251,9 +219,7 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 ```
 
 
-<div id="ratings-example">
-  ### Ratings 예시
-</div>
+### Ratings 예시 {#ratings-example}
 
 ```json
 {
@@ -298,9 +264,7 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 ```
 
 
-<div id="option-activity-example">
-  ### 옵션 거래 동향 예시
-</div>
+### 옵션 거래 동향 예시 {#option-activity-example}
 
 ```json
 {
@@ -331,9 +295,7 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 ```
 
 
-<div id="event-actions">
-  ## 이벤트 action
-</div>
+## 이벤트 action {#event-actions}
 
 데이터 webhook 서비스는 세 가지 action 유형에 대한 이벤트를 전송합니다:
 
@@ -346,15 +308,11 @@ Benzinga Data Webhook 서비스는 구성한 webhook 엔드포인트로 실시�
 - **새 webhook 키**: 대문자로 된 action을 수신합니다 (`"Created"`, `"Updated"`, `"Removed"`)
 - **레거시 webhook 키**: 소문자로 된 action을 수신합니다 (`"created"`, `"updated"`, `"removed"`)
 
-<div id="content-filtering">
-  ## 콘텐츠 필터링
-</div>
+## 콘텐츠 필터링 {#content-filtering}
 
 Webhook 설정에 필터를 추가해 어떤 데이터를 수신할지 제어할 수 있습니다:
 
-<div id="filter-options">
-  ### 필터 옵션
-</div>
+### 필터 옵션 {#filter-options}
 
 - **데이터 유형**: 특정 calendar/시그널 유형으로 필터링 (예: 실적만, 리서치 의견만)
 - **지리적 필터**: 다음 데이터 수신 여부를 제어:
@@ -363,18 +321,14 @@ Webhook 설정에 필터를 추가해 어떤 데이터를 수신할지 제어할
   - 인도 시장 데이터 (`AllowIndia`) - WIIMs 데이터용
 - **날짜 필터**: 지정한 날짜보다 이전의 과거 데이터 제외 (`MaxHistoricalDate`)
 
-<div id="exchange-filtering">
-  ### Exchange 필터링
-</div>
+### Exchange 필터링 {#exchange-filtering}
 
 서비스는 사용자의 지역 설정에 따라 자동으로 exchange 기준으로 필터링을 수행합니다:
 
 - **미국 거래소(US Exchanges)**: NYSE, NASDAQ, AMEX, ARCA, OTC, OTCBB, PINX, PINK, BATS, IEX
 - **캐나다 거래소(Canadian Exchanges)**: TSX, TSXV, CSE, CNSX
 
-<div id="content-transformation">
-  ## Content 변환
-</div>
+## Content 변환 {#content-transformation}
 
 webhook 엔진은 특정 데이터 유형에 대해 content 변환을 지원합니다. 변환은 webhook 구성에 따라 적용되며 다음을 포함할 수 있습니다:
 
@@ -382,63 +336,45 @@ webhook 엔진은 특정 데이터 유형에 대해 content 변환을 지원합�
 - 데이터 형식 변환
 - 필드 필터링/제거
 
-<div id="best-practices">
-  ## 모범 사례
-</div>
+## 모범 사례 {#best-practices}
 
-<div id="1-idempotency">
-  ### 1. 멱등성
-</div>
+### 1. 멱등성 {#1-idempotency}
 
 멱등성을 구현하려면 페이로드의 `id` 필드(UUID)를 사용하세요. 중복 처리를 방지하기 위해 처리된 delivery ID를 저장하세요.
 
-<div id="2-response-handling">
-  ### 2. 응답 처리
-</div>
+### 2. 응답 처리 {#2-response-handling}
 
 - webhook을 수신하면 즉시 `200 OK` 또는 `204 No Content`를 반환하세요
 - 필요하다면 데이터를 비동기적으로 처리하세요
 - 응답을 반환하기 전에 오래 걸리는 작업은 수행하지 마세요
 
-<div id="3-error-handling">
-  ### 3. 오류 처리
-</div>
+### 3. 오류 처리 {#3-error-handling}
 
 - 적절한 HTTP 상태 코드를 반환합니다
 - 인증 오류(401-403)의 경우 엔드포인트가 올바르게 구성되어 있는지 확인합니다
 - 일시적인 오류의 경우 재시도를 트리거할 수 있도록 5xx 상태 코드를 반환합니다
 
-<div id="4-security">
-  ### 4. 보안
-</div>
+### 4. 보안 {#4-security}
 
 - 웹훅 엔드포인트에는 HTTPS를 사용하세요
 - 인증/인가를 구현하세요 (API 키, 토큰 등)
 - 추가 보안을 위해 `X-BZ-Delivery` 헤더를 검증하세요
 
-<div id="5-monitoring">
-  ### 5. 모니터링
-</div>
+### 5. 모니터링 {#5-monitoring}
 
 - 엔드포인트의 응답 시간을 모니터링하세요
 - 반복된 실패에 대한 알림을 설정하세요
 - 전송 시도를 식별하기 위해 `X-BZ-Delivery` 헤더를 추적하세요
 
-<div id="6-data-type-handling">
-  ### 6. 데이터 타입 처리
-</div>
+### 6. 데이터 타입 처리 {#6-data-type-handling}
 
 - 데이터 타입을 판별하기 위해 `kind` 필드를 확인합니다
 - 데이터 타입 구조에 맞게 `content` 객체를 파싱합니다
 - 레거시 키를 지원하는 경우 서로 다른 `action` 형식(대문자와 소문자)을 모두 처리합니다
 
-<div id="example-webhook-handler">
-  ## 웹훅 핸들러 예제
-</div>
+## 웹훅 핸들러 예제 {#example-webhook-handler}
 
-<div id="python-flask">
-  ### Python (Flask)
-</div>
+### Python (Flask) {#python-flask}
 
 ```python
 from flask import Flask, request, jsonify
@@ -484,9 +420,7 @@ def webhook():
 ```
 
 
-<div id="nodejs-express">
-  ### Node.js (Express)
-</div>
+### Node.js (Express) {#nodejs-express}
 
 ```javascript
 const express = require('express');
@@ -535,9 +469,7 @@ app.listen(3000);
 ```
 
 
-<div id="go">
-  ### Go
-</div>
+### Go {#go}
 
 ```go
 package main
@@ -615,13 +547,9 @@ func main() {
 ```
 
 
-<div id="troubleshooting">
-  ## 문제 해결
-</div>
+## 문제 해결 {#troubleshooting}
 
-<div id="common-issues">
-  ### Common Issues
-</div>
+### Common Issues {#common-issues}
 
 1. **웹훅이 수신되지 않음**
    - 웹훅 URL이 올바르게 설정되었는지 확인하세요
@@ -654,9 +582,7 @@ func main() {
    - 지리적 필터(US/Canada/India 설정)를 확인하세요
    - 날짜 필터가 최근 데이터를 제외하지 않는지 확인하세요
 
-<div id="support">
-  ## 지원
-</div>
+## 지원 {#support}
 
 webhook 전송과 관련해 질문이 있거나 문제가 발생한 경우:
 
@@ -664,9 +590,7 @@ webhook 전송과 관련해 질문이 있거나 문제가 발생한 경우:
 - Benzinga 담당자에게 문의하세요
 - 통합 팀과 함께 webhook 구성을 검토하세요
 
-<div id="version-history">
-  ## 버전 이력
-</div>
+## 버전 이력 {#version-history}
 
 - **v1.0.0**: 초기 데이터 Webhook 서비스 출시
 - **현재**: 필터링, 변환 및 재시도 메커니즘 강화

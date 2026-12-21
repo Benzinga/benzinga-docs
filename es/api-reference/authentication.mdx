@@ -11,166 +11,154 @@ La API de Benzinga usa **claves de API (API Keys)** para autenticar las solicitu
 
 Puedes ver y administrar tu clave de API en la [Consola para desarrolladores de Benzinga](https://www.benzinga.com/apis/licensing/register).
 
-<div id="authentication-methods">
-  ## Métodos de autenticación
-</div>
+## Métodos de autenticación {#authentication-methods}
 
-La API de Benzinga admite dos métodos de autenticación. Recomendamos encarecidamente utilizar el método de **encabezado HTTP** para aplicaciones en producción, ya que es más seguro y evita que tu clave de API aparezca en los logs de URL.
+La API de Benzinga admite dos formas de enviar tu clave de API. Recomendamos el método de **encabezado HTTP** para aplicaciones en producción, ya que mantiene tu clave fuera de las URL y de los logs del servidor.
 
-<div id="1-http-header-recommended">
-  ### 1. Encabezado HTTP (Recomendado)
-</div>
+### Encabezado HTTP (recomendado) {#http-header-recommended}
 
-Para autenticar mediante el encabezado, incluye el encabezado `Authorization` con el valor `token <YOUR_API_KEY>`.
+Envía tu clave como valor del encabezado `Authorization`. Envía únicamente la clave, sin ningún prefijo como `token` o `Bearer`.
 
 ```http
-Authorization: token <YOUR_API_KEY>
+GET /api/v2/news?pageSize=1 HTTP/1.1
+Host: api.benzinga.com
+Authorization: <YOUR_API_KEY>
+Accept: application/json
 ```
 
+<Warning>
+  No añadas ningún prefijo al valor del encabezado. `Authorization: token <YOUR_API_KEY>` y `Authorization: Bearer <YOUR_API_KEY>` se rechazan con un `401`, aunque también envíes un parámetro de consulta `token` válido.
+</Warning>
 
-<div id="2-query-parameter">
-  ### 2. Parámetro de consulta
-</div>
+### Parámetro de consulta {#query-parameter}
 
-Para pruebas rápidas o cuando no sea posible modificar los encabezados, puedes pasar tu clave de API como un parámetro de consulta llamado `token`.
+Para pruebas rápidas o cuando no puedas configurar encabezados, pasa tu clave en un parámetro de consulta llamado `token`.
 
 ```http
-https://api.benzinga.com/api/v2/news?token=<YOUR_API_KEY>
+https://api.benzinga.com/api/v2/news?pageSize=1&token=<YOUR_API_KEY>
 ```
 
-
-<div id="code-examples">
-  ## Ejemplos de código
-</div>
-
-A continuación se muestran ejemplos listos para producción para conectarse a la API de Benzinga en lenguajes de uso común.
+## Ejemplos de código {#code-examples}
 
 <CodeGroup>
+  ```bash cURL
+  # Recomendado: autenticación mediante encabezados
+  curl 'https://api.benzinga.com/api/v2/news?pageSize=1' \
+    -H 'Authorization: YOUR_API_KEY' \
+    -H 'Accept: application/json'
 
-```bash cURL
-# Recomendado: Autenticación mediante encabezados
-curl -L 'https://api.benzinga.com/api/v2/news?pageSize=1' \
--H 'Authorization: token YOUR_API_KEY' \
--H 'Accept: application/json'
+  # Alternativa: parámetro de consulta
+  curl 'https://api.benzinga.com/api/v2/news?pageSize=1&token=YOUR_API_KEY' \
+    -H 'Accept: application/json'
+  ```
 
-# Alternativa: Parámetro de consulta
-curl -L 'https://api.benzinga.com/api/v2/news?pageSize=1&token=YOUR_API_KEY'
-```
+  ```python Python
+  import requests
 
+  API_KEY = "YOUR_API_KEY"
+  url = "https://api.benzinga.com/api/v2/news"
 
-```python Python
-import requests
+  # Recomendado: autenticación mediante encabezados
+  headers = {
+      "Authorization": API_KEY,
+      "Accept": "application/json",
+  }
 
-url = "https://api.benzinga.com/api/v2/news"
+  params = {
+      "pageSize": 1,
+  }
 
-# Recomendado: Autenticación mediante encabezados
-headers = {
-    "Authorization": "token YOUR_API_KEY",
-    "Accept": "application/json"
-}
+  try:
+      response = requests.get(url, headers=headers, params=params)
+      response.raise_for_status()  # Lanza un error detallado para respuestas 4xx/5xx
+      data = response.json()
+      print(data)
+  except requests.exceptions.RequestException as e:
+      print(f"Error al obtener datos: {e}")
+  ```
 
-params = {
-    "pageSize": 1
-}
+  ```javascript Node.js
+  const axios = require('axios');
 
-try:
-    response = requests.get(url, headers=headers, params=params)
-    response.raise_for_status() # Lanza un error detallado para respuestas 4xx/5xx
-    data = response.json()
-    print(data)
-except requests.exceptions.RequestException as e:
-    print(f"Error al obtener datos: {e}")
-```
+  const apiKey = 'YOUR_API_KEY';
+  const url = 'https://api.benzinga.com/api/v2/news';
 
+  async function getNews() {
+    try {
+      const response = await axios.get(url, {
+        headers: {
+          'Authorization': apiKey,
+          'Accept': 'application/json'
+        },
+        params: {
+          pageSize: 1
+        }
+      });
 
-```javascript Node.js
-const axios = require('axios');
-
-const url = 'https://api.benzinga.com/api/v2/news';
-const apiKey = 'YOUR_API_KEY';
-
-async function getNews() {
-  try {
-    const response = await axios.get(url, {
-      headers: {
-        'Authorization': `token ${apiKey}`,
-        'Accept': 'application/json'
-      },
-      params: {
-        pageSize: 1
+      console.log(response.data);
+    } catch (error) {
+      if (error.response) {
+        // La solicitud se realizó y el servidor respondió con un código de estado
+        // que está fuera del rango de 2xx
+        console.error('Error Status:', error.response.status);
+        console.error('Error Data:', error.response.data);
+      } else {
+        console.error('Error Message:', error.message);
       }
-    });
-    
-    console.log(response.data);
-  } catch (error) {
-    if (error.response) {
-      // La solicitud se realizó y el servidor respondió con un código de estado
-      // que está fuera del rango de 2xx
-      console.error('Error Status:', error.response.status);
-      console.error('Error Data:', error.response.data);
-    } else {
-      console.error('Error Message:', error.message);
     }
   }
-}
 
-getNews();
-```
+  getNews();
+  ```
 
+  ```go Go
+  package main
 
-```go Go
-package main
+  import (
+  	"fmt"
+  	"io"
+  	"net/http"
+  )
 
-import (
-	"fmt"
-	"io/ioutil"
-	"net/http"
-)
+  func main() {
+  	url := "https://api.benzinga.com/api/v2/news?pageSize=1"
 
-func main() {
-	url := "https://api.benzinga.com/api/v2/news?pageSize=1"
-	apiKey := "YOUR_API_KEY"
+  	req, err := http.NewRequest("GET", url, nil)
+  	if err != nil {
+  		panic(err)
+  	}
 
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		panic(err)
-	}
+  	req.Header.Add("Authorization", "YOUR_API_KEY")
+  	req.Header.Add("Accept", "application/json")
 
-	// Recomendado: Autenticación mediante encabezados
-	req.Header.Add("Authorization", fmt.Sprintf("token %s", apiKey))
-	req.Header.Add("Accept", "application/json")
+  	client := &http.Client{}
+  	resp, err := client.Do(req)
+  	if err != nil {
+  		panic(err)
+  	}
+  	defer resp.Body.Close()
 
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		panic(err)
-	}
-	defer resp.Body.Close()
+  	if resp.StatusCode >= 400 {
+  		fmt.Printf("Error: Código de estado %d\n", resp.StatusCode)
+  		return
+  	}
 
-	if resp.StatusCode >= 400 {
-		fmt.Printf("Error: Código de estado %d\n", resp.StatusCode)
-		return
-	}
+  	body, err := io.ReadAll(resp.Body)
+  	if err != nil {
+  		panic(err)
+  	}
 
-	body, err := ioutil.ReadAll(resp.Body)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(string(body))
-}
-```
-
+  	fmt.Println(string(body))
+  }
+  ```
 </CodeGroup>
 
-<div id="troubleshooting">
-  ## Solución de problemas
-</div>
+## Solución de problemas {#troubleshooting}
 
-Errores de autenticación comunes y cómo resolverlos.
+Errores de autenticación habituales y cómo resolverlos. El cuerpo exacto de la respuesta depende de la API a la que llame; consulte [Errores](./errors) para más información.
 
-| Código de estado | Mensaje        | Posible causa           | Solución                                                                                                                             |
-| :---------- | :------------- | :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| **401**     | `Unauthorized` | Clave de API no válida          | Verifica que tu clave de API sea correcta y que no haya sido regenerada. Asegúrate de que no se hayan copiado espacios adicionales.                                    |
-| **401**     | `Unauthorized` | Falta la clave de API          | Asegúrate de que el encabezado `Authorization` esté formateado correctamente como `token &lt;KEY&gt;` o de que el parámetro `token` esté presente.                         |
-| **403**     | `Forbidden`    | Permisos insuficientes | Tu clave de API es válida, pero tu plan no incluye acceso al endpoint solicitado. Ponte en contacto con el equipo de ventas o de soporte para actualizar tu plan. |
+| Código de estado | Ejemplo de cuerpo de respuesta                                                        | Causa posible                                                | Solución                                                                                                                                                                                                                                                                                     |
+| :--------------- | :------------------------------------------------------------------------------------ | :----------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **401**          | `["Access denied for user 0 \"anonymous\""]`                                          | Clave de API ausente, no válida o con formato incorrecto     | Compruebe que la clave sea correcta, que no se haya regenerado y que no contenga espacios adicionales. Si utiliza el encabezado, envíe solo la clave (`Authorization: <KEY>`), sin el prefijo `token` ni `Bearer`. En caso contrario, asegúrese de incluir el parámetro de consulta `token`. |
+| **401**          | `{"ok":false,"errors":[{"code":"auth_failed","value":"authentication failed", ...}]}` | Falta la clave o no es válida, o su plan no incluye esta API | Algunas API (por ejemplo, Fundamentos, Barras y Cotización diferida) devuelven `401` tanto para una clave no válida como para una clave válida sin acceso a esa API. Si su clave funciona en otros endpoints, póngase en contacto con ventas o soporte para solicitar acceso.                |
+| **403**          | `["Unauthorized for Route"]`                                                          | Permisos insuficientes                                       | Su clave de API es válida, pero su plan no incluye acceso al endpoint solicitado. Póngase en contacto con ventas o soporte para ampliar su plan.                                                                                                                                             |

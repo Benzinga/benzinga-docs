@@ -1,0 +1,188 @@
+---
+title: "ロゴのキャッシュと更新"
+description: "ロゴファイルのコピーを手元に保持し、前回の同期以降に変更されたロゴのみをダウンロードします。"
+---
+
+多数の証券のロゴを表示する場合は、ロゴファイルのコピーを自社側で保持し、[ロゴの一括同期](/ja/api-reference/logos-api/get-logos-sync)エンドポイントで更新してください。初回に全件をダウンロードした後は、更新のたびにセット全体ではなく、変更されたロゴのみがダウンロードされます。
+
+## リンクではなくファイルを保存する {#save-the-files-not-the-links}
+
+各ロゴの `fields` に含まれるリンクは、API から返されてから 24 時間後に無効になります。ファイルをダウンロードし、自社のストレージから配信してください。リンク自体は保存しないでください。
+
+* ページを受信したら、速やかにファイルをダウンロードしてください。レスポンスに含まれるリンクはすべて、そのレスポンスの返却から 24 時間後に失効します。
+* 各リンクは返された形のまま使用してください。リンクの形式は変更される可能性があるため、リンクを独自に組み立てたり、リンクから値を抽出したりしないでください。
+* ロゴの有効なリンクを再取得するには、API に改めてリクエストしてください。
+
+## 同期パラメーター {#sync-parameters}
+
+| パラメーター          | 値                                                                  |
+| --------------- | ------------------------------------------------------------------ |
+| `fields`        | 保存するロゴの種類。例：`logo_light,logo_dark`。                                |
+| `pagesize`      | 最大値の `1000`。                                                       |
+| `page`          | ページ番号。最初のページは `0` です。                                              |
+| `updated_since` | 差分更新時のみ。秒単位 (UTC) のUnixタイムスタンプ。例：`1797379200`。この時刻以降に更新されたロゴを返します。 |
+
+結果は更新日時の新しい順に並びます。ロゴが1件も返されないページに達するまで、ページ `0`、`1`、`2` と順にリクエストしてください。ロゴの件数が `pagesize` に満たないページが返されても、そこで停止しないでください。最後のページより前でも、件数が少ないページが返されることがあります。
+
+毎回の実行で、`fields`、`scale`、`composite_radius`、`require_cik` には同じ値を送信してください。これらを変更した場合は、フルリフレッシュを実行してください。差分更新では変更のあったロゴのみが返されるため、保存済みのロゴは古い設定のまま残ってしまいます。
+
+## コピーのキーを選択する {#choose-a-key-for-your-copy}
+
+各ロゴには `securities` 配列が含まれています。ファイルは、ISIN (国際証券識別番号) 、CIK、FIGI など、お使いのシステムで使用している証券識別子をキーとして保存してください。1 つのロゴが複数の証券に対応する場合があります (同じ企業が複数の取引所に上場している場合など) 。その場合は、それぞれの識別子をキーとしてファイルを保存してください。2 つのロゴに同じ証券が含まれている場合は、`updated` の時刻が新しい方を保持してください。結果は新しい順に返されるため、最初に受信したロゴがこれに当たります。
+
+ロゴの `id` はキーとして使用しないでください。ロゴは更新時に新しい `id` が割り当てられることがあり、古い `id` はそれ以降返されません。
+
+## 推奨スケジュール {#recommended-schedule}
+
+| 頻度      | 実行する処理                           | 理由                                               |
+| ------- | -------------------------------- | ------------------------------------------------ |
+| 初回に 1 回 | [フルリフレッシュ](#full-refresh)        | ローカルコピーを作成します。                                   |
+| 毎日      | [更新](#update-changed-logos-only) | 変更されたロゴのみをダウンロードします。1 時間ごとなど、より高い頻度で実行してもかまいません。 |
+| 毎週      | [フルリフレッシュ](#full-refresh)        | Benzinga で削除されたロゴを削除します。更新では削除されたロゴは通知されません。     |
+
+## フルリフレッシュ {#full-refresh}
+
+<Steps>
+  <Step title="開始時刻を記録する">
+    現在時刻をUnixタイムスタンプで記録します。
+  </Step>
+
+  <Step title="すべてのロゴをダウンロードする">
+    `updated_since` を指定せずに、ページ `0` から順に、ロゴが返されなくなるまでページをリクエストします。各ロゴについて `fields` 内の各ファイルをダウンロードし、`securities` 内のすべての証券に対して保存します。既存のファイルは上書きします。
+  </Step>
+
+  <Step title="リフレッシュ中の変更を取得する">
+    `updated_since` に開始時刻の1時間前を設定して再度ページをリクエストし、取得したロゴを同じ方法で保存します。結果をページングしている間に変更されたロゴは、読み込み済みのページに移動する場合があります。このパスで、そうしたロゴを取得できます。
+  </Step>
+
+  <Step title="削除されたロゴを削除する">
+    ステップ2と3のいずれにも含まれなかったすべての証券について、保存済みのファイルを削除します。これらの証券のロゴは、Benzingaから提供されなくなっています。
+  </Step>
+
+  <Step title="最終同期時刻を保存する">
+    ステップ1の開始時刻を最終同期時刻として保存します。
+  </Step>
+</Steps>
+
+## 更新：変更されたロゴのみ {#update-changed-logos-only}
+
+<Steps>
+  <Step title="開始時刻を記録する">
+    現在時刻をUnixタイムスタンプとして記録します。
+  </Step>
+
+  <Step title="変更されたロゴをダウンロードする">
+    `updated_since` に最終同期時刻の1時間前を設定し、ページ `0` から順に、ロゴが返されないページに達するまでリクエストします。1時間重複させることで、お使いの環境の時計とBenzingaの時計とのずれを吸収できます。
+  </Step>
+
+  <Step title="ファイルを置き換える">
+    各ロゴについて、`fields` 内の各ファイルをダウンロードし、`securities` 内のすべての証券について保存済みのファイルを置き換えます。リクエストしたタイプがロゴの `fields` に含まれていない場合、そのロゴにはそのタイプの画像が存在しないため、保存済みのコピーがあれば削除してください。
+  </Step>
+
+  <Step title="最終同期時刻を保存する">
+    すべてのページの取得に成功したら、ステップ1で記録した開始時刻を最終同期時刻として保存します。更新に失敗した場合は値を変更しないでください。これにより、次回の実行時に同じ期間が再度対象となります。
+  </Step>
+</Steps>
+
+更新では、画像が変更されていないロゴが返されることがあります。具体的には、1時間の重複期間に含まれるロゴや、`securities` のみが変更されたロゴです。同じ画像を再度保存しても問題はありません。
+
+## 削除されたロゴ {#removed-logos}
+
+Benzinga がロゴを削除すると、sync エンドポイントはそのロゴを返さなくなります。更新データには、ロゴの削除を示すフィールドはありません。削除を検出するにはフルリフレッシュを実行します。[フルリフレッシュ](#full-refresh)のステップ 4 と同様に、返されなかったすべての証券について保存済みのファイルを削除してください。フルリフレッシュを週 1 回実行している場合、削除されたロゴがローカルのコピーに残るのは最長で 1 週間です。
+
+証券が別のロゴに切り替わった場合は、次回の更新でその証券を `securities` に含んだ新しいロゴが返されます。通常どおりファイルを置き換えてください。
+
+## 例 {#example}
+
+このPythonスクリプトは、ライト版とダーク版のロゴを `logos/` フォルダーに保存・同期します。ロゴはISIN (国際証券識別番号) ごとのサブフォルダーに格納されます。`python sync_logos.py full` は初回に1回実行し、以降は週に1回実行してください。`python sync_logos.py update` は毎日実行します。
+
+```python sync_logos.py
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+API_URL = "https://api.benzinga.com/api/v2.1/logos/sync"
+TOKEN = os.environ["BENZINGA_API_KEY"]
+FIELDS = ["logo_light", "logo_dark"]
+KEY = "isin"  # キーとして使用する証券識別子（"isin"、"cik"、"figi" など）
+ROOT = Path("logos")
+STATE = ROOT / "last_sync.json"
+OVERLAP = 3600  # 1時間（秒単位）
+
+http = requests.Session()
+
+
+def pages(updated_since=None):
+    """Yield every logo, page by page, until a page returns no logos."""
+    page = 0
+    while True:
+        params = {"token": TOKEN, "fields": ",".join(FIELDS), "pagesize": 1000, "page": page}
+        if updated_since is not None:
+            params["updated_since"] = updated_since
+        resp = http.get(API_URL, params=params, timeout=60)
+        resp.raise_for_status()
+        logos = resp.json().get("data") or []
+        if not logos:
+            return
+        yield from logos
+        page += 1
+
+
+def download(url):
+    resp = http.get(url, timeout=60)
+    resp.raise_for_status()
+    return resp.content
+
+
+def save_all(logos):
+    """Save each logo's files under its securities. Return the keys saved."""
+    saved = set()
+    for logo in logos:
+        # 新しい順に処理するため、今回の処理で保存済みのキーには、すでにより新しいロゴが保存されている
+        keys = {s[KEY] for s in logo.get("securities") or [] if s.get(KEY)} - saved
+        if not keys:
+            continue
+        for field in FIELDS:
+            url = (logo.get("fields") or {}).get(field)
+            image = download(url) if url else None
+            ext = "svg" if "_vector_" in field else "png"
+            for key in keys:
+                path = ROOT / key / f"{field}.{ext}"
+                if image is None:
+                    path.unlink(missing_ok=True)  # このロゴにはこの種類の画像がない
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(image)
+        saved |= keys
+    return saved
+
+
+def full_refresh():
+    ROOT.mkdir(exist_ok=True)
+    started = int(time.time())
+    seen = save_all(pages())
+    seen |= save_all(pages(updated_since=started - OVERLAP))
+    for folder in ROOT.iterdir():
+        if folder.is_dir() and folder.name not in seen:
+            shutil.rmtree(folder)  # Benzinga がこのロゴを削除済み
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+def update():
+    started = int(time.time())
+    last_sync = json.loads(STATE.read_text())["last_sync"]
+    save_all(pages(updated_since=last_sync - OVERLAP))
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["full"]:
+        full_refresh()
+    else:
+        update()
+```

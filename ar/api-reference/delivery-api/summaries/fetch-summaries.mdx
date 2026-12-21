@@ -1,5 +1,5 @@
 ---
-title: "جلب ملخصات النصوص"
+title: "جلب ملخصات النصوص المفرّغة"
 openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/summaries
 ---
 
@@ -34,61 +34,9 @@ openapi: /ar/openapi/delivery_api.spec.yml GET /api/v1/transcripts/summaries
     "pagination": {
       "hits": 16110,
       "page": 1,
-      "page_count": 1611,
+      "page_count": 8055,
       "page_size": 2
     }
-  }
-  ```
-
-  ```json Response (400 Bad Request)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "bad_request",
-        "id": "invalid_parameter",
-        "value": "معامل search_keys_type غير صالح"
-      }
-    ]
-  }
-  ```
-
-  ```json Response (401 Unauthorized)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "auth_failed",
-        "id": "unauthorized",
-        "value": "رمز الوصول غير صالح أو مفقود"
-      }
-    ]
-  }
-  ```
-
-  ```json Response (404 Not Found)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "no_data_found",
-        "id": "not_found",
-        "value": "لم يتم العثور على شعارات للمفتاح المحدد"
-      }
-    ]
-  }
-  ```
-
-  ```json Response (500 Internal Server Error)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "internal_server_error",
-        "id": "server_error",
-        "value": "حدث خطأ غير متوقع أثناء معالجة الطلب"
-      }
-    ]
   }
   ```
 </ResponseExample>

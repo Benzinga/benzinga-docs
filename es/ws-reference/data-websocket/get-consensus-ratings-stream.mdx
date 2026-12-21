@@ -4,15 +4,11 @@ description: "Calificaciones de consenso y precios objetivo agregados en tiempo 
 asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Suscríbase a calificaciones de consenso en tiempo real que consolidan múltiples opiniones de analistas en calificaciones unificadas y precios objetivo. Supervise el sentimiento general del mercado y los cambios en el consenso de los analistas.
 
-<div id="key-features">
-  ### Características clave
-</div>
+### Características clave {#key-features}
 
 - **Consenso agregado**: Vista combinada de todas las calificaciones de analistas para un valor
 - **Consenso de precio objetivo**: Objetivos de precio promedio, máximo y mínimo
@@ -20,9 +16,7 @@ Suscríbase a calificaciones de consenso en tiempo real que consolidan múltiple
 - **Número de analistas**: Seguimiento del número total de analistas y de los analistas únicos que cubren el valor
 - **Agregación flexible**: Visualización como recuentos o porcentajes
 
-<div id="use-cases">
-  ### Casos de uso
-</div>
+### Casos de uso {#use-cases}
 
 - Crear paneles y widgets de recomendaciones de consenso
 - Hacer seguimiento de cambios generales en el sentimiento de los analistas
@@ -30,24 +24,18 @@ Suscríbase a calificaciones de consenso en tiempo real que consolidan múltiple
 - Monitorizar rangos de precio objetivo (alto, bajo, promedio)
 - Identificar valores con un consenso en mejora o deterioro
 
-<div id="quick-start">
-  ## Inicio rápido
-</div>
+## Inicio rápido {#quick-start}
 
 Usa la herramienta interactiva de prueba de WebSocket de arriba para conectarte y probar el flujo en tiempo real.
 
-<div id="connection-url">
-  ### URL de conexión
-</div>
+### URL de conexión {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### Parámetros de consulta
-</div>
+### Parámetros de consulta {#query-parameters}
 
 | Parámetro | Obligatorio | Descripción |
 |-----------|-------------|-------------|
@@ -57,9 +45,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `simplify` | No | Simplifica las calificaciones a Buy, Hold, Sell |
 | `aggregate_type` | No | Tipo de agregación: `number` o `percentage` |
 
-<div id="message-example">
-  ## Ejemplo de mensaje
-</div>
+## Ejemplo de mensaje {#message-example}
 
 ```json
 {
@@ -88,9 +74,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="consensus-ratings">
-  ### Calificaciones de consenso
-</div>
+### Calificaciones de consenso {#consensus-ratings}
 
 | Calificación | Valor numérico | Descripción |
 |-------------|----------------|-------------|
@@ -100,9 +84,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `SELL` | 2.0 - 2.9 | Consenso bajista |
 | `STRONG_SELL` | 1.0 - 1.9 | Consenso muy bajista |
 
-<div id="key-metrics">
-  ### Métricas clave
-</div>
+### Métricas clave {#key-metrics}
 
 | Campo | Descripción |
 |-------|-------------|
@@ -114,18 +96,14 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `total_analyst_count` | Número total de calificaciones |
 | `unique_analyst_count` | Número de analistas distintos |
 
-<div id="interactive-commands">
-  ## Comandos interactivos
-</div>
+## Comandos interactivos {#interactive-commands}
 
 | Comando | Descripción |
 |---------|-------------|
 | `ping` | Mantener la conexión activa (responde con `pong`) |
 | `replay` | Reproducir hasta los últimos 100 mensajes almacenados en caché |
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Mejores prácticas {#best-practices}
 
 - **Cambios en el consenso**: Supervisa los cambios en `consensus_rating_val` a lo largo del tiempo
 - **Rango de precio objetivo**: Compara el precio actual con los objetivos máximo y mínimo para obtener contexto de valoración

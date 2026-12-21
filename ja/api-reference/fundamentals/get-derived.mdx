@@ -4,10 +4,42 @@ openapi: /ja/openapi/data-api-proxy.spec.yml GET /api/v3/fundamentals/derived
 ---
 
 <ResponseExample>
-```json レスポンス (200 OK)
-{
-  "ok": "true",
-  "data": []
-}
-```
+  ```json レスポンス (200 OK)
+  {
+    "ok": "true",
+    "data": []
+  }
+  ```
+
+  ```json レスポンス (400 Bad Request)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "FmpmaiyzQXn2h9gLRFeX5E",
+        "code": "bad_request",
+        "value": "param validation failed: Key: 'bzFundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      }
+    ]
+  }
+  ```
+
+  ```json レスポンス (401 Unauthorized)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "BfsjZT8qXJo45aX8JStmqf",
+        "code": "auth_failed",
+        "value": "authentication failed"
+      }
+    ]
+  }
+  ```
+
+  ```json レスポンス (500 Internal Server Error)
+  [
+    "Received unexpected response 500 from external service"
+  ]
+  ```
 </ResponseExample>

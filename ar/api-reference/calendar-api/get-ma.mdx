@@ -4,69 +4,45 @@ openapi: /ar/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/ma
 ---
 
 <ResponseExample>
-```json استجابة (200 OK)
-{
-  "ma": [
-    {
-      "acquirer_cusip": "233377407",
-      "acquirer_exchange": "NASDAQ",
-      "acquirer_isin": "US2333774071",
-      "acquirer_name": "DXP Enterprises",
-      "acquirer_ticker": "DXPE",
-      "currency": "USD",
-      "date": "2026-01-05",
-      "date_completed": "2026-01-05",
-      "date_expected": "",
-      "deal_payment_type": "",
-      "deal_size": "",
-      "deal_status": "Completed",
-      "deal_terms_extra": "لن يتم الإفصاح عن شروط الصفقة.",
-      "deal_type": "Acquisition",
-      "id": "695bc1b183cac20001bec44e",
-      "importance": 2,
-      "notes": "",
-      "target_exchange": "",
-      "target_name": "PREMIERflow, LLC",
-      "target_ticker": "",
-      "updated": 1767621689
-    }
-  ]
-}
-```
-```json استجابة (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "رمز الوصول للمصادقة غير صالح أو مفقود"
-    }
-  ]
-}
-```
-```json استجابة (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "لم يتم العثور على بيانات للمعلمات المحددة"
-    }
-  ]
-}
-```
-```json استجابة (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "حدث خطأ غير متوقع أثناء معالجة طلبك"
-    }
-  ]
-}
-```
+  ```json استجابة (200 OK)
+  {
+    "ma": [
+      {
+        "acquirer_cusip": "233377407",
+        "acquirer_exchange": "NASDAQ",
+        "acquirer_isin": "US2333774071",
+        "acquirer_name": "DXP Enterprises",
+        "acquirer_ticker": "DXPE",
+        "currency": "USD",
+        "date": "2026-01-05",
+        "date_completed": "2026-01-05",
+        "date_expected": "",
+        "deal_payment_type": "",
+        "deal_size": "",
+        "deal_status": "Completed",
+        "deal_terms_extra": "لن يتم الإفصاح عن شروط الصفقة.",
+        "deal_type": "Acquisition",
+        "id": "695bc1b183cac20001bec44e",
+        "importance": 2,
+        "notes": "",
+        "target_exchange": "",
+        "target_name": "PREMIERflow, LLC",
+        "target_ticker": "",
+        "updated": 1767621689
+      }
+    ]
+  }
+  ```
+
+  ```text استجابة (400 Bad Request)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json استجابة (401 Unauthorized)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json استجابة (200 OK، بلا نتائج)
+  []
+  ```
 </ResponseExample>
