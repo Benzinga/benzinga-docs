@@ -9,18 +9,14 @@ icon: "golang"
   Ver código fuente y contribuir
 </Card>
 
-<div id="features">
-  ## Características
-</div>
+## Características {#features}
 
 * Probado con Go 1.13 o superior
 * Implementación de alto rendimiento
 * Sin dependencias externas
 * Utiliza la biblioteca `context` de Go para la cancelación
 
-<div id="installation">
-  ## Instalación
-</div>
+## Instalación {#installation}
 
 Instala la biblioteca y el cliente de ejemplo:
 
@@ -30,9 +26,7 @@ go install github.com/Benzinga/go-bztcp/cmd/bztcp@latest
 
 El binario `bztcp` se instalará en `$GOPATH/bin`.
 
-<div id="quick-start">
-  ## Inicio rápido
-</div>
+## Inicio rápido {#quick-start}
 
 Prueba el cliente con el ejecutable incluido:
 
@@ -40,9 +34,7 @@ Prueba el cliente con el ejecutable incluido:
 bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 ```
 
-<div id="command-line-options">
-  ### Opciones de línea de comandos
-</div>
+### Opciones de línea de comandos {#command-line-options}
 
 | Opción  | Descripción                          |
 | ------- | ------------------------------------ |
@@ -59,13 +51,9 @@ Connected. Waiting for events.
 {"id":49917328,"title":"Alphabet Option Alert..."}
 ```
 
-<div id="library-usage">
-  ## Uso de la librería
-</div>
+## Uso de la librería {#library-usage}
 
-<div id="core-functions">
-  ### Funciones principales
-</div>
+### Funciones principales {#core-functions}
 
 La biblioteca expone dos funciones principales:
 
@@ -74,9 +62,7 @@ La biblioteca expone dos funciones principales:
 | `bztcp.Dial(addr, user, key)` | Establece una conexión con el servidor TCP |
 | `Conn.Stream(ctx, callback)` | Inicia la transmisión de mensajes con un callback |
 
-<div id="basic-example">
-  ### Ejemplo básico
-</div>
+### Ejemplo básico {#basic-example}
 
 ```go
 package main
@@ -106,13 +92,9 @@ func main() {
 }
 ```
 
-<div id="advanced-usage">
-  ## Uso avanzado
-</div>
+## Uso avanzado {#advanced-usage}
 
-<div id="context-based-cancellation">
-  ### Cancelación basada en contexto
-</div>
+### Cancelación basada en contexto {#context-based-cancellation}
 
 Use el contexto de Go para un cierre ordenado:
 
@@ -160,9 +142,7 @@ func main() {
 }
 ```
 
-<div id="processing-stream-data">
-  ### Procesamiento de datos del stream
-</div>
+### Procesamiento de datos del stream {#processing-stream-data}
 
 La estructura `StreamData` contiene el mensaje ya analizado:
 
@@ -185,9 +165,7 @@ conn.Stream(ctx, func(stream bztcp.StreamData) {
 })
 ```
 
-<div id="error-handling">
-  ### Gestión de errores
-</div>
+### Gestión de errores {#error-handling}
 
 ```go
 conn, err := bztcp.Dial("tcp-v1.benzinga.io:11337", "USER", "KEY")
@@ -208,9 +186,7 @@ if err != nil {
 }
 ```
 
-<div id="complete-example">
-  ## Ejemplo completo
-</div>
+## Ejemplo completo {#complete-example}
 
 ```go
 package main
@@ -266,16 +242,12 @@ func main() {
 }
 ```
 
-<div id="requirements">
-  ## Requisitos
-</div>
+## Requisitos {#requirements}
 
 * Go 1.13 o posterior (usa el paquete context, requiere Go 1.8 o superior)
 * Acceso de red a `tcp-v1.benzinga.io:11337`
 
-<div id="see-also">
-  ## Consulta también
-</div>
+## Consulta también {#see-also}
 
 * [Guía de conexión](/es/tcp-reference/connection) - Detalles del servidor y autenticación
 * [Formato de mensajes](/es/tcp-reference/message-format) - Referencia de la estructura JSON

@@ -13,73 +13,103 @@ Benzinga API는 API 요청의 성공 또는 실패를 나타내기 위해 표준
     요청이 성공했는지 판단할 때 항상 먼저 **HTTP 상태 코드**를 확인하십시오. 응답 본문 형식은 API 엔드포인트마다 달라질 수 있으므로, 응답 본문만으로 판단하지 마십시오.
 </Tip>
 
-<div id="http-status-codes">
-  ## HTTP 상태 코드
-</div>
+## HTTP 상태 코드 {#http-status-codes}
 
 다음 표는 발생할 수 있는 표준 상태 코드를 나열합니다.
 
-| Code | Status | Description |
-| :--- | :--- | :--- |
-| **200** | `OK` | 요청이 성공했습니다. |
-| **400** | `Bad Request` | 요청이 허용되지 않는 형식입니다. 주로 누락되었거나 올바르지 않은 파라미터 때문입니다. |
-| **401** | `Unauthorized` | 유효한 API Key가 제공되지 않았습니다. `Authorization` 헤더 또는 `token` 파라미터를 확인하세요. |
-| **402** | `Request Failed` | 파라미터는 유효하지만 비즈니스 로직상의 이유로 요청이 실패했습니다. |
-| **403** | `Forbidden` | API Key는 유효하지만 이 리소스에 접근할 권한이 없습니다. |
-| **404** | `Not Found` | 요청한 리소스(예: ID, endpoint)가 존재하지 않습니다. |
-| **429** | `Too Many Requests` | 할당된 rate limit(요청 한도)를 초과했습니다. |
-| **500** | `Internal Server Error` | Benzinga 서버에서 문제가 발생했습니다. 이런 오류는 드물게 발생합니다. |
-| **503** | `Service Unavailable` | 서비스가 일시적으로 사용 불가능합니다 (예: 유지보수). |
+| Code    | Status                  | Description                                                                                                                                               |
+| :------ | :---------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **200** | `OK`                    | 요청이 성공했습니다.                                                                                                                                               |
+| **400** | `Bad Request`           | 요청이 허용되지 않는 형식입니다. 주로 누락되었거나 올바르지 않은 파라미터 때문입니다.                                                                                                          |
+| **401** | `Unauthorized`          | 유효한 API Key가 제공되지 않았습니다. `Authorization` 헤더 또는 `token` 파라미터를 확인하세요. 일부 API(예: 기초 재무 지표, 봉, 지연 시세)는 키가 유효하더라도 사용 중인 플랜에 해당 API가 포함되지 않은 경우에도 `401`을 반환합니다. |
+| **402** | `Request Failed`        | 파라미터는 유효하지만 비즈니스 로직상의 이유로 요청이 실패했습니다.                                                                                                                     |
+| **403** | `Forbidden`             | API Key는 유효하지만 이 리소스에 접근할 권한이 없습니다.                                                                                                                       |
+| **404** | `Not Found`             | 요청한 리소스(예: ID, 엔드포인트)가 존재하지 않습니다. 일치하는 레코드가 없는 쿼리는 일반적으로 `404`가 아니라 빈 배열(`[]`)과 함께 `200`을 반환합니다.                                                       |
+| **429** | `Too Many Requests`     | 할당된 rate limit(요청 한도)를 초과했습니다.                                                                                                                            |
+| **500** | `Internal Server Error` | Benzinga 서버에서 문제가 발생했습니다. 이런 오류는 드물게 발생합니다.                                                                                                               |
+| **503** | `Service Unavailable`   | 서비스가 일시적으로 사용 불가능합니다 (예: 유지보수).                                                                                                                           |
 
-<div id="error-response-bodies">
-  ## 오류 응답 본문
-</div>
+## 오류 응답 본문 {#error-response-bodies}
 
-HTTP 상태 코드는 오류의 주요 지표이지만, 응답 본문에는 디버깅에 도움이 되는 자세한 정보가 포함되는 경우가 많습니다. 이 본문의 형식은 호출하는 API에 따라 달라질 수 있습니다.
+HTTP 상태 코드는 오류의 주요 지표이지만, 응답 본문에는 디버깅에 도움이 되는 자세한 정보가 포함되는 경우가 많습니다. 이 본문의 형식은 호출하는 API에 따라 다르며, 항상 JSON 형식인 것은 아닙니다.
 
-<div id="format-1-simple-error-message">
-  ### 형식 1: 단순 오류 메시지
-</div>
+### 형식 1: 일반 텍스트 메시지 {#format-1-plain-text-message}
 
-많은 엔드포인트(예: News API)는 메시지 하나가 담긴 단순 `string` 또는 중첩 구조가 없는 JSON 객체를 반환합니다.
+News, Calendar, Signals API는 `400` 및 `500` 오류를 JSON이 아닌 일반 텍스트(`Content-Type: text/plain`)로 반환합니다. 이 메시지에는 문제가 된 파라미터에 대한 추가 정보가 포함되는 경우가 많습니다.
 
-```json
-"Invalid or Missing Query Parameters"
+```text
+Invalid or Missing Query Parameters: strconv.ParseInt: parsing "abc": invalid syntax
 ```
 
-또는
+```text
+Pagination not supported for result sets larger than 10000 (pageSize x page/offset), reduce query range.
+```
+
+```text
+Internal Error
+```
+
+`401` 및 `403` 응답의 경우 이 API들은 메시지 문자열 하나가 담긴 JSON 배열을 반환합니다:
+
+```json
+["Access denied for user 0 \"anonymous\""]
+```
+
+```json
+["Unauthorized for Route"]
+```
+
+<Note>
+  `accept: application/json` 헤더를 보내지 않으면 이 API들은 `401` 오류를 XML 형식으로 반환합니다. XML 구조는 API마다 다릅니다.
+
+  * News: `<error><message>Access denied for user 0 "anonymous"</message></error>`
+  * Calendar: `<?xml version="1.0" encoding="utf-8"?><result>Access denied for user 0 "anonymous"</result>`
+</Note>
+
+### 형식 2: 구조화된 오류 객체 {#format-2-structured-error-object}
+
+Logos, 전사록, Data API Proxy(기초 재무 지표, 봉, 지연 시세) 등 최신 API는 오류 목록을 담은 구조화된 객체를 반환합니다.
 
 ```json
 {
-  "message": "Invalid page size"
-}
-```
-
-
-<div id="format-2-structured-error-object">
-  ### 형식 2: 구조화된 오류 객체
-</div>
-
-Data API Proxy 및 Fundamentals와 같은 최신 API는 오류 목록을 담고 있는 구조화된 객체를 반환합니다.
-
-```json
-{
-  "data": null,
+  "ok": false,
   "errors": [
     {
-      "code": "database_query_error",
-      "id": "ERR_12345",
-      "value": "Unable to fetch data for symbol: INVALID"
+      "id": "whpXXmwywBH8hPNrsj6Cca",
+      "code": "bad_request",
+      "value": "given field 'mark' not supported"
     }
-  ],
-  "ok": false
+  ]
 }
 ```
 
+주요 `code` 값으로는 `bad_request`(400), `auth_failed`(401), `no_data_found`(404) 등이 있습니다.
 
-<div id="handling-errors-programmatically">
-  ### 프로그램적으로 오류 처리하기
-</div>
+### 형식 3: 오류 및 메시지 객체 {#format-3-error-and-message-object}
+
+`call_not_found`와 같은 전사록 전용 오류가 발생하면 전사록 API(`/api/v1/transcripts/*`)는 `error` 코드와 `message`가 담긴 객체를 반환합니다.
+
+```json
+{
+  "error": "call_not_found",
+  "message": "No call exists with this ID"
+}
+```
+
+### 게이트웨이 오류 {#gateway-errors}
+
+요청이 Benzinga 서비스에 도달하기 전에 API 게이트웨이에서 발생한 오류는 `message` 필드가 포함된 JSON 객체를 반환합니다. 예를 들어 존재하지 않는 경로를 요청하면 `404`가, 서비스를 이용할 수 없으면 `503`이 반환됩니다.
+
+```json
+{
+  "message": "no Route matched with those values",
+  "request_id": "53ed475c3bb69f0539b7e179e56e4a04"
+}
+```
+
+존재하지 않는 일부 경로(예: `/api/v2.1/calendar/fundamentals`)는 대신 일반 텍스트로 된 `404 page not found`를 반환합니다.
+
+### 프로그램적으로 오류 처리하기 {#handling-errors-programmatically}
 
 응답 본문의 형식이 다양할 수 있으므로, 다음과 같은 견고한 오류 처리 전략을 권장합니다:
 

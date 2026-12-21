@@ -4,9 +4,7 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 "
 ---
 
-<div id="message-structure">
-  ## Estructura del mensaje
-</div>
+## Estructura del mensaje {#message-structure}
 
 ```json
 {
@@ -24,9 +22,7 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 ```
 
 
-<div id="field-reference">
-  ## Referencia de campos
-</div>
+## Referencia de campos {#field-reference}
 
 | Field | Type | Description |
 |-------|------|-------------|
@@ -41,9 +37,7 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 | `status` | String | Estado de la publicación (normalmente "Published") |
 | `link` | String/null | URL del artículo completo en Benzinga (si está disponible) |
 
-<div id="ticker-object">
-  ### Objeto ticker
-</div>
+### Objeto ticker {#ticker-object}
 
 ```json
 {
@@ -60,13 +54,9 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 | `sentiment` | Integer | Indicador de sentimiento (0 = neutral)              |
 
 
-<div id="example-messages">
-  ## Ejemplos de mensajes
-</div>
+## Ejemplos de mensajes {#example-messages}
 
-<div id="option-alert">
-  ### Alerta de opciones
-</div>
+### Alerta de opciones {#option-alert}
 
 ```json
 {
@@ -84,9 +74,7 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 ```
 
 
-<div id="block-trade">
-  ### Operación en bloque
-</div>
+### Operación en bloque {#block-trade}
 
 ```json
 {
@@ -104,9 +92,7 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 ```
 
 
-<div id="press-release">
-  ### Comunicado de prensa
-</div>
+### Comunicado de prensa {#press-release}
 
 ```json
 {
@@ -124,9 +110,7 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 ```
 
 
-<div id="trading-halt">
-  ### Suspensión de la negociación
-</div>
+### Suspensión de la negociación {#trading-halt}
 
 ```json
 {
@@ -144,9 +128,7 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 ```
 
 
-<div id="analyst-rating">
-  ### Recomendación de analistas
-</div>
+### Recomendación de analistas {#analyst-rating}
 
 ```json
 {
@@ -164,9 +146,7 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 ```
 
 
-<div id="common-channels">
-  ## Canales habituales
-</div>
+## Canales habituales {#common-channels}
 
 | Canal | Descripción |
 |---------|-------------|
@@ -179,17 +159,13 @@ description: "Todos los mensajes del stream TCP de Benzinga se entregan como obj
 | `General` | Contenido general del mercado |
 | `Opinion` | Artículos de opinión y análisis |
 
-<div id="processing-tips">
-  ## Consejos de procesamiento
-</div>
+## Consejos de procesamiento {#processing-tips}
 
 <Tip>
 Los mensajes se entregan en formato JSON delimitado por saltos de línea. Cada línea contiene un objeto JSON completo.
 </Tip>
 
-<div id="best-practices">
-  ### Mejores prácticas
-</div>
+### Mejores prácticas {#best-practices}
 
 1. **Analiza cada línea**: Cada salto de línea representa un mensaje JSON completo
 2. **Gestiona el HTML en el `body`**: El campo `body` puede contener entidades y etiquetas HTML

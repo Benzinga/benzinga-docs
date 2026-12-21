@@ -9,18 +9,14 @@ icon: "python"
   ソースコードを閲覧し、開発に貢献する
 </Card>
 
-<div id="features">
-  ## 機能
-</div>
+## 機能 {#features}
 
 * Python 2.6 以降および Python 3 と互換性あり
 * 外部ライブラリへの依存なし
 * 大容量メッセージをサポート
 * 指数バックオフ付きの再試行ロジックを設定可能
 
-<div id="installation">
-  ## インストール
-</div>
+## インストール {#installation}
 
 `setup.py` を使ってライブラリをインストールします:
 
@@ -30,9 +26,7 @@ cd python-bztcp
 python setup.py install
 ```
 
-<div id="quick-start">
-  ## クイックスタート
-</div>
+## クイックスタート {#quick-start}
 
 組み込みのデモを使用してクライアントをテストします:
 
@@ -56,9 +50,7 @@ python setup.py install
   </Tab>
 </Tabs>
 
-<div id="basic-usage">
-  ## 基本的な使い方
-</div>
+## 基本的な使い方 {#basic-usage}
 
 `bztcp.client.Client` クラスが接続とストリーミングを処理します。
 
@@ -73,13 +65,9 @@ for content in client.content_items():
     print(title)
 ```
 
-<div id="configuration-options">
-  ## 構成オプション
-</div>
+## 構成オプション {#configuration-options}
 
-<div id="retry-configuration">
-  ### リトライ設定
-</div>
+### リトライ設定 {#retry-configuration}
 
 指数バックオフ方式のリトライ動作を設定します：
 
@@ -107,13 +95,9 @@ for content in client.content_items():
 | `delay`    | リトライ間の初期間隔 (秒)        | -     |
 | `backoff`  | 指数バックオフに使用する倍率      | -     |
 
-<div id="advanced-usage">
-  ## 高度な使い方
-</div>
+## 高度な使い方 {#advanced-usage}
 
-<div id="low-level-message-handling">
-  ### 低レベルなメッセージ処理
-</div>
+### 低レベルなメッセージ処理 {#low-level-message-handling}
 
 接続ステータスや個々のメッセージを詳細に制御するには：
 
@@ -142,17 +126,13 @@ while True:
         break
 ```
 
-<div id="message-status-constants">
-  ### メッセージステータス定数
-</div>
+### メッセージステータス定数 {#message-status-constants}
 
 | Status | 説明 |
 |--------|-------------|
 | `STATUS_STREAM` | 通常のストリーミングメッセージ |
 
-<div id="key-methods">
-  ### 主要メソッド
-</div>
+### 主要メソッド {#key-methods}
 
 | Method | Description |
 |--------|-------------|
@@ -160,9 +140,7 @@ while True:
 | `next_msg()` | 次の生のメッセージオブジェクトを返す |
 | `disconnect()` | サーバーとの接続を正常に終了する |
 
-<div id="error-handling">
-  ## エラー処理
-</div>
+## エラー処理 {#error-handling}
 
 Benzinga 固有のエラーが発生した場合、このライブラリは `BzException` をスローします。
 
@@ -178,9 +156,7 @@ except Exception as e:
     print(f"Unexpected error: {e}")
 ```
 
-<div id="complete-example">
-  ## 完全なサンプル
-</div>
+## 完全なサンプル {#complete-example}
 
 ```python
 #!/usr/bin/env python
@@ -218,9 +194,7 @@ if __name__ == '__main__':
     main()
 ```
 
-<div id="see-also">
-  ## 関連項目
-</div>
+## 関連項目 {#see-also}
 
 * [Connection Guide](/ja/tcp-reference/connection) - サーバーの詳細と認証
 * [Message Format](/ja/tcp-reference/message-format) - JSON 構造のリファレンス

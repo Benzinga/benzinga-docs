@@ -4,66 +4,42 @@ openapi: /es/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/offerings
 ---
 
 <ResponseExample>
-```json Respuesta (200 OK)
-{
-  "offerings": [
-    {
-      "currency": "USD",
-      "cusip": "73245B107",
-      "date": "2025-12-29",
-      "dollar_shares": "50000000.000",
-      "exchange": "NASDAQ",
-      "id": "69531bc06ab0a40001b39686",
-      "importance": 2,
-      "name": "SBC Medical Group Holding",
-      "notes": "",
-      "number_shares": 0,
-      "offering_type": "",
-      "price": "",
-      "proceeds": "",
-      "shelf": true,
-      "ticker": "SBC",
-      "time": "19:24:32",
-      "updated": 1767054276,
-      "url": ""
-    }
-  ]
-}
-```
-```json Respuesta (401 No autorizado)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Token de autenticación no válido o ausente"
-    }
-  ]
-}
-```
-```json Respuesta (404 No encontrado)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "No se encontraron datos para los parámetros especificados"
-    }
-  ]
-}
-```
-```json Respuesta (500 Error interno del servidor)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "Se produjo un error inesperado al procesar la solicitud"
-    }
-  ]
-}
-```
+  ```json Respuesta (200 OK)
+  {
+    "offerings": [
+      {
+        "currency": "USD",
+        "cusip": "73245B107",
+        "date": "2025-12-29",
+        "dollar_shares": "50000000.000",
+        "exchange": "NASDAQ",
+        "id": "69531bc06ab0a40001b39686",
+        "importance": 2,
+        "name": "SBC Medical Group Holding",
+        "notes": "",
+        "number_shares": 0,
+        "offering_type": "",
+        "price": "",
+        "proceeds": "",
+        "shelf": true,
+        "ticker": "SBC",
+        "time": "19:24:32",
+        "updated": 1767054276,
+        "url": ""
+      }
+    ]
+  }
+  ```
+
+  ```text Respuesta (400 Solicitud incorrecta)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json Respuesta (401 No autorizado)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json Respuesta (200 OK, sin resultados)
+  []
+  ```
 </ResponseExample>

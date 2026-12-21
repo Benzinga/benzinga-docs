@@ -3,40 +3,28 @@ title: "Descripción general"
 description: "Guía completa para buscar y obtener logotipos de empresas, fondos y criptomonedas utilizando diversos identificadores"
 ---
 
-<div id="introduction">
-  ## Introducción
-</div>
+## Introducción {#introduction}
 
-La API de logos de Benzinga proporciona acceso a logotipos de alta calidad para compañías, fondos y criptomonedas. Puedes buscar logotipos utilizando múltiples tipos de identificadores, incluidos símbolos, números CIK, códigos ISIN, CUSIP, FIGI y más.
+La API de logos de Benzinga proporciona acceso a logotipos de alta calidad para compañías, fondos y criptomonedas. Puedes buscar logotipos por símbolo (incluidos símbolos con calificador de exchange, país o criptomoneda), CIK, ISIN, CUSIP o ID de compañía de Benzinga (`company_id`).
 
-<div id="available-endpoints">
-  ## Endpoints disponibles
-</div>
+## Endpoints disponibles {#available-endpoints}
 
-<div id="logossearch">
-  ### `/logos/search`
-</div>
+### `GET /api/v2/logos/search` {#get-apiv2logossearch}
 
-Busca logotipos usando distintos identificadores. Devuelve URLs de logotipos, detalles de los valores y metadatos.
+Busca logotipos usando distintos identificadores. Devuelve URLs de logotipos y metadatos. Añade `securities=true` para devolver también los detalles de los valores.
 
-<div id="logossync">
-  ### `/logos/sync`
-</div>
+### `GET /api/v2.1/logos/sync` {#get-apiv21logossync}
 
-Endpoint de sincronización en lote para obtener varios logotipos con soporte de paginación.
+Endpoint de sincronización en lote para obtener varios logotipos con soporte de paginación. Para mantener actualizada tu propia copia de los logotipos, consulta [Almacenar en caché y actualizar logotipos](/es/api-reference/logos-api/cache-and-update-logos).
 
-<div id="search-filters">
-  ## Filtros de búsqueda
-</div>
+## Filtros de búsqueda {#search-filters}
 
 La API permite realizar búsquedas flexibles mediante dos parámetros principales:
 
-- `search_keys` - El valor del identificador que quieres buscar
-- `search_keys_type` - El tipo de identificador (opcional; el valor predeterminado es `symbol`)
+* `search_keys` - El valor del identificador que quieres buscar
+* `search_keys_type` - El tipo de identificador (opcional; el valor predeterminado es `symbol`)
 
-<div id="1-filter-by-symbol">
-  ### 1. Filtrar por símbolo
-</div>
+### 1. Filtrar por símbolo {#1-filter-by-symbol}
 
 Busca logotipos utilizando símbolos de ticker bursátiles.
 
@@ -51,10 +39,7 @@ Busca logotipos utilizando símbolos de ticker bursátiles.
 GET /api/v2/logos/search?search_keys=AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="2-filter-by-cik">
-  ### 2. Filtrar por CIK
-</div>
+### 2. Filtrar por CIK {#2-filter-by-cik}
 
 Busca usando la Central Index Key (CIK) de la SEC. Admite valores con y sin ceros a la izquierda.
 
@@ -75,10 +60,7 @@ GET /api/v2/logos/search?search_keys=320193&search_keys_type=cik&fields=logo_lig
 GET /api/v2/logos/search?search_keys=0000320193&search_keys_type=cik&fields=logo_light,logo_dark
 ```
 
-
-<div id="3-filter-by-isin">
-  ### 3. Filtrar por ISIN
-</div>
+### 3. Filtrar por ISIN {#3-filter-by-isin}
 
 Busca utilizando el Número Internacional de Identificación de Valores (ISIN).
 
@@ -93,28 +75,7 @@ Busca utilizando el Número Internacional de Identificación de Valores (ISIN).
 GET /api/v2/logos/search?search_keys=US0378331005&search_keys_type=isin&fields=logo_light,logo_dark
 ```
 
-
-<div id="4-filter-by-figi-share-class">
-  ### 4. Filtrar por clase de acción FIGI
-</div>
-
-Busca usando el Identificador Global de Instrumentos Financieros (FIGI) de Bloomberg para clases de acciones.
-
-**Parámetros:**
-
-* `search_keys`: ID de clase de acción FIGI (por ejemplo, `BBG001SQKGD7`)
-* `search_keys_type`: `figi_share_class`
-
-**Ejemplo:**
-
-```
-GET /api/v2/logos/search?search_keys=BBG001SQKGD7&search_keys_type=figi_share_class&fields=logo_light,logo_dark
-```
-
-
-<div id="5-filter-by-cusip">
-  ### 5. Filtrar por CUSIP
-</div>
+### 4. Filtrar por CUSIP {#4-filter-by-cusip}
 
 Busque usando el número CUSIP (Committee on Uniform Securities Identification Procedures).
 
@@ -129,10 +90,7 @@ Busque usando el número CUSIP (Committee on Uniform Securities Identification P
 GET /api/v2/logos/search?search_keys=88160R101&search_keys_type=cusip&fields=logo_light,logo_dark
 ```
 
-
-<div id="6-filter-by-symbol-with-currency-country">
-  ### 6. Filtrar por símbolo con moneda y país
-</div>
+### 5. Filtrar por símbolo con moneda y país {#5-filter-by-symbol-with-currency-country}
 
 Especifique los símbolos con códigos de país o moneda usando dos puntos (`:`) o punto (`.`) como delimitador.
 
@@ -149,10 +107,7 @@ GET /api/v2/logos/search?search_keys=AAPL:USD&search_keys_type=symbol&fields=log
 GET /api/v2/logos/search?search_keys=AAPL.US&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="7-filter-by-exchange-and-symbol">
-  ### 7. Filtrar por Exchange y símbolo
-</div>
+### 6. Filtrar por Exchange y símbolo {#6-filter-by-exchange-and-symbol}
 
 Realiza búsquedas combinando el código de exchange con el símbolo. Admite formatos tanto de estilo Bloomberg (legado) como de estilo LSEG.
 
@@ -173,35 +128,28 @@ GET /api/v2/logos/search?search_keys=NASDAQ:AAPL&search_keys_type=symbol&fields=
 GET /api/v2/logos/search?search_keys=NSQ:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="8-filter-by-iso-mic-and-symbol">
-  ### 8. Filtrar por ISO MIC y símbolo
-</div>
+### 7. Filtrar por ISO MIC y símbolo {#7-filter-by-iso-mic-and-symbol}
 
 Buscar mediante el código MIC (ISO Market Identifier Code) combinado con el símbolo.
 
 **Parámetros:**
 
-* `search_keys`: código MIC y símbolo (por ejemplo, `XYNS:AAPL`)
+* `search_keys`: código MIC y símbolo (por ejemplo, `XNAS:AAPL`, `XNYS:IBM`)
 * `search_keys_type`: `symbol`
 
 **Ejemplo:**
 
 ```
-GET /api/v2/logos/search?search_keys=XYNS:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
+GET /api/v2/logos/search?search_keys=XNAS:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="9-crypto-logo-filters">
-  ### 9. Filtros de logotipos de criptomonedas
-</div>
+### 8. Filtros de logotipos de criptomonedas {#8-crypto-logo-filters}
 
 Busca logotipos de criptomonedas utilizando diversos formatos. La API reconoce automáticamente los formatos de criptomonedas incluso cuando no se especifica `search_keys_type`.
 
 **Formatos compatibles:**
 
 * `CRYPTO:BTC`
-* `CRYPTO/BTC`
 * `$BTC`
 * `BTC/USD`
 
@@ -209,15 +157,11 @@ Busca logotipos de criptomonedas utilizando diversos formatos. La API reconoce a
 
 ```
 GET /api/v2/logos/search?search_keys=CRYPTO:BTC&fields=logo_light,logo_dark
-GET /api/v2/logos/search?search_keys=CRYPTO/BTC&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=$BTC&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=BTC/USD&fields=logo_light,logo_dark
 ```
 
-
-<div id="available-fields">
-  ## Campos disponibles
-</div>
+## Campos disponibles {#available-fields}
 
 Puede solicitar tipos específicos de logotipos usando el parámetro `fields`. Los campos disponibles incluyen:
 
@@ -240,41 +184,30 @@ Puede solicitar tipos específicos de logotipos usando el parámetro `fields`. L
 GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vector_composite_light
 ```
 
+## Parámetros adicionales {#additional-parameters}
 
-<div id="additional-parameters">
-  ## Parámetros adicionales
-</div>
+### Personalización de la imagen {#image-customization}
 
-<div id="image-customization">
-  ### Personalización de la imagen
-</div>
+* `scale` - Escala la imagen (por ejemplo, `100x100`, `300x300`)
+* `max_width` - Ancho máximo de la imagen devuelta
+* `composite_radius` - Radio de borde para las imágenes compuestas (entero, rango `0-50`)
+* `composite_auto` - Genera imágenes compuestas automáticamente (booleano)
 
-- `scale` - Escala la imagen (por ejemplo, `100x100`, `300x300`)
-- `max_width` - Ancho máximo de la imagen devuelta
-- `composite_radius` - Radio de borde para las imágenes compuestas (entero, rango `0-50`)
-- `composite_auto` - Genera imágenes compuestas automáticamente (booleano)
+### Paginación (solo sincronización) {#pagination-sync-only}
 
-<div id="pagination-bulk-sync-only">
-  ### Paginación (solo para sincronización masiva)
-</div>
+* `page` - Número de página (entero). La primera página es `0`
+* `pagesize` - Número de resultados por página (entero, hasta `1000`)
+* `updated_since` - Marca de tiempo Unix en segundos (UTC), por ejemplo, `1797379200`. Devuelve solo los logotipos actualizados en ese instante o posteriormente
 
-- `page` - Número de página (entero)
-- `pagesize` - Número de resultados por página (entero)
-- `updated_since` - Filtrar por marca de tiempo de actualización (formato ISO 8601)
+### Detalles de valores {#security-details}
 
-<div id="security-details">
-  ### Detalles de valores
-</div>
+* `securities` - Establézcalo en `true` para incluir un array `securities` con los detalles de los valores de cada resultado. Si no se especifica, la respuesta no incluye el campo `securities`.
 
-- `securities` - Incluir información detallada de los valores en la respuesta (booleano)
+## Ejemplos de respuesta {#response-examples}
 
-<div id="response-examples">
-  ## Ejemplos de respuesta
-</div>
+### 200 Respuesta exitosa {#200-success-response}
 
-<div id="200-success-response">
-  ### 200 Respuesta exitosa
-</div>
+Respuesta a `GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark&securities=true` (versión abreviada: la respuesta real incluye todos los valores de la compañía, como otras cotizaciones y certificados de depósito, y las URL de `files` aparecen truncadas):
 
 ```json
 {
@@ -296,6 +229,7 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
           "country": "US",
           "figi_share_class": "BBG001SQKGD7",
           "figi": "BBG000N9MNX3",
+          "name_short": "Tesla",
           "security_type": "Common Stock"
         }
       ],
@@ -310,46 +244,37 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 }
 ```
 
-
-<div id="401-unauthorized-response">
-  ### 401 Respuesta no autorizada
-</div>
+### 401 Respuesta no autorizada {#401-unauthorized-response}
 
 ```json
 {
   "ok": false,
   "errors": [
     {
+      "id": "U5bE6rCevyGmDPXtE7WmfD",
       "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Invalid or missing authentication token"
+      "value": "authentication failed"
     }
   ]
 }
 ```
 
-
-<div id="404-not-found-response">
-  ### Respuesta 404 No encontrada
-</div>
+### Respuesta 404 No encontrada {#404-not-found-response}
 
 ```json
 {
   "ok": false,
   "errors": [
     {
+      "id": "oAfHe9xkvVxEERXy75SwfY",
       "code": "no_data_found",
-      "id": "not_found",
-      "value": "No se encontraron logos para la clave de búsqueda especificada"
+      "value": "lookup failed for given search keys"
     }
   ]
 }
 ```
 
-
-<div id="500-internal-server-error-response">
-  ### Respuesta 500 de error interno del servidor
-</div>
+### Respuesta 500 de error interno del servidor {#500-internal-server-error-response}
 
 ```json
 {
@@ -364,10 +289,7 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 }
 ```
 
-
-<div id="authentication">
-  ## Autenticación
-</div>
+## Autenticación {#authentication}
 
 Todos los endpoints de la API de Logos requieren autenticación mediante una clave de API. Incluye tu token como parámetro de consulta:
 
@@ -375,25 +297,18 @@ Todos los endpoints de la API de Logos requieren autenticación mediante una cla
 ?token=YOUR_API_KEY
 ```
 
+## Mejores prácticas {#best-practices}
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
-
-1. **Especifica search_keys_type** - Aunque la API usa `symbol` de forma predeterminada, especificar el tipo explícitamente mejora la claridad y el rendimiento
+1. **Especifica search&#95;keys&#95;type** - Aunque la API usa `symbol` de forma predeterminada, especificar el tipo explícitamente mejora la claridad y el rendimiento
 2. **Solicita solo los campos necesarios** - Solicita únicamente los tipos de logotipo que necesitas para minimizar el tamaño de la respuesta y mejorar el rendimiento
-3. **Usa bulk-sync para conjuntos de datos grandes** - Al recuperar múltiples logotipos, utiliza el endpoint `/logos/bulk-sync` con paginación
-4. **Almacena respuestas en caché** - Las URL de logotipos incluyen marcas de tiempo de expiración; usa la caché adecuadamente para reducir las llamadas a la API
+3. **Usa sync para conjuntos de datos grandes** - Al recuperar muchos logotipos, utiliza el endpoint `/api/v2.1/logos/sync` con paginación
+4. **Almacena los archivos de logotipo, no los enlaces** - Los enlaces de los logotipos caducan 24 horas después de la respuesta. Guarda los archivos y usa `updated_since` para descargar solo los logotipos que hayan cambiado. Consulta [Almacenar en caché y actualizar logotipos](/es/api-reference/logos-api/cache-and-update-logos)
 5. **Maneja errores de forma adecuada** - Verifica siempre el campo `ok` en las respuestas y maneja los casos de error de manera apropiada
 
-<div id="rate-limits">
-  ## Límites de solicitudes
-</div>
+## Límites de solicitudes {#rate-limits}
 
 Consulta tu plan de suscripción a la API para conocer los detalles de los límites de solicitudes. Contacta al soporte si necesitas límites más altos para tu aplicación.
 
-<div id="support">
-  ## Soporte
-</div>
+## Soporte {#support}
 
 Para obtener ayuda adicional o si tiene preguntas sobre la API de Logos, póngase en contacto con el soporte de la API de Benzinga o consulte la documentación detallada de los endpoints.

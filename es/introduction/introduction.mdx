@@ -4,9 +4,7 @@ description: 'Empieza a usar las API de Benzinga y obtén acceso a datos de merc
 icon: square-minus
 ---
 
-<div id="benzinga-apis">
-  ## API de Benzinga
-</div>
+## API de Benzinga {#benzinga-apis}
 
 Desde los informes de resultados hasta la actividad de opciones, Benzinga se centra en la información que mueve el mercado. Ofrecemos un conjunto de canales centrados en noticias de última hora para que su empresa pueda ser la primera en ejecutar una operación. Ofrecemos dos formas de recibir nuestras noticias: mediante una API REST basada en solicitudes (&quot;pull&quot;) o mediante TCP con envío (&quot;push&quot;). Ambos ofrecen un acceso sin precedentes a los mercados.
 
@@ -16,44 +14,48 @@ Las relaciones sólidas son la fuerza motriz detrás de un negocio exitoso, y nu
 
 Para comenzar con las API de Benzinga, envíenos un correo electrónico directamente a licensing@benzinga.com o llámenos al 877-440-9464. Responderemos en el plazo de un día hábil.
 
-<div id="authentication">
-  ## Autenticación
-</div>
+## Autenticación {#authentication}
 
 Incluye tu clave de API o token como el parámetro token en la cadena de consulta de la solicitud.
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Mejores prácticas {#best-practices}
 
 Sugerimos que los clientes utilicen, siempre que sea posible, los clientes oficiales proporcionados por Benzinga. Muchos endpoints están disponibles en nuestra [biblioteca de Python](/es/python-client). Proporcionamos implementaciones de referencia y bibliotecas de cliente a través de nuestro [GitHub](https://github.com/benzinga) público.
 
 Por último, recomendamos encarecidamente emplear deltas al usar las APIs de Calendar, Signals y News, especialmente cuando se utilizan para la ingestión en tiempo real (en contraposición a la ingestión de datos históricos). Esto se puede hacer utilizando el parámetro de consulta `parameters[updated]` para las APIs de Calendar y Signals, y el parámetro de consulta `updatedSince` para la API de News. El uso de estos parámetros garantiza una latencia mínima.
 
-<div id="max-offset">
-  ## Desplazamiento máximo
-</div>
+## Desplazamiento máximo {#max-offset}
 
-La paginación de las APIs de News, Calendar y Signals no puede devolver conjuntos de resultados con más de 10.000 elementos. Es decir, si el tamaño de página es 1.000, no puedes solicitar la página 10.
+Las API de News, Calendar y Signals limitan hasta qué punto puede avanzar por las páginas de un conjunto de resultados. El límite se calcula multiplicando `page` por el tamaño de página y varía según la API:
 
-Para solucionar esta limitación, debes ajustar el tamaño de la consulta. Por ejemplo, puedes restringirla a un rango de fechas específico o a un conjunto de tickers que incluya menos de 10.000 elementos. Después de hacerlo, puedes ajustar la consulta para incluir otro rango de fechas o conjunto de tickers que incluya menos de 10.000 elementos, combinar los conjuntos y repetir el proceso hasta obtener el conjunto de resultados completo que buscas.
+| API                                                                                    | Límite                                              | Ejemplo                                                                | Error al superarlo                                                                                                |
+| :------------------------------------------------------------------------------------- | :-------------------------------------------------- | :--------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| News (`/api/v2/news`, `/api/v2/news-removed`)                                          | `pageSize` × `page` no debe superar **10,000**      | Con `pageSize=100`, la última página que puede solicitar es `page=100` | `400`: `Pagination not supported for result sets larger than 10000 (pageSize x page/offset), reduce query range.` |
+| Calendar (`/api/v2/calendar/*`, `/api/v2.1/calendar/*`) y Signals (`/api/v1/signal/*`) | `pagesize` × `page` debe ser inferior a **100,000** | Con `pagesize=1000`, la última página que puede solicitar es `page=99` | `400`: `Pagination is limited to 100000 results, page * limit must be < 100000`                                   |
 
-<div id="return-format">
-  ## Formato de retorno
-</div>
+Para sortear este límite, reduzca el alcance de cada consulta. Por ejemplo, restrínjala a un rango de fechas o a un conjunto de tickers que no supere el límite. Después, ejecute la misma consulta con el siguiente rango de fechas o conjunto de tickers, combine los resultados y repita el proceso hasta obtener el conjunto de resultados completo.
 
-El formato predeterminado para las APIs de Benzinga se especifica en las especificaciones individuales de cada API, pero será `JSON` a menos que se indique lo contrario.
+## Formato de respuesta {#return-format}
 
-Puedes solicitar `JSON` configurando el encabezado `accept` como `application/json`, o `XML` usando `application/xml` cuando este formato no esté en desuso.
+**Envíe siempre un encabezado `accept: application/json`.** El formato predeterminado no es el mismo en todas las API de Benzinga:
 
-**No se recomiendan nuevas integraciones que utilicen el formato de salida `XML`.**
+* La News API (`/api/v2/news`), la mayoría de los endpoints de Calendar (`/api/v2/calendar/*` y `/api/v2.1/calendar/*`, como calificaciones, resultados, dividendos, desdoblamientos de acciones e IPO) y Option Activity (`/api/v1/signal/option_activity`) devuelven **XML** cuando la solicitud no incluye el encabezado `accept` o incluye `accept: */*` (el valor predeterminado de cURL y de muchos clientes HTTP).
+* Las API más recientes, como Logos, Transcripts, calificaciones de consenso, Block Trades y Halt/Resume, devuelven `JSON` en las respuestas satisfactorias.
 
-<div id="example">
-  ### Ejemplo
-</div>
+Para solicitar `JSON`, establezca el encabezado `accept` en `application/json`. Los endpoints que admiten XML lo devuelven con `application/xml`. Los endpoints que solo admiten JSON ignoran ese encabezado y devuelven `JSON`.
 
-```JSON
-curl -X GET \
-'http://api.benzinga.com/api/v2/calendar/ratings?token=YOUR_TOKEN_HERE&ratings=Upgrades' \
+**No se recomienda usar el formato de salida `XML` en integraciones nuevas.**
+
+### Ejemplo {#example}
+
+La siguiente solicitud devuelve en formato JSON las mejoras de recomendación de los analistas del calendario de calificaciones:
+
+```bash
+curl -g -X GET \
+'https://api.benzinga.com/api/v2/calendar/ratings?token=YOUR_TOKEN_HERE&parameters[action]=Upgrades' \
 -H 'accept: application/json'
 ```
+
+<Note>
+  `-g` evita que cURL interprete los corchetes de `parameters[action]` como un patrón glob. También puede codificarlos para URL como `parameters%5Baction%5D`.
+</Note>

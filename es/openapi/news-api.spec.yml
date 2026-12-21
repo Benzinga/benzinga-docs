@@ -1,0 +1,609 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: Autenticación mediante token Bearer
+  title: Newsfeed & Why is it Moving v2
+  version: 2.0.0
+paths:
+  /api/v2.1/news/channels:
+    get:
+      description: Devuelve una lista de todos los canales de noticias disponibles que
+        se pueden usar para filtrar noticias. Los canales pueden tener
+        subcanales, pero todos aparecerán como elementos independientes.
+      operationId: get-channels
+      responses:
+        "200":
+          description: éxito
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+      summary: Obtener los canales de noticias disponibles
+      tags:
+        - Channels
+  /api/v2/news:
+    get:
+      description: Esta API REST devuelve datos estructurados de noticias. Para
+        optimizar el rendimiento, limite el alcance de la consulta mediante
+        parámetros como tickers, date y channels, o use updatedSince para
+        obtener los cambios. pageSize x page no debe superar 10,000.
+      operationId: get-news
+      parameters:
+        - description: Especifique el formato de respuesta
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+              - application/xml
+            default: application/json
+        - description: Desplazamiento de página. Por motivos de optimización, rendimiento
+            y limitaciones técnicas, pageSize x page no debe superar 10,000.
+            Limite los resultados de la consulta mediante otros parámetros, como
+            date.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: Número de resultados devueltos. Máximo 100.
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            maximum: 100
+            default: 15
+        - description: Especifique si desea solo el titular (headline), el titular +
+            entradilla (abstract) o el titular + cuerpo completo (full)
+          in: query
+          name: displayOutput
+          schema:
+            type: string
+            enum:
+              - full
+              - abstract
+              - headline
+            default: headline
+        - description: "Fecha para la que se consultan las noticias. Equivale a usar
+            dateFrom y dateTo cuando ambas fechas coinciden. Formato:
+            yyyy-mm-dd"
+          in: query
+          name: date
+          schema:
+            type: string
+        - description: "Fecha de inicio de la consulta. Resultados ordenados por fecha de
+            publicación. Formato: yyyy-mm-dd"
+          in: query
+          name: dateFrom
+          schema:
+            type: string
+        - description: "Fecha de fin de la consulta. Resultados ordenados por fecha de
+            publicación. Formato: yyyy-mm-dd"
+          in: query
+          name: dateTo
+          schema:
+            type: string
+        - description: Marca de tiempo Unix (UTC) de la última actualización utilizada
+            para recuperar y ordenar los resultados
+          in: query
+          name: updatedSince
+          schema:
+            type: integer
+        - description: Marca de tiempo Unix (UTC) de la última publicación utilizada para
+            recuperar y ordenar los resultados
+          in: query
+          name: publishedSince
+          schema:
+            type: integer
+        - description: "Permite controlar el orden de los resultados. El valor
+            predeterminado es created, DESC. Formato: field:direction. Campos de
+            ordenación: id, created, updated. Orden: asc (ascendente), desc
+            (descendente)"
+          in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - id:asc
+              - id:desc
+              - created:asc
+              - created:desc
+              - updated:asc
+              - updated:desc
+        - description: "Uno o más ISIN separados por comas. Máximo 50. Formato: csv"
+          in: query
+          name: isin
+          schema:
+            type: string
+        - description: "Uno o más CUSIP separados por comas. Máximo 50. Se requiere un
+            acuerdo de licencia. Formato: csv"
+          in: query
+          name: cusips
+          schema:
+            type: string
+        - description: "Uno o más símbolos bursátiles separados por comas. Máximo 50.
+            Formato: csv"
+          in: query
+          name: tickers
+          schema:
+            type: string
+        - description: "Uno o más símbolos bursátiles principales separados por comas.
+            Filtra únicamente por la asociación con el ticker principal.
+            Formato: csv"
+          in: query
+          name: primaryTickers
+          schema:
+            type: string
+        - description: "Uno o más nombres o ID de canales separados por comas. Formato: csv"
+          in: query
+          name: channels
+          schema:
+            type: string
+        - description: "Una o más palabras o frases separadas por comas; busca en el
+            título, las etiquetas y el cuerpo, en ese orden de prioridad.
+            Formato: csv"
+          in: query
+          name: topics
+          schema:
+            type: string
+        - description: Operador lógico para la consulta de temas. Use 'and' para exigir
+            que se incluyan todos los temas y 'or' para que baste con cualquiera
+            de ellos
+          in: query
+          name: topic_group_by
+          schema:
+            type: string
+            enum:
+              - and
+              - or
+            default: or
+        - description: "Uno o más autores separados por comas. Formato: csv"
+          in: query
+          name: authors
+          schema:
+            type: string
+        - description: "Uno o más tipos de contenido separados por comas. Formato: csv"
+          in: query
+          name: content_types
+          schema:
+            type: string
+        - description: Especifique el formato deseado para la respuesta de la api
+          in: query
+          name: format
+          schema:
+            type: string
+            enum:
+              - text
+        - description: Filtrar por nivel de importancia
+          in: query
+          name: importance
+          schema:
+            type: string
+        - description: Filtrar por grado de importancia (1-5)
+          in: query
+          name: importanceRank
+          schema:
+            type: integer
+        - description: Filtrar por región (p. ej., 'ca' o 'canada' para contenido
+            canadiense)
+          in: query
+          name: region
+          schema:
+            type: string
+      responses:
+        "200":
+          description: éxito
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+            text/xml:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+        "400":
+          description: Parámetros de consulta no válidos o ausentes
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "499":
+          description: Contexto de la solicitud cancelado
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "500":
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: Obtener las noticias
+      tags:
+        - News
+  /api/v2/news-removed:
+    get:
+      description: Devuelve los datos de las noticias eliminadas. Filtra los
+        resultados para incluir únicamente los elementos actualizados desde la
+        marca de tiempo específica.
+      operationId: get-removed-news
+      parameters:
+        - description: Especifica el formato de respuesta
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: Desplazamiento de página. Por motivos de optimización, rendimiento
+            y limitaciones técnicas, pageSize x page no debe superar 10000.
+            Limite los resultados de la consulta mediante otros parámetros, como
+            updatedSince.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: Número de resultados devueltos. Máximo 1000.
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            maximum: 1000
+            default: 100
+        - description: Filtra los resultados para incluir únicamente los elementos
+            actualizados desde la marca de tiempo Unix (UTC) específica
+          in: query
+          name: updatedSince
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: éxito
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  items:
+                    $ref: "#/components/schemas/api.NewsRemovedItem"
+                  type: array
+                type: object
+        "400":
+          description: Parámetros de consulta no válidos o ausentes, o paginación que
+            supera el desplazamiento máximo
+          content:
+            application/json:
+              schema:
+                type: string
+        "499":
+          description: Contexto de la solicitud cancelado
+          content:
+            application/json:
+              schema:
+                type: string
+        "500":
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                type: string
+        "504":
+          description: Tiempo de espera de la consulta agotado
+          content:
+            application/json:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: Devuelve los datos de las noticias eliminadas
+      tags:
+        - News
+  /api/v2/news/{nodeID}:
+    get:
+      description: >-
+        Devuelve la noticia correspondiente al ID de nodo indicado. La respuesta
+        tiene
+
+        la misma estructura de matriz que /api/v2/news y contiene un único
+        elemento.
+
+        Si el ID de nodo es desconocido o la clave de API no autoriza el acceso
+        a la noticia, se devuelve
+
+        200 con una matriz vacía en lugar de 404.
+
+        Los parámetros de consulta aceptados por /api/v2/news se siguen
+        aplicando como
+
+        filtros adicionales, por lo que un filtro que excluya el elemento (por
+        ejemplo, un
+
+        valor de tickers o date que no coincida) da como resultado una matriz
+        vacía.
+      operationId: get-news-by-node-id
+      parameters:
+        - description: Especifique el formato de respuesta
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+              - application/xml
+            default: application/json
+        - description: ID de nodo de la noticia
+          in: path
+          name: nodeID
+          required: true
+          schema:
+            type: integer
+        - description: Especifique si desea solo el titular (headline), el titular +
+            entradilla (abstract) o el titular + cuerpo completo (full)
+          in: query
+          name: displayOutput
+          schema:
+            type: string
+            enum:
+              - full
+              - abstract
+              - headline
+            default: headline
+        - description: Especifique el formato deseado para la respuesta de la api
+          in: query
+          name: format
+          schema:
+            type: string
+            enum:
+              - text
+      responses:
+        "200":
+          description: éxito
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+            text/xml:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+        "400":
+          description: Parámetros de consulta no válidos o ausentes
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "499":
+          description: Contexto de la solicitud cancelado
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "500":
+          description: Error interno
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: Devuelve una única noticia por su ID de nodo
+      tags:
+        - News
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      description: Autenticación mediante clave de API. Proporcione su clave de API
+        como parámetro de consulta.
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    api.NewsItem:
+      description: Artículo de noticias con todos sus metadatos
+      properties:
+        author:
+          description: El autor del artículo. Puede ser un periodista de Benzinga, un
+            analista de la redacción o un colaborador de benzinga.com
+          example: Benzinga Newsdesk
+          type: string
+        body:
+          description: El contenido del artículo. Este campo puede contener HTML y
+            caracteres codificados en HTML
+          type: string
+        channels:
+          description: >-
+            Los temas o categorías relacionados con el artículo. Los canales
+            pueden tener subcanales, pero todos aparecerán
+
+            como elementos independientes. Para los datos de Why is it Moving
+            (WIIM), use 'WIIM' como canal
+          items:
+            $ref: "#/components/schemas/format.ChannelTag"
+          type: array
+        created:
+          description: >-
+            El momento en que se crea el artículo. La zona horaria es GMT-4
+            (EDT). Esta marca de tiempo no cambiará. Formato: RFC 2822 /
+
+            RFC 1123
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+        id:
+          description: El identificador único del artículo. Este identificador también
+            aparece en la ruta de url en benzinga.com
+          example: 123456
+          type: integer
+        image:
+          description: La imagen destacada relacionada con el artículo, si corresponde.
+            Los titulares de Benzinga Pro no incluirán una imagen destacada
+          items:
+            $ref: "#/components/schemas/format.Image"
+          type: array
+        importance_rank:
+          description: El grado de importancia del artículo en una escala de 1 (bajo) a 5
+            (alto). El valor predeterminado es 1 si no se establece
+          example: 1
+          type: integer
+        original_id:
+          description: ID del artículo original si se trata de un artículo citado o
+            relacionado
+          type: integer
+        stocks:
+          description: >-
+            Los símbolos de cotización que aparecen en el cuerpo del artículo.
+            No se mostrarán los símbolos de empresas competidoras a menos que se
+
+            mencionen expresamente en el artículo
+          items:
+            $ref: "#/components/schemas/format.Stock"
+          type: array
+        tags:
+          description: >-
+            Etiquetas adicionales que no son canales ni categorías, sino temas
+            recurrentes como nombres de analistas, proyectos de ley,
+
+            productos, políticos, celebridades y movimientos en la cotización de
+            las acciones
+          items:
+            $ref: "#/components/schemas/format.ChannelTag"
+          type: array
+        teaser:
+          description: >-
+            Según la fuente del contenido: en los artículos completos,
+            corresponde a la primera frase, con un máximo de 256 caracteres; en
+            los titulares de Pro,
+
+            aporta contexto adicional. Este campo puede contener HTML y
+            caracteres codificados en HTML
+          type: string
+        title:
+          description: El titular del artículo. Solo contiene texto sin formato
+          example: Apple Announces New iPhone
+          type: string
+        updated:
+          description: >-
+            La marca de tiempo de la última actualización del artículo. La zona
+            horaria es GMT-4 (EDT). Esta marca de tiempo puede
+
+            cambiar una o varias veces. Formato: RFC 2822 / RFC 1123
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+        url:
+          description: La URL del artículo en benzinga.com
+          example: https://www.benzinga.com/news/123456
+          type: string
+      type: object
+    api.NewsRemovedItem:
+      description: Artículo de noticias eliminado, con su ID y marca de tiempo de
+        actualización
+      properties:
+        id:
+          description: ID del contenido de noticias eliminado
+          example: 123456
+          type: integer
+        updated:
+          description: "La marca de tiempo de la eliminación del artículo. Formato: RFC
+            2822 / RFC 1123"
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+      type: object
+    format.ChannelTag:
+      description: Nombre del canal o de la etiqueta
+      properties:
+        name:
+          description: Nombre del canal o de la etiqueta
+          example: Technology
+          type: string
+      type: object
+    format.Image:
+      description: Imagen del artículo con tamaño y URL
+      properties:
+        alt:
+          description: Texto alternativo que describe la imagen para facilitar la
+            accesibilidad
+          example: Apple logo on a storefront
+          type: string
+        size:
+          description: Tamaño de la imagen (thumb, small, large)
+          example: large
+          type: string
+        url:
+          description: URL de la imagen
+          example: https://cdn.benzinga.com/files/images/story/2024/example.jpg
+          type: string
+      type: object
+    format.Stock:
+      description: Información de la acción con símbolo de cotización e identificadores
+      properties:
+        cusip:
+          description: Identificador CUSIP (requiere un acuerdo de licencia)
+          example: "037833100"
+          type: string
+        exchange:
+          description: Bolsa en la que cotiza la acción
+          example: NASDAQ
+          type: string
+        gics:
+          description: Clasificación industrial GICS
+          example: Semiconductors & Semiconductor Equipment
+          type: string
+        gics_code:
+          description: Código de clasificación industrial GICS
+          example: "45301020"
+          type: string
+        isin:
+          description: Identificador ISIN
+          example: US0378331005
+          type: string
+        name:
+          description: Símbolo de cotización de la acción
+          example: AAPL
+          type: string
+        sector:
+          description: Clasificación por sector de mercado
+          example: Equity
+          type: string
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD

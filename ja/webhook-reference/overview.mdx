@@ -5,16 +5,12 @@ description: "堅牢でフィルタリング可能な webhook を使って、Ben
 
 Benzinga の webhook は、リアルタイムのマーケットイベントをお客様の HTTP エンドポイントに直接送信することで、ポーリングの必要をなくします。配信は JSON 形式の `POST` リクエストで行われ、重複排除用の一意なヘッダー `X-BZ-Delivery` を含み、信頼性を最大化するための段階的な再試行戦略を使用します。
 
-<div id="available-webhook-services">
-  ## 利用可能なWebhookサービス
-</div>
+## 利用可能なWebhookサービス {#available-webhook-services}
 
 * **Data Webhook Engine**: 設定可能なフィルターとオプションのペイロード変換機能を備えた、リアルタイムのcalendarおよびシグナルデータ (決算、配当、レーティング、オプション取引、WIIMなど) 。詳細なガイドは [Data Webhook Engine](./webhook-engine) を参照してください。
 * 追加のWebhook設定はお客様のアカウント単位で行うことができます。特定のデータセットを有効化する場合、または新しいWebhook URLを登録する場合は、Benzingaの担当者までお問い合わせください。
 
-<div id="integration-flow">
-  ## インテグレーションフロー
-</div>
+## インテグレーションフロー {#integration-flow}
 
 <Steps>
   <Step title="エンドポイントとフィルターを共有する">
@@ -34,9 +30,79 @@ Benzinga の webhook は、リアルタイムのマーケットイベントを�
   </Step>
 </Steps>
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## 配信の認証 {#authenticating-deliveries}
+
+リクエストが確かに Benzinga から送信されたものであることをエンドポイント側で確認できるよう、任意の認証情報 (API キーまたは共有トークン) を**すべての**配信に付与できます。付与する位置は 2 種類あり、お使いのスタックで検証しやすい方を選択できます (両方を併用することも可能です) 。この設定は Benzinga が Webhook をプロビジョニングする際に Webhook ごとに行うため、使用するヘッダー/パラメーター名と値を Benzinga の担当者にお知らせください。
+
+### リクエストヘッダーによる API キー / トークンの送信 {#api-key-token-in-a-request-header}
+
+Benzinga は、設定したとおりのカスタムヘッダーをすべての `POST` リクエストに付与します。ヘッダー名と値は任意に指定できます。たとえば、`Authorization` ヘッダーのベアラートークンや、カスタムの `X-API-Key` ヘッダーを使用できます。
+
+```http
+POST /webhook HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer YOUR_SHARED_TOKEN
+X-BZ-Delivery: 3f1c2e4a-...-9b7d
+
+{"id":"...","api_version":"webhook/v1","kind":"...","data":{...}}
+```
+
+各リクエストでヘッダーを検証し、一致しない場合は `401` または `403` で拒否してください。Benzinga は `401`–`403` を受け取ると**再試行を停止**するため、これらのステータスコードは実際に認証に失敗した場合にのみ返してください。
+
+### クエリパラメータで API キー / トークンを渡す {#api-key-token-in-a-query-parameter}
+
+トークンをクエリ文字列に含めた形で配信先 URL を登録してください。Benzinga は指定された URL をそのまま使用して POST するため、このパラメータは毎回の配信時に送信されます。
+
+```
+https://your-domain.com/webhook?token=YOUR_SHARED_TOKEN
+```
+
+各リクエストで `token` パラメータ(名前は任意)を検証してください。
+
+<Note>
+  認証情報が平文で送信されないよう、必ず **HTTPS** エンドポイントを使用し、認証情報はシークレットとして扱ってください。ヘッダーまたはクエリのトークンで認証できるのは送信元のみです。真正性**と**ペイロードの完全性を暗号学的に証明するには、後述の [HMAC 署名](#verifying-deliveries-hmac-sha256)も併せて検証してください。
+</Note>
+
+## 配信の検証 (HMAC-SHA256) {#verifying-deliveries-hmac-sha256}
+
+すべての配信には署名が付与されるため、Benzinga から送信された正規のものであり、転送中に改ざんされていないことを確認できます。署名は `X-Bz-Signature` ヘッダーに `sha256=<hex digest>` の形式で格納されます。
+
+```http
+POST /webhook HTTP/1.1
+Content-Type: application/json
+X-BZ-Delivery: 3f1c2e4a-...-9b7d
+X-Bz-Signature: sha256=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+{"id":"...","api_version":"webhook/v1","kind":"...","data":{...}}
+```
+
+* **アルゴリズム:** HMAC-SHA256。
+* **シークレット:** お客様の API キー (この Webhook 用に Benzinga が発行したものと同じキー) 。厳重に管理してください。このキーを入手した第三者は配信を偽造できます。
+* **署名対象:** 受信したままの**生のリクエストボディのバイト列**。
+* **形式:** `sha256=` の後に小文字の 16 進ダイジェストが続く形式。
+
+配信を検証する手順は次のとおりです。
+
+<Steps>
+  <Step title="生のボディを取得する">
+    JSON をパースまたは再シリアライズする**前に**、生のリクエストボディを読み取ります。受信したバイト列をそのままハッシュ化する必要があります。再エンコードしたコピーでは一致しません。
+  </Step>
+
+  <Step title="期待される署名を計算する">
+    `HMAC-SHA256(secret = your API key, message = raw body)` を計算し、結果を 16 進エンコードします。
+  </Step>
+
+  <Step title="定数時間で比較する">
+    算出した値を、`X-Bz-Signature` の 16 進部分 (`sha256=` 以降) と定数時間比較で照合します。一致しない場合は、`4xx` を返して配信を拒否してください。
+  </Step>
+</Steps>
+
+<Note>
+  フレームワークがパースする前に、生のリクエストボディを取得してください。多くのフレームワークは
+  JSON をバッファリングして再シリアライズするため、バイト列が変わって検証に失敗します。
+</Note>
+
+## ベストプラクティス {#best-practices}
 
 * Webhook エンドポイントには HTTPS と認証を使用します。
 * レスポンスを 30 秒以内に返せるよう、処理は非同期で行います。

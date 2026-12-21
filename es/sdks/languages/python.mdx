@@ -4,15 +4,11 @@ sidebarTitle: "Python"
 icon: "python"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 El Kit de desarrollo de software (SDK) de Benzinga para Python proporciona acceso exhaustivo a los datos financieros y a las APIs de noticias de Benzinga para análisis cuantitativo e inteligencia de mercado. El SDK ofrece dos módulos principales, uno para datos financieros y otro para datos de noticias, lo que permite a los desarrolladores crear aplicaciones financieras avanzadas.
 
-<div id="installation">
-  ## Instalación
-</div>
+## Instalación {#installation}
 
 Instala el SDK con pip mediante SSH:
 
@@ -21,15 +17,11 @@ pip install git+ssh://git@github.com/Benzinga/benzinga-python-client.git
 ```
 
 
-<div id="authentication">
-  ## Autenticación
-</div>
+## Autenticación {#authentication}
 
 Todas las clases del SDK requieren una clave de API para autenticarse. Para obtener una clave de API, visite [cloud.benzinga.com](https://cloud.benzinga.com).
 
-<div id="modules">
-  ## Módulos
-</div>
+## Módulos {#modules}
 
 El SDK se compone de dos módulos principales:
 
@@ -38,13 +30,9 @@ El SDK se compone de dos módulos principales:
 
 ---
 
-<div id="financial-data-module">
-  ## Módulo de datos financieros
-</div>
+## Módulo de datos financieros {#financial-data-module}
 
-<div id="initialization">
-  ### Inicialización
-</div>
+### Inicialización {#initialization}
 
 ```python
 from benzingaorg import financial_data
@@ -53,13 +41,9 @@ fin = financial_data.Benzinga(api_key='YOUR_API_KEY')
 ```
 
 
-<div id="price-market-data">
-  ### Datos de precios y mercado
-</div>
+### Datos de precios y mercado {#price-market-data}
 
-<div id="price-history">
-  #### Historial de precios
-</div>
+#### Historial de precios {#price-history}
 
 Obtén velas diarias históricas para un rango de fechas determinado.
 
@@ -78,9 +62,7 @@ data = fin.price_history(
 * `end_date` (obligatorio): Fecha de fin en formato YYYY-MM-DD
 
 
-<div id="quote">
-  #### Cotización
-</div>
+#### Cotización {#quote}
 
 Obtén datos de cotización en tiempo real, incluidos OHLC, bid/ask, volumen y variación porcentual.
 
@@ -91,9 +73,7 @@ quote = fin.quote(company_ticker='AAPL')
 **Devuelve:** símbolo, exchange, type, nombre, apertura, máximo, mínimo, cierre, precio de compra, precio de venta, volumen, cambio porcentual
 
 
-<div id="chart">
-  #### Gráfico
-</div>
+#### Gráfico {#chart}
 
 Obtén datos de gráficos con intervalos de tiempo configurables.
 
@@ -109,9 +89,7 @@ chart = fin.chart(
 **Opciones de intervalo:** `1MONTH`, `1W`, `1D`, `1H`, `15M`
 
 
-<div id="auto-complete">
-  #### Autocompletar
-</div>
+#### Autocompletar {#auto-complete}
 
 Busca tickers de empresas con métodos de búsqueda flexibles.
 
@@ -123,13 +101,9 @@ results = fin.auto_complete(
 ```
 
 
-<div id="fundamental-data">
-  ### Datos fundamentales
-</div>
+### Datos fundamentales {#fundamental-data}
 
-<div id="fundamentals">
-  #### Fundamentos
-</div>
+#### Fundamentos {#fundamentals}
 
 Obtén datos fundamentales completos de una empresa.
 
@@ -143,9 +117,7 @@ fundamentals = fin.fundamentals(
 ```
 
 
-<div id="financials">
-  #### Estados financieros
-</div>
+#### Estados financieros {#financials}
 
 Accede a estados financieros detallados.
 
@@ -159,9 +131,7 @@ financials = fin.financials(
 ```
 
 
-<div id="valuation-ratios">
-  #### Ratios de valoración
-</div>
+#### Ratios de valoración {#valuation-ratios}
 
 Obtenga métricas y ratios de valoración.
 
@@ -175,9 +145,7 @@ valuation = fin.valuation_ratios(
 ```
 
 
-<div id="earning-ratios">
-  #### Ratios de beneficios
-</div>
+#### Ratios de beneficios {#earning-ratios}
 
 Obtén ratios y métricas relacionadas con los beneficios.
 
@@ -191,9 +159,7 @@ earning_ratios = fin.earning_ratios(
 ```
 
 
-<div id="operation-ratios">
-  #### Ratios operativos
-</div>
+#### Ratios operativos {#operation-ratios}
 
 Obtener ratios de eficiencia operativa.
 
@@ -207,9 +173,7 @@ operation_ratios = fin.operation_ratios(
 ```
 
 
-<div id="corporate-events-calendar-data">
-  ### Eventos corporativos y datos de calendar
-</div>
+### Eventos corporativos y datos de calendar {#corporate-events-calendar-data}
 
 Todos los métodos de calendar admiten paginación y filtrado:
 
@@ -305,13 +269,9 @@ conference_calls = fin.conference_calls(
 ```
 
 
-<div id="company-information">
-  ### Información de la empresa
-</div>
+### Información de la empresa {#company-information}
 
-<div id="company-profile">
-  #### Perfil de la empresa
-</div>
+#### Perfil de la empresa {#company-profile}
 
 Obtén información detallada del perfil de la empresa.
 
@@ -320,9 +280,7 @@ profile = fin.company_profile(company_ticker='AAPL')
 ```
 
 
-<div id="company">
-  #### Empresa
-</div>
+#### Empresa {#company}
 
 Obtén información básica sobre la empresa.
 
@@ -331,9 +289,7 @@ company = fin.company(company_ticker='AAPL')
 ```
 
 
-<div id="share-class">
-  #### Clase de acciones
-</div>
+#### Clase de acciones {#share-class}
 
 Obtener detalles de la clase de acciones.
 
@@ -342,9 +298,7 @@ share_class = fin.share_class(company_ticker='AAPL')
 ```
 
 
-<div id="earning-reports">
-  #### Informes de resultados
-</div>
+#### Informes de resultados {#earning-reports}
 
 Obtén informes históricos de resultados.
 
@@ -353,9 +307,7 @@ earning_reports = fin.earning_reports(company_ticker='AAPL')
 ```
 
 
-<div id="logos">
-  #### Logos
-</div>
+#### Logos {#logos}
 
 Obtén logotipos de empresas con filtros opcionales.
 
@@ -367,13 +319,9 @@ logos = fin.logos(
 ```
 
 
-<div id="screening-analysis">
-  ### Filtrado y análisis
-</div>
+### Filtrado y análisis {#screening-analysis}
 
-<div id="instruments">
-  #### Instrumentos
-</div>
+#### Instrumentos {#instruments}
 
 Filtre valores por sector y capitalización de mercado.
 
@@ -385,9 +333,7 @@ instruments = fin.instruments(
 ```
 
 
-<div id="security">
-  #### Valor
-</div>
+#### Valor {#security}
 
 Obtén los detalles del valor, incluidos symbol, exchange, currency y CUSIP.
 
@@ -396,9 +342,7 @@ security = fin.security(company_ticker='AAPL')
 ```
 
 
-<div id="movers">
-  #### Movers
-</div>
+#### Movers {#movers}
 
 Obtén los principales valores al alza y a la baja.
 
@@ -410,9 +354,7 @@ movers = fin.movers(
 ```
 
 
-<div id="ticker-detail">
-  #### Detalle del ticker
-</div>
+#### Detalle del ticker {#ticker-detail}
 
 Obtén estadísticas clave, información de empresas comparables y datos de percentiles.
 
@@ -421,13 +363,9 @@ detail = fin.ticker_detail(company_ticker='AAPL')
 ```
 
 
-<div id="options-data">
-  ### Datos de opciones
-</div>
+### Datos de opciones {#options-data}
 
-<div id="options-activity">
-  #### Actividad de opciones
-</div>
+#### Actividad de opciones {#options-activity}
 
 Obtener la actividad de negociación de opciones.
 
@@ -444,13 +382,9 @@ options = fin.options_activity(
 ***
 
 
-<div id="news-data-module">
-  ## Módulo de datos de noticias
-</div>
+## Módulo de datos de noticias {#news-data-module}
 
-<div id="initialization">
-  ### Inicialización
-</div>
+### Inicialización {#initialization-2}
 
 ```python
 from benzingaorg import news_data
@@ -459,13 +393,9 @@ news = news_data.News(api_key='YOUR_API_KEY')
 ```
 
 
-<div id="news-methods">
-  ### Métodos de noticias
-</div>
+### Métodos de noticias {#news-methods}
 
-<div id="news">
-  #### Noticias
-</div>
+#### Noticias {#news}
 
 Obtén noticias con opciones flexibles de filtrado y visualización.
 
@@ -486,9 +416,7 @@ articles = news.news(
 * `headline` - Solo titulares
 
 
-<div id="top-news">
-  #### Noticias destacadas
-</div>
+#### Noticias destacadas {#top-news}
 
 Obtén artículos de noticias que son tendencia.
 
@@ -501,9 +429,7 @@ top = news.top_news(
 ```
 
 
-<div id="channels">
-  #### Canales
-</div>
+#### Canales {#channels}
 
 Obtiene la lista de canales de noticias disponibles.
 
@@ -514,9 +440,7 @@ channels = news.channels()
 **Devuelve:** Nombres e identificadores de canales
 
 
-<div id="quantified-news">
-  #### Noticias cuantificadas
-</div>
+#### Noticias cuantificadas {#quantified-news}
 
 Obtén datos de noticias con métricas cuantitativas.
 
@@ -534,9 +458,7 @@ quantified = news.quantified_news(
 ***
 
 
-<div id="output-formatting">
-  ## Formato de salida
-</div>
+## Formato de salida {#output-formatting}
 
 Ambos módulos admiten el método `.output()` para mejorar la visualización del JSON:
 
@@ -553,9 +475,7 @@ news.output(articles)
 ***
 
 
-<div id="complete-example">
-  ## Ejemplo completo
-</div>
+## Ejemplo completo {#complete-example}
 
 ```python
 from benzingaorg import financial_data, news_data
@@ -581,16 +501,12 @@ news.output(articles)
 ***
 
 
-<div id="resources">
-  ## Recursos
-</div>
+## Recursos {#resources}
 
 - **Repositorio**: [github.com/Benzinga/benzinga-python-client](https://github.com/Benzinga/benzinga-python-client)
 - **Licencia**: MIT
 - **Clave de la API**: [cloud.benzinga.com](https://cloud.benzinga.com)
 
-<div id="support">
-  ## Soporte
-</div>
+## Soporte {#support}
 
 Para soporte técnico y provisión de claves de API, contacte con Benzinga en [cloud.benzinga.com](https://cloud.benzinga.com).

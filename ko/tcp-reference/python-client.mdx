@@ -9,18 +9,14 @@ icon: "python"
   소스 코드를 확인하고 기여해 보세요
 </Card>
 
-<div id="features">
-  ## 기능
-</div>
+## 기능 {#features}
 
 * Python 2.6+ 및 Python 3와 호환
 * 외부 종속성 없음
 * 대용량 메시지 지원
 * 지수 백오프를 사용하는 재시도 로직 구성 가능
 
-<div id="installation">
-  ## 설치
-</div>
+## 설치 {#installation}
 
 `setup.py`를 사용하여 라이브러리를 설치합니다:
 
@@ -30,9 +26,7 @@ cd python-bztcp
 python setup.py install
 ```
 
-<div id="quick-start">
-  ## 빠른 시작
-</div>
+## 빠른 시작 {#quick-start}
 
 내장 데모를 사용하여 클라이언트를 테스트하세요:
 
@@ -56,9 +50,7 @@ python setup.py install
   </Tab>
 </Tabs>
 
-<div id="basic-usage">
-  ## 기본 사용 방법
-</div>
+## 기본 사용 방법 {#basic-usage}
 
 `bztcp.client.Client` 클래스가 연결 및 스트리밍을 담당합니다.
 
@@ -73,13 +65,9 @@ for content in client.content_items():
     print(title)
 ```
 
-<div id="configuration-options">
-  ## 구성 옵션
-</div>
+## 구성 옵션 {#configuration-options}
 
-<div id="retry-configuration">
-  ### 재시도 구성
-</div>
+### 재시도 구성 {#retry-configuration}
 
 지수 백오프를 사용해 재시도 동작을 구성하세요:
 
@@ -107,13 +95,9 @@ for content in client.content_items():
 | `delay`    | 재시도 간 초기 지연 시간(초 단위) | -       |
 | `backoff`  | 지수 백오프에 사용할 곱셈 계수    | -       |
 
-<div id="advanced-usage">
-  ## 고급 사용법
-</div>
+## 고급 사용법 {#advanced-usage}
 
-<div id="low-level-message-handling">
-  ### 저수준 메시지 처리
-</div>
+### 저수준 메시지 처리 {#low-level-message-handling}
 
 연결 상태와 개별 메시지를 보다 세밀하게 제어하려면:
 
@@ -142,17 +126,13 @@ while True:
         break
 ```
 
-<div id="message-status-constants">
-  ### 메시지 상태 상수
-</div>
+### 메시지 상태 상수 {#message-status-constants}
 
 | 상태 | 설명 |
 |--------|-------------|
 | `STATUS_STREAM` | 일반적인 스트리밍 콘텐츠 메시지 |
 
-<div id="key-methods">
-  ### 주요 메서드
-</div>
+### 주요 메서드 {#key-methods}
 
 | Method | Description |
 |--------|-------------|
@@ -160,9 +140,7 @@ while True:
 | `next_msg()` | 다음 원시 메시지 객체를 반환합니다 |
 | `disconnect()` | 서버와의 연결을 정상적으로 종료합니다 |
 
-<div id="error-handling">
-  ## 오류 처리
-</div>
+## 오류 처리 {#error-handling}
 
 이 라이브러리는 Benzinga 관련 오류에 대해 `BzException` 예외를 던집니다.
 
@@ -178,9 +156,7 @@ except Exception as e:
     print(f"예기치 않은 오류: {e}")
 ```
 
-<div id="complete-example">
-  ## 전체 예제
-</div>
+## 전체 예제 {#complete-example}
 
 ```python
 #!/usr/bin/env python
@@ -218,9 +194,7 @@ if __name__ == '__main__':
     main()
 ```
 
-<div id="see-also">
-  ## 관련 문서
-</div>
+## 관련 문서 {#see-also}
 
 * [Connection Guide](/ko/tcp-reference/connection) - 서버 상세 정보와 인증
 * [Message Format](/ko/tcp-reference/message-format) - JSON 구조 참조

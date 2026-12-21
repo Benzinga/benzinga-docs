@@ -4,15 +4,11 @@ description: "リアルタイムのアナリスト・レーティングと目標
 asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 アナリストのレーティング変更および目標株価の更新をリアルタイムで購読できます。格上げ、格下げ、新規カバレッジ開始、目標株価の調整を、発生したタイミングで監視できます。
 
-<div id="key-features">
-  ### 主な機能
-</div>
+### 主な機能 {#key-features}
 
 - **リアルタイム・レーティング**: アナリストのレーティング変更をリアルタイムに通知
 - **目標株価**: 現在および過去の目標株価とその調整履歴を追跡
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 - **アクション分類**: アップグレード、ダウングレード、維持、新規、再提示
 - **銘柄でフィルタリング**: 特定のティッカーまたはISINを購読
 
-<div id="use-cases">
-  ### ユースケース
-</div>
+### ユースケース {#use-cases}
 
 - リアルタイムのレーティング変更アラートと通知を構築する
 - アナリスト・ファームのパフォーマンスと精度を追跡する
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 - レーティングの格上げ／格下げダッシュボードを作成する
 - アナリストのアクションに基づく自動売買戦略を構築する
 
-<div id="quick-start">
-  ## クイックスタート
-</div>
+## クイックスタート {#quick-start}
 
 上部のインタラクティブなウェブソケットテスターを使って、リアルタイムでストリーム接続をテストします。
 
-<div id="connection-url">
-  ### 接続URL
-</div>
+### 接続URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### クエリパラメータ
-</div>
+### クエリパラメータ {#query-parameters}
 
 | パラメータ | 必須 | 説明 |
 |-----------|------|------|
@@ -55,9 +43,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `tickers` | No | ティッカーシンボルのカンマ区切りリスト（例: `AAPL,TSLA`） |
 | `isins` | No | 絞り込み対象の ISIN（国際証券識別番号）のカンマ区切りリスト |
 
-<div id="message-example">
-  ## メッセージ例
-</div>
+## メッセージ例 {#message-example}
 
 ```json
 {
@@ -88,9 +74,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="rating-actions">
-  ### レーティングアクション
-</div>
+### レーティングアクション {#rating-actions}
 
 | アクション | 説明 |
 |--------|-------------|
@@ -100,9 +84,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `Initiates` | 初めてのレーティング付与 |
 | `Reiterates` | 既存レーティングの再表明 |
 
-<div id="message-actions">
-  ### メッセージアクション
-</div>
+### メッセージアクション {#message-actions}
 
 | Action | 説明 |
 |--------|-------------|
@@ -110,18 +92,14 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | レーティングが更新された |
 | `deleted` / `Deleted` | レーティングが削除された |
 
-<div id="interactive-commands">
-  ## 対話型コマンド
-</div>
+## 対話型コマンド {#interactive-commands}
 
 | Command | 説明 |
 |---------|-------------|
 | `ping` | 接続を維持する（`pong` で応答） |
 | `replay` | 最大で直近100件のキャッシュ済みメッセージを再送信 |
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## ベストプラクティス {#best-practices}
 
 - **変更の追跡**: アップグレード/ダウングレードを検知するために `rating_current` と `rating_prior` を比較する
 - **目標株価の変動**: 目標株価の変更を把握するために `pt_current` と `pt_prior` を監視する

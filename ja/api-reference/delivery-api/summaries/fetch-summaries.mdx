@@ -1,5 +1,5 @@
 ---
-title: "トランスクリプト要約の取得"
+title: "書き起こしサマリーの取得"
 openapi: /ja/openapi/delivery_api.spec.yml GET /api/v1/transcripts/summaries
 ---
 
@@ -34,61 +34,9 @@ openapi: /ja/openapi/delivery_api.spec.yml GET /api/v1/transcripts/summaries
     "pagination": {
       "hits": 16110,
       "page": 1,
-      "page_count": 1611,
+      "page_count": 8055,
       "page_size": 2
     }
-  }
-  ```
-
-  ```json Response (400 Bad Request)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "bad_request",
-        "id": "invalid_parameter",
-        "value": "無効な search_keys_type パラメータ"
-      }
-    ]
-  }
-  ```
-
-  ```json Response (401 Unauthorized)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "auth_failed",
-        "id": "unauthorized",
-        "value": "認証トークンが無効または存在しません"
-      }
-    ]
-  }
-  ```
-
-  ```json Response (404 Not Found)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "no_data_found",
-        "id": "not_found",
-        "value": "指定された検索キーのロゴが見つかりませんでした"
-      }
-    ]
-  }
-  ```
-
-  ```json Response (500 Internal Server Error)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "internal_server_error",
-        "id": "server_error",
-        "value": "リクエストの処理中に予期しないエラーが発生しました"
-      }
-    ]
   }
   ```
 </ResponseExample>

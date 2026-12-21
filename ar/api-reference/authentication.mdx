@@ -11,166 +11,154 @@ description: "كيفية مصادقة طلباتك المرسلة إلى واج�
 
 يمكنك عرض وإدارة مفتاح الـ API الخاص بك في [وحدة تحكم مطوري Benzinga](https://www.benzinga.com/apis/licensing/register).
 
-<div id="authentication-methods">
-  ## طرق المصادقة
-</div>
+## طرق المصادقة {#authentication-methods}
 
-تدعم واجهة برمجة التطبيقات API من Benzinga طريقتين للمصادقة. نوصي بشدة باستخدام طريقة **HTTP Header** في بيئات الإنتاج لأنها أكثر أمانًا وتمنع ظهور مفتاح الـ API الخاص بك في سجلات عناوين URL.
+تدعم واجهة برمجة التطبيقات API من Benzinga طريقتين لإرسال مفتاح الـ API الخاص بك. نوصي باستخدام طريقة **رأس HTTP** في بيئات الإنتاج، لأنها تُبقي مفتاحك بعيدًا عن عناوين URL وسجلات الخادم.
 
-<div id="1-http-header-recommended">
-  ### 1. ترويسة HTTP (موصى بها)
-</div>
+### رأس HTTP (الطريقة الموصى بها) {#http-header-recommended}
 
-للمصادقة عبر الترويسة، أضِف الترويسة `Authorization` بالقيمة `token <YOUR_API_KEY>`.
+أرسل مفتاحك قيمةً للرأس `Authorization`. أرسل المفتاح وحده، دون البادئة `token` أو `Bearer`.
 
 ```http
-Authorization: token <YOUR_API_KEY>
+GET /api/v2/news?pageSize=1 HTTP/1.1
+Host: api.benzinga.com
+Authorization: <YOUR_API_KEY>
+Accept: application/json
 ```
 
+<Warning>
+  لا تُضِف أي بادئة إلى قيمة الرأس. تُرفض الصيغتان `Authorization: token <YOUR_API_KEY>` و`Authorization: Bearer <YOUR_API_KEY>` برمز الحالة `401`، حتى لو أرسلت معامل الاستعلام `token` بقيمة صالحة.
+</Warning>
 
-<div id="2-query-parameter">
-  ### 2. معامل الاستعلام
-</div>
+### معامل الاستعلام {#query-parameter}
 
-للاختبار السريع أو عندما يتعذر تعديل الترويسات، يمكنك تمرير مفتاحك في معامل استعلام باسم `token`.
+للاختبار السريع، أو عندما يتعذر عليك تعيين الرؤوس، مرّر مفتاحك في معامل استعلام باسم `token`.
 
 ```http
-https://api.benzinga.com/api/v2/news?token=<YOUR_API_KEY>
+https://api.benzinga.com/api/v2/news?pageSize=1&token=<YOUR_API_KEY>
 ```
 
-
-<div id="code-examples">
-  ## أمثلة على الشيفرة
-</div>
-
-فيما يلي أمثلة جاهزة للاستخدام في بيئة الإنتاج للاتصال بواجهة برمجة التطبيقات API من Benzinga بلغات برمجة شائعة.
+## أمثلة على الشيفرة {#code-examples}
 
 <CodeGroup>
+  ```bash cURL
+  # مُوصى به: المصادقة عبر الترويسة
+  curl 'https://api.benzinga.com/api/v2/news?pageSize=1' \
+    -H 'Authorization: YOUR_API_KEY' \
+    -H 'Accept: application/json'
 
-```bash cURL
-# مُوصى به: المصادقة عبر الترويسة
-curl -L 'https://api.benzinga.com/api/v2/news?pageSize=1' \
--H 'Authorization: token YOUR_API_KEY' \
--H 'Accept: application/json'
+  # بديل: معامل استعلام
+  curl 'https://api.benzinga.com/api/v2/news?pageSize=1&token=YOUR_API_KEY' \
+    -H 'Accept: application/json'
+  ```
 
-# بديل: معامل استعلام
-curl -L 'https://api.benzinga.com/api/v2/news?pageSize=1&token=YOUR_API_KEY'
-```
+  ```python Python
+  import requests
 
+  API_KEY = "YOUR_API_KEY"
+  url = "https://api.benzinga.com/api/v2/news"
 
-```python Python
-import requests
+  # مُوصى به: المصادقة عبر الترويسة
+  headers = {
+      "Authorization": API_KEY,
+      "Accept": "application/json",
+  }
 
-url = "https://api.benzinga.com/api/v2/news"
+  params = {
+      "pageSize": 1,
+  }
 
-# مُوصى به: المصادقة عبر الترويسة
-headers = {
-    "Authorization": "token YOUR_API_KEY",
-    "Accept": "application/json"
-}
+  try:
+      response = requests.get(url, headers=headers, params=params)
+      response.raise_for_status()  # إثارة خطأ مفصل لحالات الاستجابة 4xx/5xx
+      data = response.json()
+      print(data)
+  except requests.exceptions.RequestException as e:
+      print(f"Error fetching data: {e}")
+  ```
 
-params = {
-    "pageSize": 1
-}
+  ```javascript Node.js
+  const axios = require('axios');
 
-try:
-    response = requests.get(url, headers=headers, params=params)
-    response.raise_for_status() # إثارة خطأ مفصل لحالات الاستجابة 4xx/5xx
-    data = response.json()
-    print(data)
-except requests.exceptions.RequestException as e:
-    print(f"Error fetching data: {e}")
-```
+  const apiKey = 'YOUR_API_KEY';
+  const url = 'https://api.benzinga.com/api/v2/news';
 
+  async function getNews() {
+    try {
+      const response = await axios.get(url, {
+        headers: {
+          'Authorization': apiKey,
+          'Accept': 'application/json'
+        },
+        params: {
+          pageSize: 1
+        }
+      });
 
-```javascript Node.js
-const axios = require('axios');
-
-const url = 'https://api.benzinga.com/api/v2/news';
-const apiKey = 'YOUR_API_KEY';
-
-async function getNews() {
-  try {
-    const response = await axios.get(url, {
-      headers: {
-        'Authorization': `token ${apiKey}`,
-        'Accept': 'application/json'
-      },
-      params: {
-        pageSize: 1
+      console.log(response.data);
+    } catch (error) {
+      if (error.response) {
+        // تم تنفيذ الطلب وردّ الخادم برمز حالة
+        // يقع خارج نطاق 2xx
+        console.error('Error Status:', error.response.status);
+        console.error('Error Data:', error.response.data);
+      } else {
+        console.error('Error Message:', error.message);
       }
-    });
-    
-    console.log(response.data);
-  } catch (error) {
-    if (error.response) {
-      // تم تنفيذ الطلب وردّ الخادم برمز حالة
-      // يقع خارج نطاق 2xx
-      console.error('Error Status:', error.response.status);
-      console.error('Error Data:', error.response.data);
-    } else {
-      console.error('Error Message:', error.message);
     }
   }
-}
 
-getNews();
-```
+  getNews();
+  ```
 
+  ```go Go
+  package main
 
-```go Go
-package main
+  import (
+  	"fmt"
+  	"io"
+  	"net/http"
+  )
 
-import (
-	"fmt"
-	"io/ioutil"
-	"net/http"
-)
+  func main() {
+  	url := "https://api.benzinga.com/api/v2/news?pageSize=1"
 
-func main() {
-	url := "https://api.benzinga.com/api/v2/news?pageSize=1"
-	apiKey := "YOUR_API_KEY"
+  	req, err := http.NewRequest("GET", url, nil)
+  	if err != nil {
+  		panic(err)
+  	}
 
-	req, err := http.NewRequest("GET", url, nil)
-	if err != nil {
-		panic(err)
-	}
+  	req.Header.Add("Authorization", "YOUR_API_KEY")
+  	req.Header.Add("Accept", "application/json")
 
-	// مُوصى به: المصادقة عبر الترويسة
-	req.Header.Add("Authorization", fmt.Sprintf("token %s", apiKey))
-	req.Header.Add("Accept", "application/json")
+  	client := &http.Client{}
+  	resp, err := client.Do(req)
+  	if err != nil {
+  		panic(err)
+  	}
+  	defer resp.Body.Close()
 
-	client := &http.Client{}
-	resp, err := client.Do(req)
-	if err != nil {
-		panic(err)
-	}
-	defer resp.Body.Close()
+  	if resp.StatusCode >= 400 {
+  		fmt.Printf("Error: Status Code %d\n", resp.StatusCode)
+  		return
+  	}
 
-	if resp.StatusCode >= 400 {
-		fmt.Printf("Error: Status Code %d\n", resp.StatusCode)
-		return
-	}
+  	body, err := io.ReadAll(resp.Body)
+  	if err != nil {
+  		panic(err)
+  	}
 
-	body, err := ioutil.ReadAll(resp.Body)
-	if err != nil {
-		panic(err)
-	}
-
-	fmt.Println(string(body))
-}
-```
-
+  	fmt.Println(string(body))
+  }
+  ```
 </CodeGroup>
 
-<div id="troubleshooting">
-  ## استكشاف الأخطاء وإصلاحها
-</div>
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-أخطاء المصادقة الشائعة وكيفية حلّها.
+فيما يلي أخطاء المصادقة الشائعة وطرق حلها. يختلف نص الاستجابة الفعلي باختلاف واجهة برمجة التطبيقات API التي تستدعيها؛ راجع [الأخطاء](./errors) لمزيد من التفاصيل.
 
-| رمز الحالة | الرسالة | السبب المحتمل | الحل |
-| :---------- | :------------- | :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| **401**     | `Unauthorized` | مفتاح واجهة برمجة التطبيقات API غير صالح | تحقّق من أن مفتاح واجهة برمجة التطبيقات API صحيح ولم يتم إعادة إنشائه، وتأكد من عدم وجود مسافات إضافية في القيمة المنسوخة. |
-| **401**     | `Unauthorized` | مفتاح واجهة برمجة التطبيقات API مفقود | تأكد من أن رأس `Authorization` منسّق بالشكل الصحيح `token <KEY>` أو أن معامل `token` موجود. |
-| **403**     | `Forbidden`    | أذونات غير كافية | مفتاح واجهة برمجة التطبيقات API صالح، لكن خطتك لا تتضمن صلاحية الوصول إلى نقطة النهاية المطلوبة. تواصل مع فريق المبيعات أو الدعم لترقية خطتك. |
+| رمز الحالة | مثال على نص الاستجابة                                                                 | السبب المحتمل                                                               | الحل                                                                                                                                                                                                                                                                                                 |
+| :--------- | :------------------------------------------------------------------------------------ | :-------------------------------------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **401**    | `["Access denied for user 0 \"anonymous\""]`                                          | مفتاح API مفقود أو غير صالح أو منسَّق بشكل خاطئ                             | تحقق من صحة المفتاح وأنه لم يُعَد إنشاؤه، ومن خلوه من أي مسافات زائدة. إذا كنت تستخدم الرأس، فأرسل المفتاح وحده (`Authorization: <KEY>`) دون البادئة `token` أو `Bearer`. وإلا فتأكد من وجود معامل الاستعلام `token`.                                                                                |
+| **401**    | `{"ok":false,"errors":[{"code":"auth_failed","value":"authentication failed", ...}]}` | المفتاح مفقود أو غير صالح، أو أن خطتك لا تشمل واجهة برمجة التطبيقات API هذه | تُرجع بعض واجهات برمجة التطبيقات (مثل الأساسيات المالية وBars وعروض الأسعار المتأخرة) الرمز `401` في حالتين: عند استخدام مفتاح غير صالح، وعند استخدام مفتاح صالح لا يملك صلاحية الوصول إلى تلك الواجهة. إذا كان مفتاحك يعمل مع نقاط نهاية أخرى، فتواصل مع فريق المبيعات أو الدعم بشأن صلاحية الوصول. |
+| **403**    | `["Unauthorized for Route"]`                                                          | صلاحيات غير كافية                                                           | مفتاح API الخاص بك صالح، لكن خطتك لا تشمل الوصول إلى نقطة النهاية المطلوبة. تواصل مع فريق المبيعات أو الدعم لترقية خطتك.                                                                                                                                                                             |

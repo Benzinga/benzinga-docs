@@ -4,90 +4,86 @@ openapi: /es/openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/shareCla
 ---
 
 <ResponseExample>
-```json Respuesta (200 OK)
-{
-  "result": [
-    {
-      "company": {
-        "primarySymbol": "AAPL",
-        "primaryExchange": "NAS",
-        "cik": "320193",
-        "isin": "CA03785Y1007",
-        "cusip": "03785Y100",
-        "standardName": "Apple",
-        "countryId": "USA",
-        "isReit": false,
-        "industryTemplateCode": "N",
-        "businessCountryId": "USA",
-        "isLimitedPartnership": false,
-        "yearofEstablishment": 1977,
-        "isLimitedLiabilityCompany": false
-      },
-      "shareClass": {
-        "shareClassId": "0P000000GY",
-        "companyId": "0C00000ADA",
+  ```json Respuesta (200 OK)
+  {
+    "result": [
+      {
+        "company": {
+          "primarySymbol": "AAPL",
+          "primaryExchange": "NAS",
+          "cik": "320193",
+          "isin": "US0378331005",
+          "cusip": "037833100",
+          "standardName": "Apple",
+          "countryId": "USA",
+          "isReit": false,
+          "industryTemplateCode": "N",
+          "businessCountryId": "USA",
+          "isLimitedPartnership": false,
+          "yearofEstablishment": 1977,
+          "isLimitedLiabilityCompany": false
+        },
+        "shareClass": {
+          "shareClassId": "0P000000GY",
+          "companyId": "0C00000ADA",
+          "symbol": "AAPL",
+          "exchangeId": "NAS",
+          "currencyId": "USD",
+          "ipoDate": "1980-12-12",
+          "isDepositaryReceipt": false,
+          "securityType": "ST00000001",
+          "shareClassStatus": "A",
+          "isPrimaryShare": true,
+          "isDividendReinvest": false,
+          "isDirectInvest": false,
+          "investmentId": "E0USA002US",
+          "ipoOfferPrice": 28.75,
+          "mic": "XNAS",
+          "exchangeSubMarketGlobalId": "EX$$$$XNGS",
+          "conversionRatio": 1.0,
+          "parValue": 1e-05,
+          "suspensionStatus": false,
+          "marketDataId": "126.1.AAPL",
+          "isPrimaryShare1031": true,
+          "investmentPrimaryIssuer": true
+        },
         "symbol": "AAPL",
-        "exchangeId": "NAS",
-        "currencyId": "USD",
-        "ipoDate": "1980-12-12",
-        "isDepositaryReceipt": false,
-        "securityType": "ST00000001",
-        "shareClassStatus": "A",
-        "isPrimaryShare": true,
-        "isDividendReinvest": false,
-        "isDirectInvest": false,
-        "investmentId": "E0USA002US",
-        "ipoOfferPrice": 28.75,
-        "mic": "XNAS",
-        "exchangeSubMarketGlobalId": "EX$$$$XNGS",
-        "conversionRatio": 1.0,
-        "parValue": 1e-05,
-        "suspensionStatus": false,
-        "marketDataId": "126.1.AAPL",
-        "isPrimaryShare1031": true,
-        "investmentPrimaryIssuer": true
-      },
-      "symbol": "AAPL",
-      "idType": "SYMBOL",
-      "id": "AAPL"
-    }
+        "idType": "SYMBOL",
+        "id": "AAPL"
+      }
+    ]
+  }
+  ```
+
+  ```json Respuesta (400 Bad Request)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "3jgQQHwZgzs6FrtyUCegvX",
+        "code": "bad_request",
+        "value": "param validation failed: Key: 'fundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      }
+    ]
+  }
+  ```
+
+  ```json Respuesta (401 Unauthorized)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "3pDLF5Zjx647vna8s2GYDw",
+        "code": "auth_failed",
+        "value": "authentication failed"
+      }
+    ]
+  }
+  ```
+
+  ```json Respuesta (500 Internal Server Error)
+  [
+    "Received unexpected response 500 from external service"
   ]
-}
-```
-```json Respuesta (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Token de autenticación no válido o ausente"
-    }
-  ]
-}
-```
-```json Respuesta (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "No se encontraron datos para los parámetros especificados"
-    }
-  ]
-}
-```
-```json Respuesta (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "Se produjo un error inesperado al procesar su solicitud"
-    }
-  ]
-}
-```
+  ```
 </ResponseExample>

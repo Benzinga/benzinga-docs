@@ -3,40 +3,28 @@ title: "نظرة عامة"
 description: "دليل شامل للبحث عن شعارات الشركات والصناديق والعملات المشفّرة واسترجاعها باستخدام معرّفات متعددة"
 ---
 
-<div id="introduction">
-  ## المقدمة
-</div>
+## المقدمة {#introduction}
 
-توفر واجهة برمجة التطبيقات API لشعارات Benzinga إمكانية الوصول إلى شعارات عالية الجودة للشركات والصناديق والعملات المشفّرة. يمكنك البحث عن الشعارات باستخدام عدة أنواع من المعرّفات بما في ذلك الرموز، وأرقام CIK، وأكواد رقم التعريف الدولي للأوراق المالية ISIN، وCUSIP، وFIGI، وغيرها.
+توفر واجهة برمجة التطبيقات Logos API لشعارات Benzinga إمكانية الوصول إلى شعارات عالية الجودة للشركات والصناديق والعملات المشفّرة. يمكنك البحث عن الشعارات حسب الرمز (بما في ذلك الرموز المقترنة بالبورصة (exchange) أو الدولة أو العملة المشفّرة)، أو CIK، أو رقم التعريف الدولي للأوراق المالية ISIN، أو CUSIP، أو معرّف الشركة في Benzinga (`company_id`).
 
-<div id="available-endpoints">
-  ## نقاط النهاية المتاحة
-</div>
+## نقاط النهاية المتاحة {#available-endpoints}
 
-<div id="logossearch">
-  ### `/logos/search`
-</div>
+### `GET /api/v2/logos/search` {#get-apiv2logossearch}
 
-يتيح البحث عن الشعارات باستخدام معرّفات مختلفة. يُرجع عناوين URL للشعارات، وتفاصيل الأوراق المالية، والبيانات الوصفية.
+يتيح البحث عن الشعارات باستخدام معرّفات مختلفة. يُرجع عناوين URL للشعارات والبيانات الوصفية. أضف `securities=true` لإرجاع تفاصيل الأوراق المالية أيضًا.
 
-<div id="logossync">
-  ### `/logos/sync`
-</div>
+### `GET /api/v2.1/logos/sync` {#get-apiv21logossync}
 
-واجهة مزامنة جماعية لاسترجاع شعارات متعددة مع دعم تقسيم النتائج إلى صفحات (pagination).
+نقطة نهاية للمزامنة الجماعية لاسترجاع شعارات متعددة مع دعم ترقيم الصفحات (pagination). لإبقاء نسختك الخاصة من الشعارات محدّثة، راجع [تخزين الشعارات مؤقتًا وتحديثها](/ar/api-reference/logos-api/cache-and-update-logos).
 
-<div id="search-filters">
-  ## عوامل البحث
-</div>
+## عوامل البحث {#search-filters}
 
 تتيح واجهة برمجة التطبيقات API بحثًا مرنًا من خلال معاملين رئيسيين:
 
-- `search_keys` - قيمة المعرّف الذي تريد البحث باستخدامه
-- `search_keys_type` - نوع المعرّف (اختياري؛ القيمة الافتراضية `symbol`)
+* `search_keys` - قيمة المعرّف الذي تريد البحث باستخدامه
+* `search_keys_type` - نوع المعرّف (اختياري؛ القيمة الافتراضية `symbol`)
 
-<div id="1-filter-by-symbol">
-  ### 1. التصفية حسب الرمز
-</div>
+### 1. التصفية حسب الرمز {#1-filter-by-symbol}
 
 ابحث عن الشعارات باستخدام رموز تداول الأسهم.
 
@@ -51,10 +39,7 @@ description: "دليل شامل للبحث عن شعارات الشركات وا
 GET /api/v2/logos/search?search_keys=AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="2-filter-by-cik">
-  ### 2. التصفية حسب CIK
-</div>
+### 2. التصفية حسب CIK {#2-filter-by-cik}
 
 ابحث باستخدام مفتاح الفهرس المركزي (Central Index Key) الخاص بـ SEC. يدعم القيم ذات الأصفار البادئة ومن دونها.
 
@@ -75,10 +60,7 @@ GET /api/v2/logos/search?search_keys=320193&search_keys_type=cik&fields=logo_lig
 GET /api/v2/logos/search?search_keys=0000320193&search_keys_type=cik&fields=logo_light,logo_dark
 ```
 
-
-<div id="3-filter-by-isin">
-  ### 3. التصفية حسب رقم التعريف الدولي للأوراق المالية ISIN
-</div>
+### 3. التصفية حسب رقم التعريف الدولي للأوراق المالية ISIN {#3-filter-by-isin}
 
 ابحث باستخدام رقم التعريف الدولي للأوراق المالية ISIN.
 
@@ -93,32 +75,11 @@ GET /api/v2/logos/search?search_keys=0000320193&search_keys_type=cik&fields=logo
 GET /api/v2/logos/search?search_keys=US0378331005&search_keys_type=isin&fields=logo_light,logo_dark
 ```
 
-
-<div id="4-filter-by-figi-share-class">
-  ### 4. التصفية حسب فئة أسهم FIGI
-</div>
-
-ابحث باستخدام معرّف Bloomberg العالمي للأداة المالية (Financial Instrument Global Identifier) لفئات الأسهم.
-
-**المعاملات:**
-
-* `search_keys`: معرّف فئة أسهم FIGI (مثلًا: `BBG001SQKGD7`)
-* `search_keys_type`: `figi_share_class`
-
-**مثال:**
-
-```
-GET /api/v2/logos/search?search_keys=BBG001SQKGD7&search_keys_type=figi_share_class&fields=logo_light,logo_dark
-```
-
-
-<div id="5-filter-by-cusip">
-  ### 5. التصفية حسب CUSIP
-</div>
+### 4. التصفية حسب CUSIP {#4-filter-by-cusip}
 
 ابحث باستخدام رقم CUSIP (اختصارًا لـ Committee on Uniform Securities Identification Procedures).
 
-**المعاملات:**
+**المعلمات:**
 
 * `search_keys`: رقم CUSIP (مثلًا، `88160R101`)
 * `search_keys_type`: `cusip`
@@ -129,16 +90,13 @@ GET /api/v2/logos/search?search_keys=BBG001SQKGD7&search_keys_type=figi_share_cl
 GET /api/v2/logos/search?search_keys=88160R101&search_keys_type=cusip&fields=logo_light,logo_dark
 ```
 
+### 5. التصفية حسب الرمز مع العملة والبلد {#5-filter-by-symbol-with-currency-country}
 
-<div id="6-filter-by-symbol-with-currency-country">
-  ### 6. التصفية حسب الرمز مع العملة والبلد
-</div>
+قيِّد الرموز برموز الدولة أو العملة باستخدام النقطتين (`:`) أو النقطة (`.`) كفاصل.
 
-قيِّد الرموز برموز الدولة أو العملة باستخدام النقطتين (`:`) أو النقطة (`.`) كفاصل.
+**المعلمات:**
 
-**المعاملات:**
-
-* `search_keys`: الرمز مع المحدِّد (مثلًا، `AAPL:US`، `AAPL:USD`، `AAPL.US`)
+* `search_keys`: الرمز مع المحدِّد (مثلًا، `AAPL:US`، `AAPL:USD`، `AAPL.US`)
 * `search_keys_type`: `symbol`
 
 **أمثلة:**
@@ -149,10 +107,7 @@ GET /api/v2/logos/search?search_keys=AAPL:USD&search_keys_type=symbol&fields=log
 GET /api/v2/logos/search?search_keys=AAPL.US&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="7-filter-by-exchange-and-symbol">
-  ### 7. التصفية حسب الـ Exchange والرمز
-</div>
+### 6. التصفية حسب الـ Exchange والرمز {#6-filter-by-exchange-and-symbol}
 
 ابحث عن طريق الجمع بين رمز الـ exchange والرمز. يدعم كلًا من تنسيق Bloomberg-style (قديم) وتنسيق LSEG-style.
 
@@ -161,7 +116,7 @@ GET /api/v2/logos/search?search_keys=AAPL.US&search_keys_type=symbol&fields=logo
 * `search_keys`: الـ exchange والرمز (مثلًا `NASDAQ:AAPL`)
 * `search_keys_type`: `symbol`
 
-**رمز LSEG المكوَّن من 3 أحرف (الحالي):**
+**رمز LSEG المكوَّن من 3 أحرف (الحالي):**
 
 * `search_keys`: رمز الـ exchange والرمز (مثلًا `NSQ:AAPL`)
 * `search_keys_type`: `symbol`
@@ -173,35 +128,28 @@ GET /api/v2/logos/search?search_keys=NASDAQ:AAPL&search_keys_type=symbol&fields=
 GET /api/v2/logos/search?search_keys=NSQ:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
-
-<div id="8-filter-by-iso-mic-and-symbol">
-  ### 8. التصفية حسب رمز ISO MIC والرمز
-</div>
+### 7. التصفية حسب رمز ISO MIC والرمز {#7-filter-by-iso-mic-and-symbol}
 
 ابحث باستخدام رمز معرّف السوق وفق معيار ISO (ISO Market Identifier Code - MIC) مع الرمز (symbol).
 
-**المعاملات:**
+**المعلمات:**
 
-* `search_keys`: رمز MIC والرمز (مثلًا: `XYNS:AAPL`)
+* `search_keys`: رمز MIC والرمز (مثلًا: `XNAS:AAPL`، `XNYS:IBM`)
 * `search_keys_type`: `symbol`
 
 **مثال:**
 
 ```
-GET /api/v2/logos/search?search_keys=XYNS:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
+GET /api/v2/logos/search?search_keys=XNAS:AAPL&search_keys_type=symbol&fields=logo_light,logo_dark
 ```
 
+### 8. مرشحات شعارات العملات المشفرة {#8-crypto-logo-filters}
 
-<div id="9-crypto-logo-filters">
-  ### 9. مرشحات شعارات العملات الرقمية
-</div>
-
-ابحث عن شعارات العملات الرقمية باستخدام تنسيقات متعددة. تتعرّف واجهة برمجة التطبيقات API تلقائيًا على تنسيقات العملات الرقمية حتى في حال عدم تحديد `search_keys_type`.
+ابحث عن شعارات العملات المشفرة باستخدام تنسيقات متعددة. تتعرّف واجهة برمجة التطبيقات API تلقائيًا على تنسيقات العملات المشفرة حتى في حال عدم تحديد `search_keys_type`.
 
 **التنسيقات المدعومة:**
 
 * `CRYPTO:BTC`
-* `CRYPTO/BTC`
 * `$BTC`
 * `BTC/USD`
 
@@ -209,15 +157,11 @@ GET /api/v2/logos/search?search_keys=XYNS:AAPL&search_keys_type=symbol&fields=lo
 
 ```
 GET /api/v2/logos/search?search_keys=CRYPTO:BTC&fields=logo_light,logo_dark
-GET /api/v2/logos/search?search_keys=CRYPTO/BTC&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=$BTC&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=BTC/USD&fields=logo_light,logo_dark
 ```
 
-
-<div id="available-fields">
-  ## الحقول المتاحة
-</div>
+## الحقول المتاحة {#available-fields}
 
 يمكنك طلب أنواع شعارات محددة باستخدام معلمة `fields`. تتضمن الحقول المتاحة ما يلي:
 
@@ -240,41 +184,30 @@ GET /api/v2/logos/search?search_keys=BTC/USD&fields=logo_light,logo_dark
 GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vector_composite_light
 ```
 
+## معلمات إضافية {#additional-parameters}
 
-<div id="additional-parameters">
-  ## معلمات إضافية
-</div>
+### تخصيص الصورة {#image-customization}
 
-<div id="image-customization">
-  ### تخصيص الصورة
-</div>
+* `scale` - تغيير مقياس الصورة (مثلًا: `100x100`, `300x300`)
+* `max_width` - أقصى عرض للصورة المُرجَعة
+* `composite_radius` - نصف قطر الزوايا للصور المركّبة (عدد صحيح، النطاق `0-50`)
+* `composite_auto` - إنشاء الصور المركّبة تلقائيًا (قيمة منطقية)
 
-- `scale` - تغيير مقياس الصورة (مثلًا: `100x100`, `300x300`)
-- `max_width` - أقصى عرض للصورة المُرجَعة
-- `composite_radius` - نصف قطر الزوايا للصور المركّبة (عدد صحيح، النطاق `0-50`)
-- `composite_auto` - إنشاء الصور المركّبة تلقائيًا (قيمة منطقية)
+### ترقيم الصفحات (للمزامنة فقط) {#pagination-sync-only}
 
-<div id="pagination-bulk-sync-only">
-  ### ترقيم الصفحات (للمزامنة المجمّعة فقط)
-</div>
+* `page` - رقم الصفحة (عدد صحيح). الصفحة الأولى هي `0`
+* `pagesize` - عدد النتائج في كل صفحة (عدد صحيح، بحد أقصى `1000`)
+* `updated_since` - طابع زمني Unix بالثواني (UTC)، مثل `1797379200`. تُرجِع الشعارات المحدَّثة في هذا الوقت أو بعده فقط
 
-- `page` - رقم الصفحة (عدد صحيح)
-- `pagesize` - عدد النتائج لكل صفحة (عدد صحيح)
-- `updated_since` - التصفية حسب الطابع الزمني لآخر تحديث (صيغة ISO 8601)
+### تفاصيل الأوراق المالية {#security-details}
 
-<div id="security-details">
-  ### تفاصيل الأوراق المالية
-</div>
+* `securities` - اضبطه على `true` لتضمين مصفوفة `securities` تحتوي على تفاصيل الورقة المالية لكل نتيجة. وفي حال عدم استخدامه، لن تتضمن الاستجابة الحقل `securities`.
 
-- `securities` - تضمين معلومات تفصيلية عن الأوراق المالية في الاستجابة (boolean)
+## أمثلة على الاستجابات {#response-examples}
 
-<div id="response-examples">
-  ## أمثلة على الاستجابات
-</div>
+### استجابة 200 ناجحة {#200-success-response}
 
-<div id="200-success-response">
-  ### استجابة 200 ناجحة
-</div>
+الاستجابة لطلب `GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark&securities=true` (نسخة مختصرة: تعرض الاستجابة الفعلية جميع الأوراق المالية التابعة للشركة، مثل الإدراجات الأخرى وإيصالات الإيداع، كما أن عناوين URL في `files` مقتطعة):
 
 ```json
 {
@@ -296,6 +229,7 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
           "country": "US",
           "figi_share_class": "BBG001SQKGD7",
           "figi": "BBG000N9MNX3",
+          "name_short": "Tesla",
           "security_type": "Common Stock"
         }
       ],
@@ -310,46 +244,37 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 }
 ```
 
-
-<div id="401-unauthorized-response">
-  ### استجابة 401 غير المصرح بها
-</div>
+### استجابة 401 غير المصرح بها {#401-unauthorized-response}
 
 ```json
 {
   "ok": false,
   "errors": [
     {
+      "id": "U5bE6rCevyGmDPXtE7WmfD",
       "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "رمز وصول غير صالح أو مفقود"
+      "value": "authentication failed"
     }
   ]
 }
 ```
 
-
-<div id="404-not-found-response">
-  ### استجابة 404 لم يتم العثور عليها
-</div>
+### استجابة 404 لم يتم العثور عليها {#404-not-found-response}
 
 ```json
 {
   "ok": false,
   "errors": [
     {
+      "id": "oAfHe9xkvVxEERXy75SwfY",
       "code": "no_data_found",
-      "id": "not_found",
-      "value": "No logos found for the specified search key"
+      "value": "lookup failed for given search keys"
     }
   ]
 }
 ```
 
-
-<div id="500-internal-server-error-response">
-  ### استجابة خطأ 500 للخادم الداخلي
-</div>
+### استجابة خطأ 500 للخادم الداخلي {#500-internal-server-error-response}
 
 ```json
 {
@@ -364,10 +289,7 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 }
 ```
 
-
-<div id="authentication">
-  ## المصادقة
-</div>
+## المصادقة {#authentication}
 
 تتطلب جميع نقاط نهاية Logos API إجراء مصادقة باستخدام مفتاح واجهة برمجة التطبيقات API. تضمين رمز الوصول الخاص بك كمعامل في سلسلة الاستعلام:
 
@@ -375,25 +297,18 @@ GET /api/v2/logos/search?search_keys=TSLA&fields=logo_light,logo_dark,mark_vecto
 ?token=YOUR_API_KEY
 ```
 
+## أفضل الممارسات {#best-practices}
 
-<div id="best-practices">
-  ## أفضل الممارسات
-</div>
-
-1. **حدد search_keys_type** - رغم أن واجهة برمجة التطبيقات API تستخدم افتراضيًا القيمة `symbol`، فإن تحديد النوع صراحةً يحسّن الوضوح والأداء
+1. **حدد search&#95;keys&#95;type** - رغم أن واجهة برمجة التطبيقات API تستخدم افتراضيًا القيمة `symbol`، فإن تحديد النوع صراحةً يحسّن الوضوح والأداء
 2. **اطلب الحقول المطلوبة فقط** - اطلب فقط أنواع الشعارات التي تحتاجها لتقليل حجم الاستجابة وتحسين الأداء
-3. **استخدم bulk-sync لمجموعات البيانات الكبيرة** - عند جلب عدة شعارات، استخدم نقطة النهاية `/logos/bulk-sync` مع الترقيم الصفحي (pagination)
-4. **خزّن الاستجابات مؤقتًا** - عناوين url الخاصة بالشعارات تتضمن طوابع زمنية لانتهاء الصلاحية؛ خزّنها مؤقتًا بشكل مناسب لتقليل عدد استدعاءات واجهة برمجة التطبيقات API
-5. **تعامل مع الأخطاء بسلاسة** - تحقَّق دائمًا من الحقل `ok` في الاستجابات وتعامل مع حالات الخطأ بالشكل المناسب
+3. **استخدم المزامنة لمجموعات البيانات الكبيرة** - عند جلب عدد كبير من الشعارات، استخدم نقطة النهاية `/api/v2.1/logos/sync` مع ترقيم الصفحات
+4. **خزّن ملفات الشعارات لا روابطها** - تنتهي صلاحية روابط الشعارات بعد 24 ساعة من تلقي الاستجابة. احفظ الملفات واستخدم `updated_since` لتنزيل الشعارات التي تغيّرت فقط. راجع [تخزين الشعارات مؤقتًا وتحديثها](/ar/api-reference/logos-api/cache-and-update-logos)
+5. **تعامل مع الأخطاء بسلاسة** - تحقَّق دائمًا من الحقل `ok` في الاستجابات وتعامل مع حالات الخطأ بالشكل المناسب
 
-<div id="rate-limits">
-  ## حدود المعدل
-</div>
+## حدود المعدل {#rate-limits}
 
 يرجى مراجعة خطة اشتراكك في واجهة برمجة التطبيقات API للاطلاع على تفاصيل حدود المعدل. تواصل مع فريق الدعم إذا كنت بحاجة إلى حدود معدل أعلى لتطبيقك.
 
-<div id="support">
-  ## الدعم
-</div>
+## الدعم {#support}
 
 للحصول على مساعدة إضافية أو لطرح أسئلة حول Logos API، تواصل مع دعم واجهة برمجة التطبيقات لدى Benzinga أو راجع التوثيق التفصيلي لنقاط النهاية.

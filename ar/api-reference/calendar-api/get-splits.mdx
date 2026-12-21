@@ -4,63 +4,39 @@ openapi: /ar/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/splits
 ---
 
 <ResponseExample>
-```json Response (200 OK)
-{
-  "splits": [
-    {
-      "cusip": "87807D509",
-      "date_announced": "2025-12-30",
-      "date_distribution": "2025-01-06",
-      "date_ex": "2025-01-07",
-      "date_recorded": "2025-01-02",
-      "exchange": "NASDAQ",
-      "id": "677675329a903000017cb6f1",
-      "importance": 1,
-      "name": "TC BioPharm (Holdings)",
-      "notes": "",
-      "optionable": false,
-      "ratio": "1.25:1",
-      "split_type": "ADR Ratio Change",
-      "ticker": "TCBP",
-      "updated": 1735816783
-    }
-  ]
-}
-```
-```json Response (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "رمز الوصول للمصادقة غير صالح أو مفقود"
-    }
-  ]
-}
-```
-```json Response (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "لم يتم العثور على بيانات للمعلمات المحددة"
-    }
-  ]
-}
-```
-```json Response (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "حدث خطأ غير متوقع أثناء معالجة طلبك"
-    }
-  ]
-}
-```
+  ```json Response (200 OK)
+  {
+    "splits": [
+      {
+        "cusip": "87807D509",
+        "date_announced": "2025-12-30",
+        "date_distribution": "2025-01-06",
+        "date_ex": "2025-01-07",
+        "date_recorded": "2025-01-02",
+        "exchange": "NASDAQ",
+        "id": "677675329a903000017cb6f1",
+        "importance": 1,
+        "name": "TC BioPharm (Holdings)",
+        "notes": "",
+        "optionable": false,
+        "ratio": "1.25:1",
+        "split_type": "ADR Ratio Change",
+        "ticker": "TCBP",
+        "updated": 1735816783
+      }
+    ]
+  }
+  ```
+
+  ```text Response (400 Bad Request)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json Response (401 Unauthorized)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json Response (200 OK, no results)
+  []
+  ```
 </ResponseExample>

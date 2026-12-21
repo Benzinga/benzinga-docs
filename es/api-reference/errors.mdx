@@ -13,73 +13,103 @@ La API de Benzinga usa códigos de respuesta HTTP convencionales para indicar el
     Verifica siempre primero el **código de estado HTTP** para determinar si una solicitud fue exitosa. No confíes únicamente en el cuerpo de la respuesta, ya que el formato puede variar entre diferentes endpoints de la API.
 </Tip>
 
-<div id="http-status-codes">
-  ## Códigos de estado HTTP
-</div>
+## Códigos de estado HTTP {#http-status-codes}
 
 La siguiente tabla enumera los códigos de estado estándar que podrás encontrar.
 
-| Código | Estado | Descripción |
-| :--- | :--- | :--- |
-| **200** | `OK` | La solicitud se realizó correctamente. |
-| **400** | `Bad Request` | La solicitud no fue aceptada, a menudo debido a un parámetro ausente o no válido. |
-| **401** | `Unauthorized` | No se proporcionó una API Key válida. Verifica tu encabezado `Authorization` o el parámetro `token`. |
-| **402** | `Request Failed` | Los parámetros eran válidos, pero la solicitud falló por razones de lógica de negocio. |
-| **403** | `Forbidden` | La API Key es válida, pero no tienes permiso para acceder a este recurso. |
-| **404** | `Not Found` | El recurso solicitado (por ejemplo, ID, endpoint) no existe. |
-| **429** | `Too Many Requests` | Has excedido tu límite de solicitudes. |
-| **500** | `Internal Server Error` | Algo salió mal en los servidores de Benzinga. Estos casos son poco frecuentes. |
-| **503** | `Service Unavailable` | El servicio no está disponible temporalmente (por ejemplo, por mantenimiento). |
+| Código  | Estado                  | Descripción                                                                                                                                                                                                                                                   |
+| :------ | :---------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **200** | `OK`                    | La solicitud se realizó correctamente.                                                                                                                                                                                                                        |
+| **400** | `Bad Request`           | La solicitud no fue aceptada, a menudo debido a un parámetro ausente o no válido.                                                                                                                                                                             |
+| **401** | `Unauthorized`          | No se proporcionó una API Key válida. Verifica tu encabezado `Authorization` o el parámetro `token`. Algunas API (por ejemplo, Fundamentos, Barras y Cotización diferida) también devuelven `401` cuando la clave es válida, pero tu plan no incluye esa API. |
+| **402** | `Request Failed`        | Los parámetros eran válidos, pero la solicitud falló por razones de lógica de negocio.                                                                                                                                                                        |
+| **403** | `Forbidden`             | La API Key es válida, pero no tienes permiso para acceder a este recurso.                                                                                                                                                                                     |
+| **404** | `Not Found`             | El recurso solicitado (por ejemplo, ID, endpoint) no existe. Una consulta sin resultados suele devolver `200` con un array vacío (`[]`), no `404`.                                                                                                            |
+| **429** | `Too Many Requests`     | Has excedido tu límite de solicitudes.                                                                                                                                                                                                                        |
+| **500** | `Internal Server Error` | Algo salió mal en los servidores de Benzinga. Estos casos son poco frecuentes.                                                                                                                                                                                |
+| **503** | `Service Unavailable`   | El servicio no está disponible temporalmente (por ejemplo, por mantenimiento).                                                                                                                                                                                |
 
-<div id="error-response-bodies">
-  ## Cuerpos de respuesta de error
-</div>
+## Cuerpos de respuesta de error {#error-response-bodies}
 
-Si bien el código de estado HTTP es el indicador principal de un error, el cuerpo de la respuesta a menudo contiene detalles que pueden ayudarte a depurar. El formato de este cuerpo puede variar según la API que utilices.
+Si bien el código de estado HTTP es el indicador principal de un error, el cuerpo de la respuesta a menudo contiene detalles que pueden ayudarte a depurar. El formato de este cuerpo depende de la API que utilices y no siempre es JSON.
 
-<div id="format-1-simple-error-message">
-  ### Formato 1: Mensaje de error simple
-</div>
+### Formato 1: Mensaje de texto sin formato {#format-1-plain-text-message}
 
-Muchos endpoints (como la API de noticias) devuelven un `string` sencillo o un objeto JSON simple con un mensaje.
+Las API de noticias, calendario y señales devuelven los errores `400` y `500` como texto sin formato (`Content-Type: text/plain`), no como JSON. El mensaje suele incluir detalles adicionales sobre el parámetro que provocó el error.
 
-```json
-"Invalid or Missing Query Parameters"
+```text
+Parámetros de consulta no válidos o ausentes: strconv.ParseInt: al analizar "abc": sintaxis no válida
 ```
 
-O
+```text
+No se admite la paginación para conjuntos de resultados de más de 10000 (pageSize x page/offset); reduzca el rango de la consulta.
+```
+
+```text
+Error interno
+```
+
+Para las respuestas `401` y `403`, estas API devuelven un array JSON con una única cadena de texto que contiene un mensaje:
+
+```json
+["Access denied for user 0 \"anonymous\""]
+```
+
+```json
+["Unauthorized for Route"]
+```
+
+<Note>
+  Si no envías `accept: application/json`, estas API devuelven el error `401` en formato XML. La estructura del XML varía según la API:
+
+  * Noticias: `<error><message>Access denied for user 0 "anonymous"</message></error>`
+  * Calendario: `<?xml version="1.0" encoding="utf-8"?><result>Access denied for user 0 "anonymous"</result>`
+</Note>
+
+### Formato 2: Objeto de error estructurado {#format-2-structured-error-object}
+
+Las API más recientes, como Logos, Transcripciones y el proxy de la API de datos (Fundamentos, Barras, Cotización diferida), devuelven un objeto estructurado que contiene una lista de errores.
 
 ```json
 {
-  "message": "Invalid page size"
-}
-```
-
-
-<div id="format-2-structured-error-object">
-  ### Formato 2: Objeto de error estructurado
-</div>
-
-Las APIs más recientes (como Data API Proxy o Fundamentals) devuelven un objeto estructurado que contiene una lista de errores.
-
-```json
-{
-  "data": null,
+  "ok": false,
   "errors": [
     {
-      "code": "database_query_error",
-      "id": "ERR_12345",
-      "value": "No se pueden obtener datos para el símbolo: INVALID"
+      "id": "whpXXmwywBH8hPNrsj6Cca",
+      "code": "bad_request",
+      "value": "given field 'mark' not supported"
     }
-  ],
-  "ok": false
+  ]
 }
 ```
 
+Entre los valores habituales de `code` se encuentran `bad_request` (400), `auth_failed` (401) y `no_data_found` (404).
 
-<div id="handling-errors-programmatically">
-  ### Manejo de errores de forma programática
-</div>
+### Formato 3: Objeto de error y mensaje {#format-3-error-and-message-object}
+
+En caso de errores específicos de las transcripciones, como `call_not_found`, la API de transcripciones (`/api/v1/transcripts/*`) devuelve un objeto con un código de error (`error`) y un mensaje (`message`).
+
+```json
+{
+  "error": "call_not_found",
+  "message": "No call exists with this ID"
+}
+```
+
+### Errores de la puerta de enlace {#gateway-errors}
+
+Los errores generados por la puerta de enlace de la API, antes de que su solicitud llegue a un servicio de Benzinga, devuelven un objeto JSON con un campo `message`. Por ejemplo, se devuelve un `404` si la ruta no existe y un `503` si el servicio no está disponible.
+
+```json
+{
+  "message": "no Route matched with those values",
+  "request_id": "53ed475c3bb69f0539b7e179e56e4a04"
+}
+```
+
+Algunas rutas inexistentes devuelven, en su lugar, el mensaje `404 page not found` en texto sin formato, por ejemplo `/api/v2.1/calendar/fundamentals`.
+
+### Manejo de errores de forma programática {#handling-errors-programmatically}
 
 Debido a la posible variación en los cuerpos de respuesta, recomendamos una estrategia sólida de manejo de errores:
 

@@ -13,73 +13,103 @@ Benzinga API は、API リクエストの成功または失敗を示すために
     リクエストが成功したかどうかを判断する際は、必ず最初に **HTTP ステータスコード** を確認してください。レスポンスボディだけに依存しないでください。フォーマットは API エンドポイントごとに異なる場合があります。
 </Tip>
 
-<div id="http-status-codes">
-  ## HTTP ステータスコード
-</div>
+## HTTP ステータスコード {#http-status-codes}
 
 次の表は、遭遇しうる標準的なステータスコードの一覧です。
 
-| Code | Status | Description |
-| :--- | :--- | :--- |
-| **200** | `OK` | リクエストは正常に処理されました。 |
-| **400** | `Bad Request` | リクエストに問題があります。多くの場合、パラメータの欠如または不正が原因です。 |
-| **401** | `Unauthorized` | 有効な API Key が指定されていません。`Authorization` ヘッダーまたは `token` パラメータを確認してください。 |
-| **402** | `Request Failed` | パラメータは有効ですが、ビジネスロジック上の理由によりリクエストが失敗しました。 |
-| **403** | `Forbidden` | API Key は有効ですが、このリソースへアクセスする権限がありません。 |
-| **404** | `Not Found` | リクエストされたリソース（例: ID、エンドポイント）が存在しません。 |
-| **429** | `Too Many Requests` | レート制限の上限を超過しています。 |
-| **500** | `Internal Server Error` | Benzinga のサーバー側で問題が発生しました。これはまれに発生します。 |
-| **503** | `Service Unavailable` | サービスは一時的に利用できません（例: メンテナンス）。 |
+| Code    | Status                  | Description                                                                                                                                                            |
+| :------ | :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **200** | `OK`                    | リクエストは正常に処理されました。                                                                                                                                                      |
+| **400** | `Bad Request`           | リクエストに問題があります。多くの場合、パラメータの欠如または不正が原因です。                                                                                                                                |
+| **401** | `Unauthorized`          | 有効な API Key が指定されていません。`Authorization` ヘッダーまたは `token` パラメータを確認してください。一部の API (例: ファンダメンタルズ、ローソク足、Delayed Quotes) は、キーが有効であっても、ご利用のプランにその API が含まれていない場合に `401` を返します。 |
+| **402** | `Request Failed`        | パラメータは有効ですが、ビジネスロジック上の理由によりリクエストが失敗しました。                                                                                                                               |
+| **403** | `Forbidden`             | API Key は有効ですが、このリソースへアクセスする権限がありません。                                                                                                                                  |
+| **404** | `Not Found`             | リクエストされたリソース (例: ID、エンドポイント) が存在しません。なお、クエリに一致するレコードがない場合は、通常 `404` ではなく `200` と空の配列 (`[]`) が返されます。                                                                    |
+| **429** | `Too Many Requests`     | レート制限の上限を超過しています。                                                                                                                                                      |
+| **500** | `Internal Server Error` | Benzinga のサーバー側で問題が発生しました。これはまれに発生します。                                                                                                                                 |
+| **503** | `Service Unavailable`   | サービスは一時的に利用できません (例: メンテナンス) 。                                                                                                                                         |
 
-<div id="error-response-bodies">
-  ## エラーレスポンスボディ
-</div>
+## エラーレスポンスボディ {#error-response-bodies}
 
-HTTP ステータスコードはエラーの主な指標ですが、レスポンスボディにはデバッグに役立つ詳細情報が含まれていることがよくあります。このボディの形式は、どの API を呼び出すかによって異なる場合があります。
+HTTP ステータスコードはエラーの主な指標ですが、レスポンスボディにはデバッグに役立つ詳細情報が含まれていることがよくあります。このボディの形式は、どの API を呼び出すかによって異なり、常に JSON であるとは限りません。
 
-<div id="format-1-simple-error-message">
-  ### フォーマット 1: シンプルなエラーメッセージ
-</div>
+### 形式 1: プレーンテキストメッセージ {#format-1-plain-text-message}
 
-多くのエンドポイント（News API など）は、シンプルな文字列、またはメッセージを含むフラットな JSON オブジェクトを返します。
+News、Calendar、Signals の各 API は、`400` および `500` エラーを JSON ではなくプレーンテキスト (`Content-Type: text/plain`) で返します。多くの場合、メッセージには問題のあったパラメータに関する詳細情報が含まれます。
 
-```json
-"Invalid or Missing Query Parameters"
+```text
+Invalid or Missing Query Parameters: strconv.ParseInt: parsing "abc": invalid syntax
 ```
 
-または
+```text
+Pagination not supported for result sets larger than 10000 (pageSize x page/offset), reduce query range.
+```
+
+```text
+Internal Error
+```
+
+`401` および `403` のレスポンスでは、これらの API はメッセージ文字列を 1 つだけ含む JSON 配列を返します。
+
+```json
+["Access denied for user 0 \"anonymous\""]
+```
+
+```json
+["Unauthorized for Route"]
+```
+
+<Note>
+  `accept: application/json` を送信しない場合、これらの API は `401` エラーを XML 形式で返します。XML の構造は API ごとに異なります。
+
+  * News: `<error><message>Access denied for user 0 "anonymous"</message></error>`
+  * Calendar: `<?xml version="1.0" encoding="utf-8"?><result>Access denied for user 0 "anonymous"</result>`
+</Note>
+
+### 形式 2: 構造化エラーオブジェクト {#format-2-structured-error-object}
+
+Logos、Transcripts、Data API Proxy (ファンダメンタルズ、ローソク足、Delayed Quotes) などの新しい API では、エラーのリストを含む構造化オブジェクトが返されます。
 
 ```json
 {
-  "message": "Invalid page size"
-}
-```
-
-
-<div id="format-2-structured-error-object">
-  ### フォーマット 2: 構造化エラーオブジェクト
-</div>
-
-新しい API（Data API Proxy やファンダメンタルズなど）は、エラーの一覧を含む構造化されたオブジェクトを返します。
-
-```json
-{
-  "data": null,
+  "ok": false,
   "errors": [
     {
-      "code": "database_query_error",
-      "id": "ERR_12345",
-      "value": "シンボルのデータを取得できません: INVALID"
+      "id": "whpXXmwywBH8hPNrsj6Cca",
+      "code": "bad_request",
+      "value": "given field 'mark' not supported"
     }
-  ],
-  "ok": false
+  ]
 }
 ```
 
+主な `code` の値には、`bad_request` (400) 、`auth_failed` (401) 、`no_data_found` (404) などがあります。
 
-<div id="handling-errors-programmatically">
-  ### プログラムでエラーを処理する
-</div>
+### 形式 3: エラーとメッセージのオブジェクト {#format-3-error-and-message-object}
+
+`call_not_found` など Transcripts 固有のエラーでは、Transcripts API (`/api/v1/transcripts/*`) は `error` コードと `message` を含むオブジェクトを返します。
+
+```json
+{
+  "error": "call_not_found",
+  "message": "No call exists with this ID"
+}
+```
+
+### ゲートウェイエラー {#gateway-errors}
+
+リクエストが Benzinga のサービスに到達する前に API ゲートウェイで発生したエラーでは、`message` を含む JSON オブジェクトが返されます。たとえば、存在しないパスへのリクエストに対する `404` や、サービスが利用できない場合の `503` などがこれに該当します。
+
+```json
+{
+  "message": "no Route matched with those values",
+  "request_id": "53ed475c3bb69f0539b7e179e56e4a04"
+}
+```
+
+存在しないパスの一部では、代わりにプレーンテキストの `404 page not found` が返されます (例: `/api/v2.1/calendar/fundamentals`) 。
+
+### プログラムでエラーを処理する {#handling-errors-programmatically}
 
 レスポンスボディにばらつきが生じる可能性があるため、堅牢なエラー処理を行うことを推奨します。
 

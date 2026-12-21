@@ -1,0 +1,514 @@
+---
+title: "Squawk v4"
+description: "Squawk は、重要なヘッドライン、価格変動、噂などを状況の進展に合わせて配信するリアルタイムの音声配信です。トレーダーや投資家に、最も迅速かつ便利な形でニュースをお届けします。"
+icon: tower-broadcast
+---
+
+## Squawk への接続 {#connecting-to-squawk}
+
+Squawk への接続方法は2つあります。
+
+* [WebRTC を使用する](#using-webrtc)
+* [RTP を使用する](#using-rtp)
+
+**WebRTC と RTP 共通の注意事項:**
+
+1. ウェブソケットには再接続機能を実装することを推奨します。何らかの理由 (数分間インターネットに接続できなくなった場合など) でソケット接続が切断されたときに役立ちます。ウェブソケットの切断後、一定間隔で再接続を試みる機能を追加してください。
+
+2. 各リクエスト/メッセージの ID フィールド (id) は一意の `UUID` 文字列で、ウェブソケット経由でやり取りされるクライアントとサーバー間のメッセージを対応付けるために使用されます。
+
+3. クライアントから送信したメッセージに対するレスポンスの type は、送信したメッセージの type の末尾に `Response` を付加したものになります。たとえば、type が `joinRoom` のメッセージには、type が `joinRoomResponse` のレスポンスが返されます。
+
+4. 汎用エラーレスポンスの形式は以下のとおりです。送信したリクエストでエラーが発生した場合、次のレスポンスが返されます。
+
+```JSON
+{
+    "error": "Cannot join room PRO",
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a",
+    "type": "joinRoomResponse"
+}
+```
+
+前述のとおり、type は先に送信したメッセージに対するレスポンスの種類を示します。
+
+## WebRTCの使用 {#using-webrtc}
+
+SquawkはWebRTC上に構築されているため、WebRTC対応ブラウザから標準のWebRTC APIメソッドを使用して接続できます。Squawkに接続するクライアントを作成する際に実装が必要なメソッドは以下のとおりです。
+
+* [ソケット接続の作成](#create-a-socket-connection)
+* [認証](#authenticate)
+* [ルームへの参加](#join-room)
+* [利用可能なストリーム/チャンネルの取得](#get-available-streams/channels)
+* [ストリームのサブスクライブ](#subscribe-to-stream)
+* [ストリームの開始](#start-stream)
+* [ICE候補の送信](#send-ice-candidate)
+* [ストリームの停止](#stop-stream)
+* [サーバーからの通知](#notifications-from-server)
+* [ウェブソケット接続を維持するためのPing/Pongメカニズム](#ping/pong-mechanism-to-keep-alive-the-web-socket)
+* [ログアウト](#logout)
+
+### ソケット接続を作成する {#create-a-socket-connection}
+
+まず、squawk へのウェブソケット接続を作成します。Benzinga Squawk WebRTC サービスのウェブソケットアドレスは次のとおりです。
+
+**API キーを使用する場合のアドレス**
+wss://squawk.benzinga.com/ws/v4/squawk
+
+**JWT を使用する場合のアドレス**
+wss://squawk.benzinga.com/ws/v4/webrtc
+
+**注:** API キーによる認証は非推奨です。新規に統合する場合は JWT を使用してください。
+
+### 認証 {#authenticate}
+
+**APIキーによる認証**
+
+```JSON
+{
+    "apikey": "YOUR_API_KEY",    
+    "role": "viewer",
+    "type": "auth",
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a"
+}
+```
+
+**注:** API キー (`apikey`) をまだお持ちでない場合は、Benzinga ライセンスチーム (licensing@benzinga.com) までお問い合わせください。この手続きは初回のみ必要です。API キーは安全な場所に保管してください。
+
+**JWT の使用**
+Benzinga の API は、非対称 JWT (JSON Web Token) による認証をサポートしています。
+
+JWT で認証するには、ウェブソケット接続を開く際にトークンをクエリパラメーターとして渡します。接続 (および認証) の疑似コードは次のとおりです。
+
+```
+socket.connect("wss://squawk.benzinga.com/ws/v4/webrtc?jwt=<jwt_token>")
+```
+
+JWT を使用する場合は、トークンに関連するプロパティがすべて含まれているため、認証メッセージを別途送信する必要はありません。必ず Benzinga JWT のドキュメントを参照してください。
+
+Benzinga JWT トークンの詳細については、https://github.com/Benzinga/jwt を参照してください。JWT を使用するには、公開鍵のホスト先/エンドポイントを Benzinga に共有する必要があります。Benzinga の認証サービスは、そこからキー ID を使用して公開鍵をダウンロードします。現時点では、この作業は手動で一度だけ行う必要があります。
+
+認証と接続に成功すると、次のレスポンスが返されます。
+
+```JSON
+{
+    "iceServers": [{
+        "urls": "turn:turnserver.benzinga.com:443",
+        "username": "1567755301:XQbpzZ0YzltGon1q6paqbfensmE\u003d",
+        "credential": "JfJBS295kI/5pjCQgGGJDgHv9ms\u003d"
+    }],
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a",
+    "type": "authResponse"
+}
+```
+
+ICE サーバーの詳細情報には、STUN サーバーと TURN サーバーの両方が含まれます。
+
+### ルームへの参加 {#join-room}
+
+`iceServers` の詳細を受信した時点で、認証は完了です。続いて、ルーム参加のリクエスト/メッセージを送信します。Benzinga のブロードキャストのルーム名は `PRO` です。ルーム参加リクエストの形式の例:
+
+```JSON
+{
+    "room": "PRO",
+    "type": "joinRoom",
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870"
+}
+```
+
+ルームへの参加に成功すると、レスポンスとして同じメッセージ ID のみが返され、エラーは返されません。成功した場合は、クライアント側でルームを作成してください。
+
+```JSON
+{
+    "existingPresenters": [{
+        "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    }, {
+        "userId": "5e7631ab-d88b-ec1c-1f14-55753629f80d:b:3db50b88-4181-4914-abcb-5e9c0624d86b",
+        "username": "Benzinga Newsdesk"
+    }],
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870",
+    "type": "joinRoomResponse"
+}
+```
+
+`existingPresenters` は、現在アクティブな配信者を表します。
+
+### 利用可能なストリーム/チャンネルの取得 {#get-available-streamschannels}
+
+ルーム内で利用可能なストリーム/チャンネルの一覧を取得します。
+
+```
+{
+    "id": "9316ebd8-bc16-456d-b70f-415fbe4db1f2",
+    "type": "getAvailableStreams"
+}
+```
+
+成功時のレスポンスは次のようになります。
+
+```
+{
+    "streams": [{
+        "id": 1,
+        "type": "live",
+        "description": "Pro Squawk English",
+        "metadata": "Pro Squawk channel for realtime audio updates related to headlines, price movement and rumors as stories develop",
+        "allowedListening": true,
+        "allowedBroadcasting": false
+    }],
+    "id": "9316ebd8-bc16-456d-b70f-415fbe4db1f2",
+    "type": "getAvailableStreamsResponse"
+}
+```
+
+リストから1つ以上のストリームをサブスクライブして、リスニングできます。なお、`allowedListening` と `allowedBroadcasting` は、このユーザーがそのチャンネルのリスニング権限とブロードキャスト権限を持っているかどうかを示します。
+
+### ストリームのサブスクライブ {#subscribe-to-stream}
+
+ストリーム ID を指定して、特定のストリームをサブスクライブします。
+
+```JSON
+{
+    "id": "fb97854b-1291-467b-b518-e91dfb9d64b1",
+    "streamId": 1,
+    "restart": false,
+    "type": "subscribeToStream"
+}
+```
+
+なお、`restart` フラグは、ストリームに対してピアの再ネゴシエーション (ICE Restart) が必要かどうかを示すものです。何らかの理由 (ネットワークの変更など) でピア接続に失敗している場合に使用してください。新しいピア接続を作成する場合は省略できます。成功したレスポンスには、サブスクライブしたストリームの SDP オファーが含まれます。
+
+```
+{
+    "sdpOffer": "v\u003d0\r\no\u003d- 1598527749225841 1 IN IP4 192.168.2.6\r\ns\u003dMountpoint 1\r\nt\u003d0 0\r\na\u003dgroup:BUNDLE audio\r\na\u003dmsid-semantic: WMS janus\r\nm\u003daudio 9 UDP/TLS/RTP/SAVPF 111\r\nc\u003dIN IP4 192.168.2.6\r\na\u003dsendonly\r\na\u003dmid:audio\r\na\u003drtcp-mux\r\na\u003dice-ufrag://2Y\r\na\u003dice-pwd:zXU9lnCAIhI7S0/zZ5yAJT\r\na\u003dice-options:trickle\r\na\u003dfingerprint:sha-256 DE:29:EE:4D:80:64:2B:45:11:71:BC:9F:D0:68:25:71:4D:08:2D:5E:ED:32:C8:AB:DD:98:CA:AF:B8:6F:2F:94\r\na\u003dsetup:actpass\r\na\u003drtpmap:111 opus/48000/2\r\na\u003dextmap:1 urn:ietf:params:rtp-hdrext:sdes:mid\r\na\u003dmsid:janus janusa0\r\na\u003dssrc:658882346 cname:janus\r\na\u003dssrc:658882346 msid:janus janusa0\r\na\u003dssrc:658882346 mslabel:janus\r\na\u003dssrc:658882346 label:janusa0\r\na\u003dcandidate:1 1 udp 2013266431 192.168.2.6 35278 typ host\r\na\u003dend-of-candidates\r\n",
+    "streamId": 1,
+    "id": "fb97854b-1291-467b-b518-e91dfb9d64b1",
+    "type": "subscribeToStreamResponse"
+}
+```
+
+### ストリームの開始 {#start-stream}
+
+これで、サブスクライブしたストリームの SDP オファーを取得できました。次に、受信した SDP オファーを処理し、`startStream` リクエストで SDP アンサーを返送して、ストリームの受信とリスニングを開始します。
+
+```
+{
+    "id": "87d4945b-ec7f-4451-8281-cd3d20da7a47",
+    "sdpAnswer": "v=0\r\no=- 7051170108058563345 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE audio\r\na=msid-semantic: WMS\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:bBpg\r\na=ice-pwd:QflT1eESz7K2mIItHDjl8O+2\r\na=ice-options:trickle\r\na=fingerprint:sha-256 ED:9B:96:E5:1A:A0:C3:CA:5D:9D:70:6B:55:41:5D:F1:05:4A:51:DD:AA:81:BC:46:BD:3E:8B:CB:2E:B2:47:64\r\na=setup:active\r\na=mid:audio\r\na=extmap:1 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=fmtp:111 minptime=10;useinbandfec=1\r\n",
+    "streamId": 1,
+    "type": "startStream"
+}
+```
+
+成功すると、レスポンスのステータスが stream になり、この時点でユーザーはオーディオストリームの受信を開始します：
+
+```
+{
+    "status": "starting",
+    "streamId": 1,
+    "id": "87d4945b-ec7f-4451-8281-cd3d20da7a47",
+    "type": "startStreamResponse"
+}
+```
+
+### ICE候補の送信 {#send-ice-candidate}
+
+各ストリームのピアから `iceCandidate` を送信する際の一般的なリクエスト/メッセージ形式：
+
+```JSON
+{
+    "candidate": {
+        "candidate": "candidate:2561942037 1 udp 2113937151 99ac813a-15cb-47b5-8722-0cb0c1659d97.local 50388 typ host generation 0 ufrag c1ss network-cost 999",
+        "sdpMLineIndex": 0,
+        "sdpMid": "audio"
+    },
+    "id": "3f194659-7179-4a66-bb05-b7861063143f",
+    "streamId": 1,
+    "type": "iceCandidate"
+}
+```
+
+レスポンス：
+
+```JSON
+{
+    "id": "3f194659-7179-4a66-bb05-b7861063143f",
+    "streamId": 1,
+    "type": "iceCandidateResponse"
+}
+```
+
+また、ストリームのピア接続の [onicegatheringstatechange](https://developer.mozilla.org/en-US/docs/Web/API/RTCPeerConnection/onicegatheringstatechange) イベントにイベントハンドラーを追加します。状態が `complete` になったら (ICE の収集が完了したら) 、次のリクエストを送信してその旨を通知します。
+
+```JSON
+{
+    "id": "c17601e9-928e-4f7d-ac18-a2de3612f493",
+    "streamId": 1,
+    "type": "listenerIceGatheringCompleted"
+}
+```
+
+成功時のレスポンスは次のとおりです。
+
+```JSON
+{
+    "id": "c17601e9-928e-4f7d-ac18-a2de3612f493",
+    "streamId": 1,
+    "type": "listenerIceGatheringCompletedResponse"
+}
+```
+
+### ストリームの停止 {#stop-stream}
+
+すべてのチャンネル/ストリームのリスニングを停止して接続を切断するには、logout リクエストを送信します。特定のストリーム/チャンネルのリスニングのみを停止する場合は、`stopStream` リクエストを送信します。
+
+```JSON
+{
+    "id": "0c346041-d0d7-4321-a0f6-caa45f29495b",
+    "streamId": 1,
+    "type": "stopStream"
+}
+```
+
+成功時のレスポンスは次のとおりです。
+
+```JSON
+{
+    "id": "0c346041-d0d7-4321-a0f6-caa45f29495b",
+    "streamId": 1,
+    "type": "stopStreamResponse"
+}
+```
+
+なお、既存のピア接続で失敗イベントが発生したことを受けて `subscribeToStream` を送信する場合 (つまり最初からやり直す場合) は、新たに `subscribeToStream` を送信する前に、まず `stopStream` を呼び出して既存のピア接続を破棄する必要があります。
+
+### サーバーからの通知 {#notifications-from-server}
+
+Squawk サーバーから送信される以下のメッセージ／通知タイプに対応するハンドラーを追加してください。
+
+* **mediaOverride**
+
+このユーザーが別のセッション (別のブラウザやクライアントからログインしている場合など) で同じストリームの再生を開始したことを示します。この場合、Squawk サーバーはそのストリームに関連付けられたピア接続を破棄します。`mediaOverride` 通知の形式は以下のとおりです。
+
+```JSON
+{
+    "streamId": 1,
+    "type": "mediaOverride"
+}
+```
+
+### ウェブソケット 接続を維持するための Ping/Pong メカニズム {#pingpong-mechanism-to-keep-alive-the-web-socket}
+
+ウェブソケット 接続を維持するため、`ping` メッセージを一定間隔で送信するように実装してください。送信間隔は 25～30 秒ごとで十分です。Ping リクエストの形式は次のとおりです。
+
+```JSON
+{
+    "type": "ping",
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13"
+}
+```
+
+レスポンスでは、同じ `id` がそのまま返されます。
+
+```JSON
+{
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13",
+    "type": "pingResponse"
+}
+```
+
+### ログアウト {#logout}
+
+受信を停止する場合や、コンテナアプリケーションのセッションが終了する場合は、ログアウトメッセージを送信してください。ログアウトのリクエスト/メッセージは次のとおりです。
+
+```JSON
+{
+    "type": "logout",
+    "id": "9461455c-6f4b-438d-b182-72cc2304521d"
+}
+```
+
+## RTPの使用 {#using-rtp}
+
+SquawkはRTPストリーミングにも対応しており、メディアサーバーから再配信したい場合や、その他RTP固有の用途に便利です。Squawk RTPに接続するには、以下の仕組みを実装します。
+
+* [ソケット接続を作成する](#create-a-socket-connection-2)
+* [認証する](#authenticate-2)
+* [SDPネゴシエーション](#sdp-negotiation)
+* [ログアウト](#logout-2)
+* [通知](#notifications)
+* [Ping/Pongの仕組み](#ping/pong-mechanism)
+
+RTPレシーバーの実装サンプルについては、https://github.com/Benzinga/benzinga-squawk-client を参照してください。複数の配信者が同時に配信している場合があり、その際は配信者ごとに個別のストリームが送信されます。そのため、受信RTPストリーム用に5つ程度のポートを開放し、`rtp-receiver` の例のとおりに設定してください。ポートは5つあれば十分です。
+
+### ソケット接続を作成する {#create-a-socket-connection-2}
+
+WebRTCと同様に、RTPでも認証、ルームへの参加、SDPネゴシエーション、その他のメッセージのやり取りはすべてウェブソケット経由で行われます。そのため、まずウェブソケットに接続してください。Benzinga Squawk RTPサービスのウェブソケットアドレスは次のとおりです。
+
+```
+wss://squawk.benzinga.com/rtp
+```
+
+### 認証 {#authenticate-2}
+
+現在、squawk の RTP でサポートされているのは API キー認証のみです。
+**API キーを使用する場合**
+ソケット接続を確立したら、`apikey` を使用して認証します。
+
+```JSON
+{
+    "id": "70572814-8ebb-11ea-b9d9-8bb3db575e99",
+    "role": "rtpreceiver",
+    "type": "auth",
+    "apikey": "YOUR_API_KEY"
+}
+```
+
+レスポンス：
+
+```JSON
+{
+    "id": "70572814-8ebb-11ea-b9d9-8bb3db575e99",
+    "type": "authResponse"
+}
+```
+
+**注:** `apiKey` の取得については、Benzinga のライセンスチームにお問い合わせください。取得手続きは初回のみです。API キーは安全な場所に保管してください。
+
+**ルームへの参加**
+認証が完了したら、ルーム参加のリクエスト/メッセージを送信します。Benzinga のブロードキャスト用のルーム名は `PRO` です。ルーム参加リクエストの形式の例:
+
+```JSON
+{
+    "room": "PRO",
+    "type": "joinRoom",
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870"
+}
+```
+
+ルームへの参加に成功すると、レスポンスとして同じメッセージIDのみが返され、エラーは返されません。成功した場合は、クライアント側でルームを作成してください。
+
+```JSON
+{
+    "existingPresenters": [{
+        "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    }, {
+        "userId": "5e7631ab-d88b-ec1c-1f14-55753629f80d:b:3db50b88-4181-4914-abcb-5e9c0624d86b",
+        "username": "Benzinga Newsdesk"
+    }],
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870",
+    "type": "joinRoomResponse"
+}
+```
+
+`existingPresenters` は、現時点でアクティブな配信者を表します。既存の配信者がいる場合は、音声ストリームを受信するために各配信者との SDP ネゴシエーションを開始してください。
+
+### SDP ネゴシエーション {#sdp-negotiation}
+
+presenter オブジェクトで受信した `userId` を使用して、各配信者と SDP オファーのネゴシエーションを行います。形式の例を以下に示します。
+
+```JSON
+{
+    "id": "ddd8a81e-8ec0-11ea-96a6-6339b9e47143",
+    "type": "receiveMedia",
+    "sdpOffer": "v=0\nt=0 0\nm=audio 8447 RTP/AVP 98\nc=IN IP4 127.0.0.1\na=recvonly\na=rtpmap:98 opus/48000/2\na=fmtp:98 stereo=0; sprop-stereo=0; useinbandfec=1",
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7"
+}
+```
+
+SDP の参考資料：[SDP フィールドの概要](https://en.wikipedia.org/wiki/Session_Description_Protocol) [RTP と SDP](https://www.kurento.org/blog/rtp-i-intro-rtp-and-sdp#sdp)
+
+SDP オファーの例：
+
+```
+v=0
+t=0 0
+m=audio 8449 RTP/AVP 98
+c=IN IP4 127.0.0.1
+a=recvonly
+a=rtpmap:98 opus/48000/2
+a=fmtp:98 stereo=0; sprop-stereo=0; useinbandfec=1
+```
+
+**RTP ストリームを受信するには、外部からアクセス可能なパブリックな IP:Port が必要です**。前述のとおり、4～5 個の開放ポートでプールを作成し、配信者向けの SDP オファーを生成する際にそこから割り当ててください。たとえば、上記の SDP オファーではポートは 8449 です。また、配信者が退出してストリーミングセッションが終了したら、使用した IP を次回の利用に備えてプールに戻してください。
+
+ネゴシエーションに成功すると、次のレスポンスが返されます。
+
+```
+{
+    "sdpAnswer": "v\u003d0\r\no\u003d- 3797665759 3797665759 IN IP4 172.17.0.2\r\ns\u003dKurento Media Server\r\nc\u003dIN IP4 172.17.0.2\r\nt\u003d0 0\r\nm\u003daudio 18256 RTP/AVP 98\r\na\u003dsendonly\r\na\u003drtpmap:98 opus/48000/2\r\na\u003dfmtp:98 stereo\u003d0; sprop-stereo\u003d0; useinbandfec\u003d1\r\na\u003dssrc:2434529108 cname:user523588678@host-17c9a160\r\na\u003drtcp:18257\r\n",
+    "id": "ddd8a81e-8ec0-11ea-96a6-6339b9e47143",
+    "type": "receiveMediaResponse"
+}
+```
+
+`sdpAnswer` は、お客様側の任意のメディアサーバーを介して WebRTC でストリームを再配信する場合に役立ちます。再配信しない場合は、無視してかまいません。SDP ネゴシエーションが成功すると、この時点で Squawk から RTP オーディオストリームの受信が開始されます。
+
+### ログアウト {#logout-2}
+
+RTP ストリームの受信を停止するには、ログアウトメッセージを送信します
+
+```JSON
+{
+    "type": "logout",
+    "id": "9461455c-6f4b-438d-b182-72cc2304521d"
+}
+```
+
+アプリケーションを終了またはシャットダウンする前に、Squawk にログアウトメッセージを送信することをお勧めします。
+
+### 通知 {#notifications}
+
+squawk サーバーから送信される以下のメッセージ/通知タイプを処理してください。
+
+* **newPresenterArrived**
+
+新しいプレゼンター/配信者が参加したことを示します。
+
+```JSON
+{
+    "user": {
+        "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    },
+    "type": "newPresenterArrived"
+}
+```
+
+この通知を受信したら、[SDP ネゴシエーション](#sdp-negotiation)を開始して、この配信者からの RTP ストリームを受信します。
+
+* **presenterLeft**
+
+プレゼンター/配信者が退出し、ストリーミングが停止したことを示します。この通知を受信したら RTP ストリームを切断し、対応するポートを空きプールに戻して、次に受信するストリームで再利用できるようにしてください。通常、`presenterLeft` メッセージは次の形式で受信されます。
+
+```JSON
+{
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+    "type": "presenterLeft"
+}
+```
+
+* **mediaOverride**
+  同じ API キーを使用して別のセッション (別の場所) からログインした場合に、Squawk からウェブソケットクライアントに送信される通知です。
+
+```JSON
+{
+    "type": "mediaOverride"
+}
+```
+
+メディアオーバーライド通知を受信した場合は、現在のセッションのソケット接続を閉じることをお勧めします。
+
+### Ping/Pong メカニズム {#pingpong-mechanism}
+
+WebRTC ソケットと同様に、一定間隔で `ping` メッセージを送信して ウェブソケット 接続を維持してください。送信間隔は 25～30 秒程度で十分です。Ping リクエストの形式は次のとおりです。
+
+```JSON
+{
+    "type": "ping",
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13"
+}
+```
+
+ウェブソケットライブラリを使用している場合は、ライブラリにこの仕組みがすでに組み込まれていることがあります。その場合、ping メッセージを送信する機能を追加する必要はありません。

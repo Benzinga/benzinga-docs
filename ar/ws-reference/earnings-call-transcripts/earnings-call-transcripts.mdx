@@ -3,27 +3,21 @@ title: "تدفق نصوص مكالمات المؤتمرات الهاتفية"
 description: "يتيح لك منفذ ويب سوكيت هذا الاشتراك في نصوص مكالمات المؤتمرات الهاتفية في الوقت الفعلي."
 ---
 
-<div id="websocket-websocketv1">
-  ## ويب سوكيت `websocket/v1`:
-</div>
+## ويب سوكيت `websocket/v1`: {#websocket-websocketv1}
 
 ```txt
 wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 ```
 
 
-<div id="parameters">
-  ### المعلمات:
-</div>
+### المعلمات: {#parameters}
 
 | Name       | Location |  Type   | Required | Description                                                                 |
 | :--------- | :-----:  | :-----: | -------: | --------------------------------------------------------------------------: |
 | `token`    | query    | string  |      Yes | رمز الوصول الخاص ببث Benzinga عبر ويب سوكيت (bz.production***).              |
 | `tickers`  | query    | string  | Optional | قائمة برموز التداول التي تريد الاشتراك فيها، مفصولة بفاصلة.                  |
 
-<div id="stream-response">
-  ### استجابة البث:
-</div>
+### استجابة البث: {#stream-response}
 
 عند الاشتراك في البث، ستتلقى تحديثات حول نصوص مكالمات الأرباح (conference calls) بالصيغة التالية:
 
@@ -51,18 +45,14 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 ```
 
 
-<div id="responses">
-  #### الاستجابات
-</div>
+#### الاستجابات {#responses}
 
 - **200 OK**
 - **الوصف**: تم بنجاح
 - **نوع المحتوى**: `application/json`
 - **المخطط**: [EarningsCallTranscriptsWSResp](#earningscalltranscriptswsresp)
 
-<div id="earningscalltranscriptswsresp">
-  ### EarningsCallTranscriptsWSResp
-</div>
+### EarningsCallTranscriptsWSResp {#earningscalltranscriptswsresp}
 
 | Property      | Type   | Description                                                     |
 |---------------|--------|-----------------------------------------------------------------|
@@ -72,9 +62,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 | - type      | string | نوع الرسالة (مثلًا transcript_chunk, transcription_end).      |
 | - content     | object | إشارة إلى مخطط `EarningsCallTranscripts`.                         |
 
-<div id="earningscalltranscripts">
-  ### EarningsCallTranscripts
-</div>
+### EarningsCallTranscripts {#earningscalltranscripts}
 
 | Property           | Type    | Description                                                     |
 |--------------------|---------|-----------------------------------------------------------------|
@@ -89,9 +77,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 | time            | integer | الطابع الزمني عند إنشاء جزء من نص المكالمة (منسَّق كـ float64). |
 | index            | integer | فهرس جزء النص (منسَّق كـ int). |
 
-<div id="success-response">
-  ## الاستجابة الناجحة
-</div>
+## الاستجابة الناجحة {#success-response}
 
 - رمز النجاح `101` - تم تأسيس اتصال ويب سوكيت بنجاح.
 
@@ -132,9 +118,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
     </div>
 </div>
 
-<div id="error-response">
-  ## استجابة الخطأ
-</div>
+## استجابة الخطأ {#error-response}
 
 - غير مصرّح به `401` - رمز وصول غير صالح، تحقق من رمز الوصول المقدم.
 

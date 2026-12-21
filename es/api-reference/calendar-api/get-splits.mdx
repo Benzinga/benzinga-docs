@@ -4,63 +4,39 @@ openapi: /es/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/splits
 ---
 
 <ResponseExample>
-```json Respuesta (200 OK)
-{
-  "splits": [
-    {
-      "cusip": "87807D509",
-      "date_announced": "2025-12-30",
-      "date_distribution": "2025-01-06",
-      "date_ex": "2025-01-07",
-      "date_recorded": "2025-01-02",
-      "exchange": "NASDAQ",
-      "id": "677675329a903000017cb6f1",
-      "importance": 1,
-      "name": "TC BioPharm (Holdings)",
-      "notes": "",
-      "optionable": false,
-      "ratio": "1.25:1",
-      "split_type": "ADR Ratio Change",
-      "ticker": "TCBP",
-      "updated": 1735816783
-    }
-  ]
-}
-```
-```json Respuesta (401 No autorizado)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Token de autenticación no válido o faltante"
-    }
-  ]
-}
-```
-```json Respuesta (404 No encontrado)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "No se encontraron datos para los parámetros especificados"
-    }
-  ]
-}
-```
-```json Respuesta (500 Error interno del servidor)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "Se produjo un error inesperado al procesar la solicitud"
-    }
-  ]
-}
-```
+  ```json Respuesta (200 OK)
+  {
+    "splits": [
+      {
+        "cusip": "87807D509",
+        "date_announced": "2025-12-30",
+        "date_distribution": "2025-01-06",
+        "date_ex": "2025-01-07",
+        "date_recorded": "2025-01-02",
+        "exchange": "NASDAQ",
+        "id": "677675329a903000017cb6f1",
+        "importance": 1,
+        "name": "TC BioPharm (Holdings)",
+        "notes": "",
+        "optionable": false,
+        "ratio": "1.25:1",
+        "split_type": "ADR Ratio Change",
+        "ticker": "TCBP",
+        "updated": 1735816783
+      }
+    ]
+  }
+  ```
+
+  ```text Respuesta (400 Solicitud incorrecta)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json Respuesta (401 No autorizado)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json Respuesta (200 OK, sin resultados)
+  []
+  ```
 </ResponseExample>

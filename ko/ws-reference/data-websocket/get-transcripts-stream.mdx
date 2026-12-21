@@ -4,15 +4,11 @@ description: "실시간 실적 발표 콜 발언을 말하는 즉시 문장 단�
 asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 ---
 
-<div id="overview">
-  ## 개요
-</div>
+## 개요 {#overview}
 
 실시간 실적 발표 콜 콜(transcript)에 구독하면 라이브 실적 발표 콜에서 발언되는 내용을 문장 단위로 바로 받아볼 수 있습니다. 실시간 transcript 뷰어와 분석 도구를 구축하기에 적합합니다.
 
-<div id="key-features">
-  ### 주요 기능
-</div>
+### 주요 기능 {#key-features}
 
 - **실시간 전사**: 실적 발표 콜 중 발언 내용을 문장 단위로 실시간으로 받아보기
 - **단어 단위 타이밍**: 각 문장에 단어별 타임스탬프와 신뢰도 점수가 포함
@@ -21,9 +17,7 @@ asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 - **유연한 구독**: 특정 티커 또는 `*`를 사용해 모든 전사를 구독
 - **모의 테스트**: 라이브 콜이 없을 때 모의 데이터를 사용해 통합을 테스트
 
-<div id="use-cases">
-  ### 사용 사례
-</div>
+### 사용 사례 {#use-cases}
 
 - 실시간 실적 발표 콜 대본 뷰어 구축
 - 실시간 자막 및 접근성 도구 구축
@@ -32,38 +26,28 @@ asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 - 라이브 콜 중 특정 키워드나 주제에 대한 알림
 - 정밀한 타이밍 데이터와 함께 전체 대본 아카이브
 
-<div id="quick-start">
-  ## 빠른 시작
-</div>
+## 빠른 시작 {#quick-start}
 
 위의 대화형 웹소켓 테스트 도구를 사용해 스트림에 실시간으로 연결하고 테스트하세요.
 
-<div id="connection-url">
-  ### 접속 URL
-</div>
+### 접속 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### 쿼리 매개변수
-</div>
+### 쿼리 매개변수 {#query-parameters}
 
 | 매개변수 | 필수 여부 | 설명 |
 |-----------|----------|-------------|
 | `token` | Yes | 사용자의 Benzinga 웹소켓 API 토큰 |
 
-<div id="subscription-commands">
-  ## 구독 명령
-</div>
+## 구독 명령 {#subscription-commands}
 
 JSON 명령을 보내 구독을 제어합니다:
 
-<div id="subscribe-to-a-ticker">
-  ### 특정 티커 구독
-</div>
+### 특정 티커 구독 {#subscribe-to-a-ticker}
 
 ```json
 {
@@ -73,9 +57,7 @@ JSON 명령을 보내 구독을 제어합니다:
 ```
 
 
-<div id="subscribe-to-all-transcripts">
-  ### 모든 트랜스크립트 구독
-</div>
+### 모든 트랜스크립트 구독 {#subscribe-to-all-transcripts}
 
 ```json
 {
@@ -85,9 +67,7 @@ JSON 명령을 보내 구독을 제어합니다:
 ```
 
 
-<div id="unsubscribe-from-a-ticker">
-  ### 티커 구독 취소
-</div>
+### 티커 구독 취소 {#unsubscribe-from-a-ticker}
 
 ```json
 {
@@ -97,9 +77,7 @@ JSON 명령을 보내 구독을 제어합니다:
 ```
 
 
-<div id="list-active-transcripts">
-  ### 활성화된 Transcript 목록
-</div>
+### 활성화된 Transcript 목록 {#list-active-transcripts}
 
 ```json
 {
@@ -108,9 +86,7 @@ JSON 명령을 보내 구독을 제어합니다:
 ```
 
 
-<div id="keep-connection-alive">
-  ### 연결 유지
-</div>
+### 연결 유지 {#keep-connection-alive}
 
 ```json
 {
@@ -119,9 +95,7 @@ JSON 명령을 보내 구독을 제어합니다:
 ```
 
 
-<div id="test-with-mock-data">
-  ### Mock 데이터로 테스트
-</div>
+### Mock 데이터로 테스트 {#test-with-mock-data}
 
 라이브 트랜스크립트가 없을 때는 테스트를 위해 mock 모드를 사용하세요:
 
@@ -136,9 +110,7 @@ JSON 명령을 보내 구독을 제어합니다:
 지원되는 모의 티커는 다음과 같습니다: `AAPL`, `MSFT`, `TSLA`
 
 
-<div id="message-example">
-  ## 메시지 예제
-</div>
+## 메시지 예제 {#message-example}
 
 ```json
 {
@@ -176,9 +148,7 @@ JSON 명령을 보내 구독을 제어합니다:
 ```
 
 
-<div id="key-fields">
-  ### 주요 필드
-</div>
+### 주요 필드 {#key-fields}
 
 | Field | Description |
 |-------|-------------|
@@ -190,18 +160,14 @@ JSON 명령을 보내 구독을 제어합니다:
 | `words` | 각 단어별 타이밍 및 신뢰도가 포함된 배열 |
 | `start_time` / `end_time` | 문장 타이밍을 나타내는 ISO 8601 타임스탬프 |
 
-<div id="transcript-status">
-  ### Transcript 상태
-</div>
+### Transcript 상태 {#transcript-status}
 
 | Status | Description |
 |--------|-------------|
 | `IN_PROGRESS` | 트랜스크립트가 현재 실시간으로 진행 중이며 업데이트가 계속 수신되고 있습니다 |
 | `COMPLETE` | 트랜스크립트가 완료되었으며 더 이상의 업데이트는 발생하지 않습니다 |
 
-<div id="word-level-data">
-  ## 단어 수준 데이터
-</div>
+## 단어 수준 데이터 {#word-level-data}
 
 각 문장에는 자세한 단어 수준 정보가 포함되어 있습니다.
 
@@ -219,9 +185,7 @@ JSON 명령을 보내 구독을 제어합니다:
 * **start/end**: 문장 시작 시점으로부터의 밀리초 단위 시간 오프셋
 
 
-<div id="interactive-commands">
-  ## 대화형 명령
-</div>
+## 대화형 명령 {#interactive-commands}
 
 | Command | Parameters | Description |
 |---------|-----------|-------------|
@@ -232,45 +196,33 @@ JSON 명령을 보내 구독을 제어합니다:
 | `ping` | - | 연결을 유지합니다 (`pong`으로 응답) |
 | `echo` | `message` | 에코 테스트를 수행합니다 (보낸 메시지로 응답) |
 
-<div id="best-practices">
-  ## 모범 사례
-</div>
+## 모범 사례 {#best-practices}
 
-<div id="real-time-display">
-  ### 실시간 표시
-</div>
+### 실시간 표시 {#real-time-display}
 
 - **버퍼 관리**: `sequence` 필드를 사용해 문장을 순서대로 표시합니다
 - **화자 포맷팅**: `speaker` 값에 따라 다르게 표시합니다(임원 vs 애널리스트)
 - **상태 표시기**: `IN_PROGRESS`와 `COMPLETE` 상태를 시각적으로 구분해 표시합니다
 
-<div id="performance">
-  ### 성능
-</div>
+### 성능 {#performance}
 
 - **와일드카드 주의**: `ticker: "*"`를 사용하면 모든 콜 텍스트에 구독되며, 데이터 양이 매우 많을 수 있습니다
 - **대상 지정 구독**: 필요한 티커만 구독하여 대역폭 사용을 줄이십시오
 - **하트비트**: 연결을 유지하기 위해 30~60초마다 `ping`을 전송하십시오
 
-<div id="data-quality">
-  ### 데이터 품질
-</div>
+### 데이터 품질 {#data-quality}
 
 - **신뢰도 필터링**: 신뢰도 점수가 낮은 문장은 무시하거나 표시하도록 하는 방안을 고려합니다
 - **단어 정확도**: 단어 단위 신뢰도를 사용해 신뢰도가 낮은 전사를 식별합니다
 - **언어 처리**: 텍스트가 올바르게 렌더링되도록 `language` 필드를 확인합니다
 
-<div id="testing">
-  ### 테스트
-</div>
+### 테스트 {#testing}
 
 - **Mock 모드**: 실제 호출이 없는 개발 환경에서는 `mock: true`를 사용하세요
 - **에코 테스트**: 연결 및 메시지 처리 검증을 위해 `echo` action을 사용하세요
 - **list 명령**: 현재 사용 가능한 항목을 확인하려면 `list`를 실행하세요
 
-<div id="example-integration">
-  ## 통합 예제
-</div>
+## 통합 예제 {#example-integration}
 
 ```javascript
 const ws = new WebSocket(
@@ -304,9 +256,7 @@ setInterval(() => {
 ```
 
 
-<div id="related-documentation">
-  ## 관련 문서
-</div>
+## 관련 문서 {#related-documentation}
 
 - [웹소켓 소개](../introduction) - 웹소켓 기본 개념과 연결 기초
 - [인증](../authentication) - API 토큰을 발급받아 사용하는 방법

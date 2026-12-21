@@ -1,38 +1,196 @@
 ---
 title: "概要"
-description: "Conference Call Transcripts APIの概要"
+description: "リアルタイムおよび過去のカンファレンスコールの書き起こし、音声、サマリー、話者データ。"
 ---
 
-<div id="introduction">
-  ## はじめに
-</div>
+## はじめに {#introduction}
 
-この REST API では、カンファレンスコールとそのサマリーを取得するためのエンドポイントを提供しています。
+Conference Call Transcripts API を使用すると、企業の決算説明会やカンファレンスコールに
+プログラムからアクセスできます。**全文の書き起こし、音声、AI 生成サマリー、構造化された
+話者データ**を、**進行中のライブコール**とアーカイブ内の**終了済みコール**の
+両方について取得できます。
 
-<div id="available-endpoints">
-  ## 利用可能なエンドポイント
-</div>
+すべてのコールはリアルタイムで書き起こされます。コールが開始された時点から、次のことが可能です。
 
-<div id="fetch-all-calls">
-  ### [すべてのコールの取得](/ja/api-reference/delivery-api/calls/fetch-all-calls)
-</div>
+* **発言と同時に読む** — 文単位の書き起こしチャンクがウェブソケット経由でプッシュ配信されます。
+* **ライブで聴く** — コールの開始時刻に利用可能になる HLS オーディオストリームを使用できます。
+* **完成版を取得する** — コール終了後に、全文の書き起こし、MP3 音声、AI サマリー、センチメント、
+  特定済みの参加者を取得できます。
 
-オプションのフィルタリングとページネーションを用いて、コールの一覧を取得します。
+データの利用方法は 2 つあり、ほとんどの統合では両方を組み合わせて使用します。
 
-<div id="fetch-call-by-id">
-  ### [コールを ID で取得](/ja/api-reference/delivery-api/calls/fetch-call-by-id)
-</div>
+<CardGroup cols={2}>
+  <Card title="ウェブソケット — ライブ" icon="bolt">
+    ティッカーをサブスクライブすると、コール開始と同時にライブの書き起こし文とライブ音声リンクを
+    受信できます。プッシュ型のため、ポーリングは不要です。
+  </Card>
 
-特定のコールの ID を指定して詳細情報を取得します。
+  <Card title="REST — オンデマンド" icon="server">
+    任意のコール (ライブまたは終了済み) を ID 指定で取得し、全文の書き起こし、音声 URL、サマリー、
+    センチメント、参加者を入手できます。また、フィルターを指定してコールを一覧表示し、各コールの詳細と
+    書き起こしテキストを取得することもできます。
+  </Card>
+</CardGroup>
 
-<div id="fetch-summaries">
-  ### [サマリーを取得](/ja/api-reference/delivery-api/summaries/fetch-summaries)
-</div>
+## コールのライフサイクル {#the-call-lifecycle}
 
-ページネーション対応のサマリー一覧を取得します。
+1つのコールは、ライブで視聴する場合でも後から取得する場合でも、同じライフサイクルをたどります。
+データモデルは**全体を通して同一のオブジェクト**です。途中で現れたデータが後から消えることはなく、
+完了したコールは、ライブ中のコールにより多くのフィールドが埋められたものにすぎません。
 
-<div id="fetch-summary-by-call-id">
-  ### [コール ID でサマリーを取得](/ja/api-reference/delivery-api/summaries/fetch-summary-by-call-id)
-</div>
+<Steps>
+  <Step title="コールの開始">
+    書き起こしストリームがウェブソケット経由で文単位のチャンクの送信を開始し、コールの開始時刻に**ライブ HLS
+    オーディオストリームが利用可能**になります。REST では、コールは
+    `status: STARTED` / `IN_PROGRESS` として返されます。
+  </Step>
 
-特定のコール ID のサマリー詳細を取得します。
+  <Step title="コールの進行中">
+    書き起こしの文が継続的にストリーミングされます。`recordings` オブジェクトには
+    **HLS** フォーマット (`application/vnd.apple.mpegurl`、`720p`) が1つだけ含まれます。これは配信中に随時伸びていくライブオーディオストリームです。
+  </Step>
+
+  <Step title="コールの完了">
+    書き起こしが確定し、オーディオプレイリストが確定 (クローズ) されます。HLS に加えて **MP3** フォーマットが追加されるため、
+    完了したコールの `recordings` には2つのフォーマット (HLS + MP3) が含まれます。
+  </Step>
+
+  <Step title="コールのエンリッチメント">
+    後処理により、**AI サマリー**、**セグメント単位および全体のセンチメント**、**話者
+    ラベルと特定された参加者**、ダウンロード可能な **PDF** 形式の書き起こしが追加されます。
+  </Step>
+</Steps>
+
+<Note>
+  コールが削除される場合もあります。削除後は「IDでコールを取得」が `404` を返し、
+  `updated_since` を指定した同期では `status: DELETED` のレコードとして返されるため、
+  手元のコピーからも削除できます。詳しくは[変更の同期](/ja/api-reference/delivery-api/calls/fetch-all-calls#syncing-changes)を参照してください。
+</Note>
+
+## コールに含まれる情報 {#whats-in-a-call}
+
+[IDでコールを取得](/ja/api-reference/delivery-api/calls/fetch-call-by-id) は、コールに関するすべての情報をまとめた単一の JSON
+オブジェクトを返します。
+
+| フィールド                                          | 説明                                                                                                                                                                                                                                            |
+| :--------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `call_id`                                      | コールの一意の識別子。あらゆる場面でキーとして使用します。                                                                                                                                                                                                                 |
+| `symbol`, `name`, `exchange`                   | コールの対象企業。                                                                                                                                                                                                                                     |
+| `start_time`, `end_time`, `duration`, `status` | コールの日時とライフサイクルのステータス。                                                                                                                                                                                                                         |
+| `transcripts[]`                                | 書き起こしテキスト。`speaker`、タイムスタンプ、`confidence`、セグメントごとの `sentiment` を含む `segments` に分割されています。セグメントの `start_time` と `end_time` は `HH:MM:SS` 形式ではなく、コール開始からの経過ミリ秒を表す文字列です (例：`"1600"`、`"486590"`) 。                                                   |
+| `recordings[].formats[]`                       | 音声ファイル。HLS (ライブおよび録音) と MP3 (録音) があります。`pdf=true` を指定すると、PDF の書き起こしもここで返されます。PDF は追加の `recordings` エントリとして返され、そのフォーマットの `content_type` は `application/pdf`、`quality` は `transcript` です。各フォーマットには `file_link`、`content_type`、`quality` が含まれます。 |
+| `summary`                                      | AI が生成したコールのサマリーと、全体の `sentiment` スコア。                                                                                                                                                                                                        |
+| `participants[]`                               | 識別された話者。`name`、`role`、`organization`、言及回数を含みます。                                                                                                                                                                                               |
+
+[すべてのコールを取得](/ja/api-reference/delivery-api/calls/fetch-all-calls) は、各コールの簡略版を返します。
+コールの詳細と書き起こしテキストは含まれますが、`segments`、`recordings`、
+`summary`、`participants` は含まれません。これらが必要な場合は、ID を指定してコールを取得してください。
+
+<Note>
+  IDでコールを取得 のレスポンスには、デフォルトで音声 URL が含まれます。音声を除外するには
+  `audio=false` を渡します。この場合、`pdf=true` を指定しなければ `recordings` ブロック全体が省かれます。
+  `pdf=true` を指定した場合は `recordings` が返されますが、含まれるのは PDF の書き起こしのみです。
+</Note>
+
+## ライブ音声 (HLS) {#live-audio-hls}
+
+ライブ音声と録音音声は同じ方法で配信されます。いずれも Benzinga の CDN から、署名付きで有効期限のある **HLS**
+(`.m3u8`) ストリームとして提供されます。HLS ストリームはコールの開始時刻から利用可能になり、
+コールが終了するとそれ以上延長されなくなります。MP3 はコール完了時に追加されます。音声 URL の取得方法は
+2 つあります。
+
+<Tabs>
+  <Tab title="ウェブソケット（ライブ）">
+    ticker をサブスクライブすると、**その ticker に関する最初のメッセージとして `audio`
+    イベント**が届き、ライブ HLS URL が含まれています。ポーリングは不要で、プッシュで配信されます。
+    以降のメッセージはすべて書き起こしの文です。
+
+    ```jsonc
+    // 1. 接続: wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_API_KEY
+    // → {"message":"Connected to the server","uid":"..."}
+
+    // 2. サブスクライブ
+    {"action":"subscribe","ticker":"MSM"}
+    // → "Subscribed to MSM"
+
+    // 3. audio イベント — ライブ HLS リンクを含む
+    {
+      "action":"audio",
+      "symbol":"MSM",
+      "call_id":"6a390146b856ac00017f8fe5",
+      "hls_url":"https://api.benzinga.com/api/v1/transcripts/calls/6a390146b856ac00017f8fe5/hls?Key-Pair-Id=...&Policy=...&Signature=..."
+    }
+
+    // 4. その後、書き起こしの文がストリーミングされる
+    {"call_id":"6a390146b856ac00017f8fe5","symbol":"MSM","sentence":"...","status":"IN_PROGRESS", ...}
+    ```
+
+    `{"action":"subscribe","ticker":"*"}` ですべてのライブコールをサブスクライブできます。この場合、現在ライブストリームが配信されている
+    すべてのコールについて `audio` イベントを受信します。
+  </Tab>
+
+  <Tab title="REST（オンデマンド）">
+    ID を指定してコールを取得します。音声 URL は `recordings` ブロックに含まれています。
+
+    ```bash
+    GET https://api.benzinga.com/api/v1/transcripts/calls/{call_id}?token=YOUR_API_KEY
+    ```
+
+    ```jsonc
+    // 音声は recordings[0].formats[] にある
+    "recordings": [
+      {
+        "formats": [
+          {
+            "file_link": "https://.../hls/index.m3u8?<signed>",
+            "content_type": "application/vnd.apple.mpegurl",
+            "quality": "720p"        // ライブ + 録音
+          },
+          {
+            "file_link": "https://.../mp3/audio.mp3?<signed>",
+            "content_type": "audio/mpeg",
+            "quality": "192kbps"      // コール完了時に追加
+          }
+        ]
+      }
+    ]
+    ```
+
+    <Warning>
+      コール一覧では音声 URL は返されません。また、IDでコールを取得する際に `audio=false` を指定すると、
+      `recordings` ブロックから音声が除外されます (`pdf=true` も併せて指定しない限り、ブロック自体が省略されます) 。レスポンスに音声が「見当たらない」場合は、これらが原因です。
+    </Warning>
+  </Tab>
+</Tabs>
+
+### ストリームの再生 {#playing-the-stream}
+
+音声URLは、署名付きの期限付きHLSストリームです。HLSに対応した任意のプレーヤーで開いてください。
+
+* **Safari / Chrome** — HLSをネイティブで再生できます。URLをアドレスバーに直接貼り付けてください。
+* **VLC** — ［メディア］→［ネットワークストリームを開く］を選択し、URLを貼り付けます。
+* **ブラウザ内** — [hls.js](https://github.com/video-dev/hls.js) を使用してください。
+
+## 利用可能なエンドポイント {#available-endpoints}
+
+<CardGroup cols={2}>
+  <Card title="すべてのコールを取得" icon="list" href="/ja/api-reference/delivery-api/calls/fetch-all-calls">
+    ticker、日付範囲、ステータスで絞り込み、ページネーションを使ってコールを一覧表示します。
+  </Card>
+
+  <Card title="IDでコールを取得" icon="file-lines" href="/ja/api-reference/delivery-api/calls/fetch-call-by-id">
+    1件のコールについて、書き起こし、音声、サマリー、センチメント、参加者を含む全情報を取得します。
+  </Card>
+
+  <Card title="サマリーを取得" icon="align-left" href="/ja/api-reference/delivery-api/summaries/fetch-summaries">
+    AIが生成したコールのサマリーを、ページネーション付きで一覧表示します。
+  </Card>
+
+  <Card title="コールIDでサマリーを取得" icon="wand-magic-sparkles" href="/ja/api-reference/delivery-api/summaries/fetch-summary-by-call-id">
+    特定のコールのサマリーと全体のセンチメントを取得します。
+  </Card>
+
+  <Card title="書き起こしストリーム（ウェブソケット）" icon="bolt" href="/ja/ws-reference/data-websocket/get-transcripts-stream">
+    コールの進行に合わせて、書き起こし文とライブ音声リンクをリアルタイムでサブスクライブします。
+  </Card>
+</CardGroup>

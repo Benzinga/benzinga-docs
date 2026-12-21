@@ -1,0 +1,588 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: المصادقة باستخدام رمز وصول Bearer
+  title: Newsfeed & Why is it Moving v2
+  version: 2.0.0
+paths:
+  /api/v2.1/news/channels:
+    get:
+      description: تُرجِع قائمة بجميع قنوات الأخبار المتاحة التي يمكن استخدامها لتصفية
+        عناصر الأخبار. قد تتضمن القنوات قنوات فرعية، وتُدرج كل قناة منها كعنصر
+        مستقل.
+      operationId: get-channels
+      responses:
+        "200":
+          description: نجاح
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+        "500":
+          description: خطأ داخلي في الخادم
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+      summary: جلب قنوات الأخبار المتاحة
+      tags:
+        - Channels
+  /api/v2/news:
+    get:
+      description: تُرجِع واجهة برمجة التطبيقات API هذه، القائمة على REST، بيانات
+        أخبار منظَّمة. للحصول على أفضل أداء، ضيّق نطاق الاستعلام باستخدام معلمات
+        مثل tickers وdate وchannels، أو استخدم updatedSince لجلب التغييرات. يجب
+        ألا يتجاوز pageSize x page القيمة 10,000.
+      operationId: get-news
+      parameters:
+        - description: حدّد تنسيق الاستجابة
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+              - application/xml
+            default: application/json
+        - description: إزاحة الصفحة. لأسباب تقنية ولتحسين الأداء، يجب ألا يتجاوز pageSize
+            x page القيمة 10,000. قيّد نتائج الاستعلام باستخدام معلمات أخرى مثل
+            date.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: عدد النتائج المُرجَعة. الحد الأقصى 100.
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            maximum: 100
+            default: 15
+        - description: حدّد العنوان فقط (headline)، أو العنوان + نبذة موجزة (abstract)، أو
+            العنوان + النص الكامل (full)
+          in: query
+          name: displayOutput
+          schema:
+            type: string
+            enum:
+              - full
+              - abstract
+              - headline
+            default: headline
+        - description: "التاريخ المطلوب الاستعلام عن أخباره. بديل مختصر للمعلمتين dateFrom
+            وdateTo عندما تكون قيمتاهما متساويتين. التنسيق: yyyy-mm-dd"
+          in: query
+          name: date
+          schema:
+            type: string
+        - description: "تاريخ بداية الفترة الزمنية للاستعلام. تُرتَّب النتائج حسب تاريخ
+            النشر. التنسيق: yyyy-mm-dd"
+          in: query
+          name: dateFrom
+          schema:
+            type: string
+        - description: "تاريخ نهاية الفترة الزمنية للاستعلام. تُرتَّب النتائج حسب تاريخ
+            النشر. التنسيق: yyyy-mm-dd"
+          in: query
+          name: dateTo
+          schema:
+            type: string
+        - description: طابع زمني Unix لآخر تحديث (UTC)، يُستخدم لجلب النتائج وترتيبها
+          in: query
+          name: updatedSince
+          schema:
+            type: integer
+        - description: طابع زمني Unix لآخر نشر (UTC)، يُستخدم لجلب النتائج وترتيبها
+          in: query
+          name: publishedSince
+          schema:
+            type: integer
+        - description: "يتيح التحكم في ترتيب النتائج. القيمة الافتراضية هي created, DESC.
+            التنسيق: field:direction. حقول الترتيب: id, created, updated. اتجاه
+            الترتيب: asc (تصاعدي)، desc (تنازلي)"
+          in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - id:asc
+              - id:desc
+              - created:asc
+              - created:desc
+              - updated:asc
+              - updated:desc
+        - description: "رقم تعريف دولي للأوراق المالية ISIN واحد أو أكثر، مع الفصل بينها
+            بفواصل. الحد الأقصى 50. التنسيق: csv"
+          in: query
+          name: isin
+          schema:
+            type: string
+        - description: "معرّف CUSIP واحد أو أكثر، مع الفصل بينها بفواصل. الحد الأقصى 50.
+            يلزم إبرام اتفاقية ترخيص. التنسيق: csv"
+          in: query
+          name: cusips
+          schema:
+            type: string
+        - description: "رمز واحد أو أكثر من رموز الأسهم، مع الفصل بينها بفواصل. الحد
+            الأقصى 50. التنسيق: csv"
+          in: query
+          name: tickers
+          schema:
+            type: string
+        - description: "رمز واحد أو أكثر من رموز الأسهم الأساسية، مع الفصل بينها بفواصل.
+            تُصفّى النتائج حسب الارتباط برمز التداول الأساسي فقط. التنسيق: csv"
+          in: query
+          name: primaryTickers
+          schema:
+            type: string
+        - description: "اسم أو معرّف لقناة واحدة أو أكثر، مع الفصل بينها بفواصل. التنسيق:
+            csv"
+          in: query
+          name: channels
+          schema:
+            type: string
+        - description: "كلمة أو عبارة واحدة أو أكثر، مع الفصل بينها بفواصل؛ يُجرى البحث في
+            العنوان ثم الوسوم ثم المتن، حسب الأولوية. التنسيق: csv"
+          in: query
+          name: topics
+          schema:
+            type: string
+        - description: المعامل المنطقي لاستعلام الموضوعات. استخدم 'and' لاشتراط تطابق جميع
+            الموضوعات، أو 'or' لاشتراط تطابق أيّ منها
+          in: query
+          name: topic_group_by
+          schema:
+            type: string
+            enum:
+              - and
+              - or
+            default: or
+        - description: "اسم مؤلف واحد أو أكثر، مع الفصل بينها بفواصل. التنسيق: csv"
+          in: query
+          name: authors
+          schema:
+            type: string
+        - description: "نوع محتوى واحد أو أكثر، مع الفصل بينها بفواصل. التنسيق: csv"
+          in: query
+          name: content_types
+          schema:
+            type: string
+        - description: حدّد التنسيق المطلوب لاستجابة واجهة برمجة التطبيقات api
+          in: query
+          name: format
+          schema:
+            type: string
+            enum:
+              - text
+        - description: التصفية حسب مستوى الأهمية
+          in: query
+          name: importance
+          schema:
+            type: string
+        - description: التصفية حسب درجة الأهمية (1-5)
+          in: query
+          name: importanceRank
+          schema:
+            type: integer
+        - description: التصفية حسب المنطقة (مثل 'ca' أو 'canada' للمحتوى الكندي)
+          in: query
+          name: region
+          schema:
+            type: string
+      responses:
+        "200":
+          description: نجاح
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+            text/xml:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+        "400":
+          description: معلمات الاستعلام غير صالحة أو مفقودة
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "499":
+          description: أُلغي سياق الطلب
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "500":
+          description: خطأ داخلي
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: جلب عناصر الأخبار
+      tags:
+        - News
+  /api/v2/news-removed:
+    get:
+      description: تُرجِع بيانات الأخبار المحذوفة. تُصفّي النتائج لتقتصر على العناصر
+        التي جرى تحديثها منذ الطابع الزمني المحدّد.
+      operationId: get-removed-news
+      parameters:
+        - description: يحدّد تنسيق الاستجابة
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: إزاحة الصفحة. لأسباب تقنية ولتحسين الأداء، يجب ألا يتجاوز pageSize
+            x page القيمة 10000. قيّد نتائج الاستعلام باستخدام معلمات أخرى مثل
+            updatedSince.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: عدد النتائج المُرجَعة. الحد الأقصى 1000.
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            maximum: 1000
+            default: 100
+        - description: تُصفّي النتائج لتقتصر على العناصر التي جرى تحديثها منذ الطابع
+            الزمني Unix المحدّد (UTC)
+          in: query
+          name: updatedSince
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: نجاح
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  items:
+                    $ref: "#/components/schemas/api.NewsRemovedItem"
+                  type: array
+                type: object
+        "400":
+          description: معلمات الاستعلام غير صالحة أو مفقودة، أو تتجاوز إزاحة ترقيم الصفحات
+            الحد الأقصى
+          content:
+            application/json:
+              schema:
+                type: string
+        "499":
+          description: أُلغي سياق الطلب
+          content:
+            application/json:
+              schema:
+                type: string
+        "500":
+          description: خطأ داخلي
+          content:
+            application/json:
+              schema:
+                type: string
+        "504":
+          description: انتهت مهلة الاستعلام
+          content:
+            application/json:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: تُرجِع بيانات الأخبار المحذوفة
+      tags:
+        - News
+  /api/v2/news/{nodeID}:
+    get:
+      description: >-
+        تُرجِع عنصر الأخبار المطابق لمعرّف العقدة المُعطى. تأتي الاستجابة
+
+        ببنية المصفوفة نفسها التي يُرجعها /api/v2/news، وتحتوي على عنصر واحد.
+
+        إذا كان معرّف العقدة غير معروف أو لم يكن مفتاح واجهة برمجة التطبيقات API
+        مخوّلًا بالوصول إليه، تُرجِع
+
+        200 مع مصفوفة فارغة بدلًا من 404.
+
+        تُطبَّق أيضًا معلمات الاستعلام التي يقبلها /api/v2/news
+
+        كعوامل تصفية إضافية، لذا فإن أي عامل تصفية يستبعد العنصر (مثل
+
+        قيمة غير مطابقة للمعلمة tickers أو date) يؤدي إلى إرجاع مصفوفة فارغة.
+      operationId: get-news-by-node-id
+      parameters:
+        - description: حدّد تنسيق الاستجابة
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+              - application/xml
+            default: application/json
+        - description: معرّف العقدة لعنصر الأخبار
+          in: path
+          name: nodeID
+          required: true
+          schema:
+            type: integer
+        - description: حدّد العنوان فقط (headline)، أو العنوان + نبذة موجزة (abstract)، أو
+            العنوان + النص الكامل (full)
+          in: query
+          name: displayOutput
+          schema:
+            type: string
+            enum:
+              - full
+              - abstract
+              - headline
+            default: headline
+        - description: حدّد التنسيق المطلوب لاستجابة واجهة برمجة التطبيقات api
+          in: query
+          name: format
+          schema:
+            type: string
+            enum:
+              - text
+      responses:
+        "200":
+          description: نجاح
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+            text/xml:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+        "400":
+          description: معلمات الاستعلام غير صالحة أو مفقودة
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "499":
+          description: أُلغي سياق الطلب
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "500":
+          description: خطأ داخلي
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: تُرجِع عنصر أخبار واحدًا حسب معرّف العقدة
+      tags:
+        - News
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      description: المصادقة باستخدام مفتاح واجهة برمجة التطبيقات API. مرّر مفتاح واجهة
+        برمجة التطبيقات API الخاص بك كمعلمة استعلام.
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    api.NewsItem:
+      description: عنصر خبر يتضمن بيانات وصفية كاملة
+      properties:
+        author:
+          description: كاتب الخبر. قد يكون صحفيًا لدى Benzinga أو محللًا في قسم الأخبار أو
+            مساهمًا على benzinga.com
+          example: Benzinga Newsdesk
+          type: string
+        body:
+          description: محتوى الخبر. يمكن أن يحتوي هذا الحقل على HTML ومحارف مرمّزة بتنسيق
+            HTML
+          type: string
+        channels:
+          description: >-
+            الموضوعات أو الفئات المرتبطة بالخبر. قد تتضمن القنوات قنوات فرعية،
+            وتُدرج كل قناة منها
+
+            كعنصر مستقل. لبيانات Why is it Moving (WIIM)، استخدم 'WIIM' كقناة
+          items:
+            $ref: "#/components/schemas/format.ChannelTag"
+          type: array
+        created:
+          description: >-
+            وقت إنشاء الخبر. المنطقة الزمنية هي GMT-4 (EDT). لا يتغير هذا الطابع
+            الزمني. التنسيق: RFC 2822 /
+
+            RFC 1123
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+        id:
+          description: المعرّف الفريد للخبر. يوجد هذا المعرّف أيضًا في مسار url على
+            benzinga.com
+          example: 123456
+          type: integer
+        image:
+          description: الصورة الرئيسية المرتبطة بالخبر، إن وجدت. لا تتضمن عناوين Benzinga
+            Pro صورة رئيسية
+          items:
+            $ref: "#/components/schemas/format.Image"
+          type: array
+        importance_rank:
+          description: درجة أهمية الخبر على مقياس من 1 (منخفضة) إلى 5 (مرتفعة). القيمة
+            الافتراضية هي 1 عند عدم تعيينها
+          example: 1
+          type: integer
+        original_id:
+          description: معرّف الخبر الأصلي إذا كان هذا الخبر مرجعًا إليه أو مرتبطًا به
+          type: integer
+        stocks:
+          description: >-
+            رموز الأسهم الواردة في متن الخبر. لن تُعرض رموز أسهم الشركات
+            المنافسة ما لم
+
+            تُذكر صراحةً في الخبر
+          items:
+            $ref: "#/components/schemas/format.Stock"
+          type: array
+        tags:
+          description: >-
+            وسوم إضافية لا تندرج ضمن القنوات أو الفئات، بل تشير إلى موضوعات
+            متكررة تشمل أسماء المحللين ومشاريع القوانين
+
+            والمنتجات والسياسيين والمشاهير وتحركات الأسهم
+          items:
+            $ref: "#/components/schemas/format.ChannelTag"
+          type: array
+        teaser:
+          description: >-
+            بحسب مصدر المحتوى: في المقالات الكاملة، يتضمن هذا الحقل الجملة
+            الأولى بحد أقصى 256 حرفًا؛ أما في عناوين Pro،
+
+            فيوفر سياقًا إضافيًا. يمكن أن يحتوي هذا الحقل على HTML ومحارف مرمّزة
+            بتنسيق HTML
+          type: string
+        title:
+          description: عنوان الخبر. لا يحتوي إلا على نص عادي
+          example: Apple Announces New iPhone
+          type: string
+        updated:
+          description: >-
+            الطابع الزمني لآخر تحديث للخبر. المنطقة الزمنية هي GMT-4 (EDT). قد
+            يتغير هذا الطابع الزمني
+
+            مرة واحدة أو عدة مرات. التنسيق: RFC 2822 / RFC 1123
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+        url:
+          description: رابط الخبر على benzinga.com
+          example: https://www.benzinga.com/news/123456
+          type: string
+      type: object
+    api.NewsRemovedItem:
+      description: خبر محذوف مع معرّفه والطابع الزمني للتحديث
+      properties:
+        id:
+          description: معرّف المحتوى الإخباري المحذوف
+          example: 123456
+          type: integer
+        updated:
+          description: "الطابع الزمني لحذف الخبر. التنسيق: RFC 2822 / RFC 1123"
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+      type: object
+    format.ChannelTag:
+      description: اسم القناة أو الوسم
+      properties:
+        name:
+          description: اسم القناة أو الوسم
+          example: Technology
+          type: string
+      type: object
+    format.Image:
+      description: صورة الخبر مع حجمها وعنوان URL الخاص بها
+      properties:
+        alt:
+          description: نص بديل يصف الصورة لدعم إمكانية الوصول
+          example: Apple logo on a storefront
+          type: string
+        size:
+          description: حجم الصورة (thumb, small, large)
+          example: large
+          type: string
+        url:
+          description: عنوان URL للصورة
+          example: https://cdn.benzinga.com/files/images/story/2024/example.jpg
+          type: string
+      type: object
+    format.Stock:
+      description: معلومات السهم، بما فيها رمز التداول والمعرّفات
+      properties:
+        cusip:
+          description: معرّف CUSIP (يتطلب اتفاقية ترخيص)
+          example: "037833100"
+          type: string
+        exchange:
+          description: البورصة التي يُتداول فيها السهم
+          example: NASDAQ
+          type: string
+        gics:
+          description: التصنيف الصناعي وفق GICS
+          example: Semiconductors & Semiconductor Equipment
+          type: string
+        gics_code:
+          description: رمز التصنيف الصناعي وفق GICS
+          example: "45301020"
+          type: string
+        isin:
+          description: رقم التعريف الدولي للأوراق المالية ISIN
+          example: US0378331005
+          type: string
+        name:
+          description: رمز تداول السهم
+          example: AAPL
+          type: string
+        sector:
+          description: تصنيف القطاع السوقي
+          example: Equity
+          type: string
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD

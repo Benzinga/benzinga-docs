@@ -9,9 +9,23 @@ info:
 paths:
   /api/v1/transcripts/calls:
     get:
-      description: Recupera una lista de llamadas con filtrado y paginación
-        opcionales. De forma predeterminada, solo se devuelven llamadas con
-        estado COMPLETED. Usa status=ALL para devolver todos los estados.
+      description: >-
+        Recupera una lista de opciones de compra con filtrado y paginación
+        opcionales. De forma predeterminada, solo se devuelven opciones de
+        compra con estado COMPLETED. Usa status=ALL para devolver todos los
+        estados, o status=SCHEDULED para obtener las próximas opciones de compra
+        que aún no han comenzado.
+
+        Cada opción de compra de la lista incluye únicamente sus metadatos y el
+        texto de sus transcripciones. No se incluyen segmentos, resumen,
+        grabaciones (audio/HLS), enlaces a PDF y recursos, ni participantes;
+        obtén estos datos para cada opción de compra mediante GET
+        /api/v1/transcripts/calls/{call_id}. Con info_only=true también se
+        omiten las transcripciones.
+
+        Una página sin opciones de compra coincidentes devuelve un código 200
+        con "data": [] y la paginación habitual. Un estado desconocido o un
+        valor de from/to que no sea una fecha válida devuelve un código 400.
       operationId: get-conference-calls
       parameters:
         - description: El número de página para la paginación (comienza en 1)
@@ -26,13 +40,102 @@ paths:
           schema:
             type: integer
             default: 10
-        - description: Filtra por estado de la llamada. De forma predeterminada, es
-            COMPLETED. Usa ALL para devolver todos los estados.
+        - description: Filtra por estado de la opción de compra, sin distinguir entre
+            mayúsculas y minúsculas. De forma predeterminada, es COMPLETED. Usa
+            ALL para devolver todos los estados. SCHEDULED devuelve las próximas
+            opciones de compra de la programación, ordenadas de forma
+            predeterminada de la más próxima a la más lejana. Cualquier valor
+            distinto de ALL o de un estado conocido devuelve un código 400 que
+            enumera los valores válidos. COMPLETED es un estado definitivo.
+            FAILED, INVALID y LINK_EXTRACTION_FAILED son estados definitivos, a
+            menos que la opción de compra se procese de nuevo. SCHEDULED,
+            STARTED, IN_PROGRESS y LIVE_COMPLETED no son estados definitivos.
           in: query
           name: status
           schema:
             type: string
             default: COMPLETED
+        - description: Filtra por símbolo de cotización de la acción (p. ej., AAPL)
+          in: query
+          name: symbol
+          schema:
+            type: string
+        - description: Filtra las opciones de compra que comienzan a partir de la fecha y
+            hora indicadas. Formato RFC3339 con Z o un desfase horario, p. ej.,
+            2024-01-01T00:00:00Z o 2024-01-01T00:00:00-04:00. Un valor sin
+            desfase horario (2024-01-01T00:00:00) se interpreta como UTC.
+          in: query
+          name: from
+          schema:
+            type: string
+        - description: Filtra las opciones de compra que comienzan en esta fecha y hora o
+            antes. RFC3339 con Z o un desfase horario, p. ej.,
+            2024-12-31T23:59:59Z. Un valor sin desfase horario se interpreta
+            como UTC. No debe ser anterior a from.
+          in: query
+          name: to
+          schema:
+            type: string
+        - description: "Orden de clasificación: asc o desc según el inicio de la opción de
+            compra, o updated_at / updated_asc para ordenar por la última
+            modificación de la opción de compra. El valor predeterminado es
+            desc, salvo con status=SCHEDULED, en cuyo caso es asc (las más
+            próximas primero) y solo se ordena por el inicio de la opción de
+            compra. Con updated_since, el orden siempre es updated_asc"
+          in: query
+          name: sort_by
+          schema:
+            type: string
+        - description: "Devuelve solo las opciones de compra modificadas en este instante
+            o después (RFC3339 con zona horaria, p. ej.,
+            2026-11-09T14:00:00.123456Z). Se considera que una opción de compra
+            se ha modificado cuando cambia cualquier dato que esta API devuelve
+            sobre ella: su transcripción, segmentos, hablantes, resumen,
+            participantes, grabaciones, PDF, recursos o estado. Los resultados
+            se ordenan por updated_at y luego por call_id, en orden ascendente.
+            No está disponible con status=SCHEDULED. Para sincronizar, solicita
+            status=ALL&updated_since=<cursor> y luego vuelve a enviar los
+            valores updated_at y call_id de la última fila como updated_since y
+            after_call_id hasta recibir una página con menos resultados de los
+            solicitados; conserva ese último par como cursor para la siguiente
+            sincronización."
+          in: query
+          name: updated_since
+          schema:
+            type: string
+        - description: "Cursor por clave, utilizado con updated_since: devuelve las
+            opciones de compra posteriores a (updated_since, after_call_id),
+            ordenadas por updated_at y call_id. Se ignora page cuando se
+            especifica este cursor"
+          in: query
+          name: after_call_id
+          schema:
+            type: string
+        - description: Filtra por FIGI de clase de acciones; separa varios valores con
+            comas (p. ej., BBG001S5N8V8 para Apple)
+          in: query
+          name: share_class_figi
+          schema:
+            type: string
+        - description: Si es true, incluye información sobre valores en la respuesta
+          in: query
+          name: securities
+          schema:
+            type: boolean
+        - description: Si es true, devuelve solo los metadatos de la opción de compra sin
+            el contenido de la transcripción
+          in: query
+          name: info_only
+          schema:
+            type: boolean
+        - description: Busca coincidencias de subcadena sin distinguir entre mayúsculas y
+            minúsculas en el símbolo, la bolsa, el ISIN, el nombre, el CUSIP o
+            el estado. No modifica el filtro de estado; usa status=ALL para
+            incluir todos los estados.
+          in: query
+          name: filter
+          schema:
+            type: string
       responses:
         "200":
           description: De acuerdo
@@ -74,7 +177,9 @@ paths:
           required: true
           schema:
             type: string
-        - description: Si es true, incluye URL prefirmadas para grabaciones de audio
+        - description: Establece el valor en false para excluir las grabaciones de audio.
+            El valor predeterminado es true; cuando se incluyen las grabaciones,
+            devuelve URL prefirmadas/de CDN
           in: query
           name: audio
           schema:
@@ -95,7 +200,7 @@ paths:
           name: clean
           schema:
             type: boolean
-        - description: El formato de la respuesta (p. ej., 'json' o 'html')
+        - description: "Formato de la respuesta: 'json' (predeterminado) o 'html'"
           in: query
           name: format
           schema:
@@ -106,15 +211,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/domain.Calls"
-        "400":
-          description: Solicitud incorrecta
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
+                $ref: "#/components/schemas/domain.CallDetail"
         "404":
           description: No se encontró
           content:
@@ -138,7 +235,7 @@ paths:
         - calls
   /api/v1/transcripts/summaries:
     get:
-      description: Obtener una lista de resúmenes con paginación
+      description: Recuperar una lista de resúmenes con filtrado opcional y paginación
       operationId: get-summaries
       parameters:
         - description: Número de página usado para la paginación (comienza en 1)
@@ -153,6 +250,38 @@ paths:
           schema:
             type: integer
             default: 10
+        - description: Filtrar por símbolo de cotización (p. ej., AAPL)
+          in: query
+          name: symbol
+          schema:
+            type: string
+        - description: Filtrar los resúmenes de las opciones de compra que comiencen en
+            esta fecha y hora o después. RFC3339 con Z o un desfase horario, p.
+            ej., 2024-01-01T00:00:00Z. Un valor sin desfase horario se
+            interpreta como UTC.
+          in: query
+          name: from
+          schema:
+            type: string
+        - description: Filtra los resúmenes de las opciones de compra que comienzan en
+            esta fecha y hora o antes. Formato RFC3339 con Z o un desfase
+            horario, p. ej., 2024-12-31T23:59:59Z. Un valor sin desfase horario
+            se interpreta como UTC.
+          in: query
+          name: to
+          schema:
+            type: string
+        - description: Campo por el que se ordenan los resultados (p. ej., created_at)
+          in: query
+          name: sort_by
+          schema:
+            type: string
+        - description: Filtra por identificador FiGi de la clase de acciones (p. ej.,
+            BBG000B9XRY4)
+          in: query
+          name: share_class_figi
+          schema:
+            type: string
       responses:
         "200":
           description: OK
@@ -228,10 +357,26 @@ components:
       name: token
       type: apiKey
   schemas:
-    domain.Calls:
+    domain.AudioTypeMeta:
+      properties:
+        content_type:
+          type: string
+        file_link:
+          type: string
+        quality:
+          type: string
+        size:
+          type: integer
+      type: object
+    domain.CallDetail:
       properties:
         assets:
-          $ref: "#/components/schemas/pgtype.JSONB"
+          description: Recursos externos, como presentaciones en PDF, con enlaces
+            prefirmados. Solo se incluyen cuando assets=true; el valor es null
+            si la opción de compra no tiene recursos.
+          items:
+            $ref: "#/components/schemas/domain.AudioTypeMeta"
+          type: array
         call_id:
           example: 80753086-444f-4dcf-961d-15509ba09dc7
           type: string
@@ -239,8 +384,6 @@ components:
           example: Q3 2023 Earnings Call
           type: string
         created_at:
-          type: string
-        deleted_at:
           type: string
         description:
           example: Quarterly earnings report
@@ -283,7 +426,14 @@ components:
           example: 2023-10-25T14:00:00Z
           type: string
         status:
-          example: completed
+          description: "El estado de la opción de compra. SCHEDULED, STARTED, IN_PROGRESS
+            y LIVE_COMPLETED: la opción de compra aún no ha comenzado o sigue
+            procesándose, y su estado cambiará. COMPLETED: estado definitivo del
+            que la opción de compra no sale. FAILED, INVALID y
+            LINK_EXTRACTION_FAILED: estados definitivos, salvo que la opción de
+            compra se procese de nuevo, en cuyo caso pasa por IN_PROGRESS y
+            puede llegar a COMPLETED."
+          example: COMPLETED
           type: string
         summary:
           $ref: "#/components/schemas/domain.Summaries"
@@ -302,14 +452,10 @@ components:
         year:
           example: 2023
           type: integer
-        youtube_url:
-          type: string
       type: object
     domain.Participants:
       properties:
         call_id:
-          type: string
-        deleted_at:
           type: string
         human_verified:
           type: boolean
@@ -326,8 +472,6 @@ components:
       type: object
     domain.Recordings:
       properties:
-        bucket:
-          type: string
         created_at:
           type: string
         duration:
@@ -335,8 +479,6 @@ components:
         formats:
           $ref: "#/components/schemas/pgtype.JSONB"
         language:
-          type: string
-        location:
           type: string
         recording_id:
           type: string
@@ -353,8 +495,6 @@ components:
           example: 770e8400-e29b-41d4-a716-446655440000
           type: string
         created_at:
-          type: string
-        deleted_at:
           type: string
         language:
           example: en
@@ -382,6 +522,18 @@ components:
         confidence:
           type: number
         end_time:
+          type: string
+        id:
+          description: Identificador único del segmento. segment_id es el número de
+            secuencia asignado por el transcriptor y puede repetirse dentro de
+            una transcripción.
+          example: 48213907
+          type: integer
+        participant_id:
+          description: El participante de la opción de compra cuyo nombre coincide con
+            speaker (sin distinguir entre mayúsculas y minúsculas), o null si no
+            hay coincidencias.
+          example: 5b0f8c1e-2d3a-4c1e-9f7a-0a1b2c3d4e5f
           type: string
         segment_id:
           type: integer

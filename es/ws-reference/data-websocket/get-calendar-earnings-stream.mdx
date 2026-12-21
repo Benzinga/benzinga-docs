@@ -4,15 +4,11 @@ description: "Anuncios de resultados y métricas financieras en tiempo real."
 asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Suscríbete a los anuncios de resultados en tiempo real y recibe actualizaciones instantáneas sobre los resultados financieros de las empresas, incluidas las ganancias por acción (EPS), los ingresos y las sorpresas en los resultados.
 
-<div id="key-features">
-  ### Características clave
-</div>
+### Características clave {#key-features}
 
 - **Resultados en tiempo real**: Obtén notificaciones instantáneas de los anuncios de resultados a medida que ocurren
 - **Datos exhaustivos**: Incluye eps (ganancias por acción), ingresos, estimaciones, resultados reales y métricas de sorpresa
@@ -20,9 +16,7 @@ Suscríbete a los anuncios de resultados en tiempo real y recibe actualizaciones
 - **Períodos de resultados**: Haz seguimiento de resultados de Q1, Q2, Q3, Q4 y del año completo (FY)
 - **Calificaciones de importancia**: Escala de 0 a 5 que indica la importancia en el mercado
 
-<div id="use-cases">
-  ### Casos de uso
-</div>
+### Casos de uso {#use-cases}
 
 - Crear calendarios de resultados y alertas en tiempo real
 - Hacer seguimiento de sorpresas en resultados y patrones de superación/incumplimiento de expectativas
@@ -30,24 +24,18 @@ Suscríbete a los anuncios de resultados en tiempo real y recibe actualizaciones
 - Crear paneles de control para la temporada de resultados
 - Automatizar estrategias de trading basadas en resultados
 
-<div id="quick-start">
-  ## Inicio rápido
-</div>
+## Inicio rápido {#quick-start}
 
 Utiliza la herramienta interactiva de prueba de WebSocket de arriba para conectarte y probar el flujo de datos en tiempo real.
 
-<div id="connection-url">
-  ### URL de conexión
-</div>
+### URL de conexión {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### Parámetros de consulta
-</div>
+### Parámetros de consulta {#query-parameters}
 
 | Parámetro | Obligatorio | Descripción |
 |-----------|-------------|-------------|
@@ -55,9 +43,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `tickers` | No | Lista de símbolos *ticker* separados por comas (p. ej., `AAPL,MSFT`) |
 | `isins` | No | Lista de ISIN separados por comas para filtrar |
 
-<div id="message-example">
-  ## Ejemplo de mensaje
-</div>
+## Ejemplo de mensaje {#message-example}
 
 ```json
 {
@@ -89,9 +75,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="key-fields">
-  ### Campos clave
-</div>
+### Campos clave {#key-fields}
 
 | Field | Description |
 |-------|-------------|
@@ -103,9 +87,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `revenue_est` | Estimación de ingresos según consenso de analistas |
 | `importance` | Importancia para el mercado (0-5, 5 = máxima) |
 
-<div id="message-actions">
-  ### Acciones de mensaje
-</div>
+### Acciones de mensaje {#message-actions}
 
 | Acción | Descripción |
 |--------|-------------|
@@ -113,18 +95,14 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | Datos de resultados actualizados |
 | `deleted` / `Deleted` | Anuncio eliminado |
 
-<div id="interactive-commands">
-  ## Comandos interactivos
-</div>
+## Comandos interactivos {#interactive-commands}
 
 | Comando | Descripción |
 |---------|-------------|
 | `ping` | Mantiene la conexión activa (responde con `pong`) |
 | `replay` | Reproduce hasta los últimos 100 mensajes en caché |
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Mejores prácticas {#best-practices}
 
 - **Eliminación de duplicados**: Usa el campo `id` para evitar procesar elementos duplicados
 - **Filtro de importancia**: Concéntrate en los resultados más importantes (4-5) para un impacto significativo en el mercado

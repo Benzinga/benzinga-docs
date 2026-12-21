@@ -4,66 +4,42 @@ openapi: /ja/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/economics
 ---
 
 <ResponseExample>
-```json レスポンス (200 OK)
-{
-  "economics": [
-    {
-      "actual": "",
-      "actual_t": "%",
-      "consensus": "",
-      "consensus_t": "",
-      "country": "USA",
-      "date": "2026-03-08",
-      "description": "Challenger Job Cuts (YoY) レポートは、ある月に報告されたレイオフ件数が前年同月比で何パーセント変化したかを追跡します。このレポートは、投資家やアナリストが労働市場の強さを評価し、投資判断を行う際に利用されます。また、このレポートの数値は米ドルの価値にも影響を与える可能性があり、予想より高い数値はネガティブに、予想より低い数値はポジティブに受け取られる傾向があります。",
-      "event_category": "Employment",
-      "event_name": "Challenger Job Cuts (YoY)",
-      "event_period": "",
-      "id": "6745790147f2830001365a27",
-      "importance": 1,
-      "notes": "",
-      "period_year": 2026,
-      "prior": "",
-      "prior_t": "%",
-      "time": "02:30:09",
-      "updated": 1736341667
-    }
-  ]
-}
-```
-```json レスポンス (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "認証トークンが無効であるか、指定されていません"
-    }
-  ]
-}
-```
-```json レスポンス (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "指定されたパラメータに該当するデータが見つかりません"
-    }
-  ]
-}
-```
-```json レスポンス (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "リクエストの処理中に予期しないエラーが発生しました"
-    }
-  ]
-}
-```
+  ```json レスポンス (200 OK)
+  {
+    "economics": [
+      {
+        "actual": "",
+        "actual_t": "%",
+        "consensus": "",
+        "consensus_t": "",
+        "country": "USA",
+        "date": "2026-03-08",
+        "description": "Challenger Job Cuts (YoY) レポートは、ある月に報告されたレイオフ件数が前年同月比で何パーセント変化したかを追跡します。このレポートは、投資家やアナリストが労働市場の強さを評価し、投資判断を行う際に利用されます。また、このレポートの数値は米ドルの価値にも影響を与える可能性があり、予想より高い数値はネガティブに、予想より低い数値はポジティブに受け取られる傾向があります。",
+        "event_category": "Employment",
+        "event_name": "Challenger Job Cuts (YoY)",
+        "event_period": "",
+        "id": "6745790147f2830001365a27",
+        "importance": 1,
+        "notes": "",
+        "period_year": 2026,
+        "prior": "",
+        "prior_t": "%",
+        "time": "02:30:09",
+        "updated": 1736341667
+      }
+    ]
+  }
+  ```
+
+  ```text レスポンス (400 Bad Request)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json レスポンス (401 Unauthorized)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json レスポンス (200 OK、結果なし)
+  []
+  ```
 </ResponseExample>

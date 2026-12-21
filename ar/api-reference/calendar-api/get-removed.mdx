@@ -4,71 +4,43 @@ openapi: /ar/openapi/calendar-api.spec.yml GET /api/v2.1/calendar-removed/
 ---
 
 <ResponseExample>
-```json استجابة (200 موافق)
-{
-  "removed": [
-    {
-      "id": "5b5d22b5be523300016fd411",
-      "type": "dividends",
-      "updated": 0
-    },
-    {
-      "id": "5c3dc573a8839f000125ef6b",
-      "type": "dividends",
-      "updated": 0
-    },
-    {
-      "id": "5c3de0ffa8839f000125efd4",
-      "type": "dividends",
-      "updated": 0
-    },
-    {
-      "id": "5c3e642da8839f000125f167",
-      "type": "dividends",
-      "updated": 0
-    },
-    {
-      "id": "5c3d9249a8839f000125ef61",
-      "type": "dividends",
-      "updated": 0
-    }
-  ]
-}
-```
-```json استجابة (401 غير مصرح به)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "رمز الوصول للمصادقة غير صالح أو مفقود"
-    }
-  ]
-}
-```
-```json استجابة (404 غير موجود)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "لم يتم العثور على بيانات للمعلمات المحددة"
-    }
-  ]
-}
-```
-```json استجابة (500 خطأ خادم داخلي)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "حدث خطأ غير متوقع أثناء معالجة طلبك"
-    }
-  ]
-}
-```
+  ```json استجابة (200 موافق)
+  {
+    "removed": [
+      {
+        "id": "5b5d22b5be523300016fd411",
+        "type": "dividends",
+        "updated": 0
+      },
+      {
+        "id": "5c3dc573a8839f000125ef6b",
+        "type": "dividends",
+        "updated": 0
+      },
+      {
+        "id": "5c3de0ffa8839f000125efd4",
+        "type": "dividends",
+        "updated": 0
+      },
+      {
+        "id": "5c3e642da8839f000125f167",
+        "type": "dividends",
+        "updated": 0
+      },
+      {
+        "id": "5c3d9249a8839f000125ef61",
+        "type": "dividends",
+        "updated": 0
+      }
+    ]
+  }
+  ```
+
+  ```text استجابة (400 طلب غير صالح)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json استجابة (401 غير مصرح به)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
 </ResponseExample>

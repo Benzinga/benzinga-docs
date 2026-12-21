@@ -5,9 +5,7 @@ description: "Entrega datos de calendar, señales y sentimiento de Benzinga dire
 
 El motor de webhooks envía actualizaciones de calendar, señales y sentimiento directamente a tu endpoint HTTP, con reintentos integrados y opciones de filtrado y transformación. Usa esta guía para comprender el proceso de entrega, la forma del payload y las mejores prácticas de integración.
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 El servicio de webhooks de datos de Benzinga entrega datos de calendar y señales en tiempo real a tus endpoints de webhook configurados. Cuando se crean, actualizan o eliminan eventos de calendar (ganancias, dividendos, calificaciones, etc.) o señales (actividad de opciones, suspensiones, etc.), el servicio envía automáticamente solicitudes HTTP POST a tu URL de webhook con la carga útil de datos.
 
@@ -18,22 +16,16 @@ Funciones clave:
 - Estrategia de reintentos sólida que escala desde reintentos exponenciales rápidos hasta intentos por hora a largo plazo
 - Transformaciones de content opcionales para alinear las cargas útiles con las expectativas de los sistemas posteriores
 
-<div id="webhook-delivery">
-  ## Entrega de webhooks
-</div>
+## Entrega de webhooks {#webhook-delivery}
 
-<div id="http-request-details">
-  ### Detalles de la solicitud HTTP
-</div>
+### Detalles de la solicitud HTTP {#http-request-details}
 
 - **Método**: `POST`
 - **Content-Type**: `application/json`
 - **User-Agent**: `Benzinga-Dispatch/v1.0.0 {build-version}`
 - **Encabezado personalizado**: `X-BZ-Delivery` - Un UUID único para cada intento de entrega (útil para evitar duplicados)
 
-<div id="retry-policy">
-  ### Política de reintentos
-</div>
+### Política de reintentos {#retry-policy}
 
 El servicio de webhook de datos implementa un mecanismo de reintentos sólido:
 
@@ -43,9 +35,7 @@ El servicio de webhook de datos implementa un mecanismo de reintentos sólido:
 - **Tiempo máximo de espera**: 5 minutos entre reintentos en la fase exponencial
 - **Tiempo de espera de la solicitud**: 30 segundos por solicitud
 
-<div id="response-requirements">
-  ### Requisitos de la respuesta
-</div>
+### Requisitos de la respuesta {#response-requirements}
 
 Tu endpoint de webhook debe devolver uno de los siguientes códigos de estado HTTP:
 
@@ -55,9 +45,7 @@ Tu endpoint de webhook debe devolver uno de los siguientes códigos de estado HT
 
 **Importante**: Tu endpoint debe responder rápidamente (idealmente en menos de 30 segundos) para evitar un tiempo de espera (timeout). El motor volverá a intentarlo en caso de timeout.
 
-<div id="webhook-payload-structure">
-  ## Estructura del payload del webhook
-</div>
+## Estructura del payload del webhook {#webhook-payload-structure}
 
 Cada envío de webhook incluye un payload JSON con la siguiente estructura:
 
@@ -93,21 +81,15 @@ Cada envío de webhook incluye un payload JSON con la siguiente estructura:
 ```
 
 
-<div id="payload-fields">
-  ### Campos del payload
-</div>
+### Campos del payload {#payload-fields}
 
-<div id="top-level-fields">
-  #### Campos principales
-</div>
+#### Campos principales {#top-level-fields}
 
 - **`id`** (string, UUID): Identificador único de esta entrega de webhook. Úsalo para evitar duplicados.
 - **`api_version`** (string): Identificador de la versión de la API. Actualmente `"webhook/v1"`.
 - **`kind`** (string): Identificador de la ruta del tipo de datos. Consulta [Tipos de datos compatibles](#supported-data-types) para ver todos los valores posibles.
 
-<div id="data-object">
-  #### Objeto de datos
-</div>
+#### Objeto de datos {#data-object}
 
 - **`action`** (string): Tipo de acción del evento. Posibles valores:
   - `"Created"`: Se crearon nuevos datos (valor predeterminado para nuevas claves de webhook)
@@ -118,15 +100,11 @@ Cada envío de webhook incluye un payload JSON con la siguiente estructura:
 - **`timestamp`** (string, ISO 8601): Momento en que se generó el webhook
 - **`content`** (object): Los datos de calendar o señal propiamente dichos. La estructura varía según el tipo de datos (consulta [Tipos de datos compatibles](#supported-data-types))
 
-<div id="supported-data-types">
-  ## Tipos de datos admitidos
-</div>
+## Tipos de datos admitidos {#supported-data-types}
 
 El servicio de webhooks de datos admite los siguientes tipos de calendar y señales:
 
-<div id="calendar-data-types-v21">
-  ### Tipos de datos del calendar (v2.1)
-</div>
+### Tipos de datos del calendar (v2.1) {#calendar-data-types-v21}
 
 | Tipo de dato | Kind Path | Descripción |
 |-----------|-----------|-------------|
@@ -143,9 +121,7 @@ El servicio de webhooks de datos admite los siguientes tipos de calendar y seña
 | Splits | `data/v2.1/calendar/splits` | Desdoblamientos de acciones |
 | FDA | `data/v2.1/calendar/fda` | Aprobaciones y anuncios de la FDA |
 
-<div id="signals-data-types-v1">
-  ### Tipos de datos de señales (v1)
-</div>
+### Tipos de datos de señales (v1) {#signals-data-types-v1}
 
 | Tipo de datos | Kind Path | Descripción |
 |-----------|-----------|-------------|
@@ -154,9 +130,7 @@ El servicio de webhooks de datos admite los siguientes tipos de calendar y seña
 | Transacciones internas de la SEC | `data/v1/sec/insider_transactions/filings` | Declaraciones de operaciones internas ante la SEC |
 | Operaciones gubernamentales | `data/v1/gov/usa/congress` | Datos de operaciones del Congreso de EE. UU. |
 
-<div id="additional-data-types-v1">
-  ### Tipos de datos adicionales (v1)
-</div>
+### Tipos de datos adicionales (v1) {#additional-data-types-v1}
 
 | Tipo de dato | Ruta Kind | Descripción |
 |--------------|-----------|-------------|
@@ -165,13 +139,9 @@ El servicio de webhooks de datos admite los siguientes tipos de calendar y seña
 | Analyst Insights | `data/v1/analyst/insights` | Opiniones y comentarios de analistas |
 | Consensus Ratings | `data/v1/consensus-ratings` | Calificaciones de consenso agregadas |
 
-<div id="content-structure-examples">
-  ## Ejemplos de estructuras de contenido
-</div>
+## Ejemplos de estructuras de contenido {#content-structure-examples}
 
-<div id="earnings-example">
-  ### Ejemplo de resultados
-</div>
+### Ejemplo de resultados {#earnings-example}
 
 ```json
 {
@@ -213,9 +183,7 @@ El servicio de webhooks de datos admite los siguientes tipos de calendar y seña
 ```
 
 
-<div id="dividends-example">
-  ### Ejemplo de dividendos
-</div>
+### Ejemplo de dividendos {#dividends-example}
 
 ```json
 {
@@ -251,9 +219,7 @@ El servicio de webhooks de datos admite los siguientes tipos de calendar y seña
 ```
 
 
-<div id="ratings-example">
-  ### Ejemplo de calificaciones
-</div>
+### Ejemplo de calificaciones {#ratings-example}
 
 ```json
 {
@@ -298,9 +264,7 @@ El servicio de webhooks de datos admite los siguientes tipos de calendar y seña
 ```
 
 
-<div id="option-activity-example">
-  ### Ejemplo de actividad en opciones
-</div>
+### Ejemplo de actividad en opciones {#option-activity-example}
 
 ```json
 {
@@ -331,9 +295,7 @@ El servicio de webhooks de datos admite los siguientes tipos de calendar y seña
 ```
 
 
-<div id="event-actions">
-  ## Acciones de eventos
-</div>
+## Acciones de eventos {#event-actions}
 
 El servicio de webhooks de datos envía eventos para tres tipos de acciones:
 
@@ -346,15 +308,11 @@ El servicio de webhooks de datos envía eventos para tres tipos de acciones:
 - **Nuevas claves de webhook**: Reciben acciones con mayúscula inicial (`"Created"`, `"Updated"`, `"Removed"`)
 - **Claves de webhook heredadas**: Reciben acciones en minúsculas (`"created"`, `"updated"`, `"removed"`)
 
-<div id="content-filtering">
-  ## Filtrado de contenido
-</div>
+## Filtrado de contenido {#content-filtering}
 
 La configuración de tu webhook puede incluir filtros para controlar los datos que recibes:
 
-<div id="filter-options">
-  ### Opciones de filtrado
-</div>
+### Opciones de filtrado {#filter-options}
 
 - **Tipos de datos**: Filtra por tipos específicos de calendario/señal (p. ej., solo ganancias, solo calificaciones)
 - **Filtros geográficos**: Controla si recibes:
@@ -363,18 +321,14 @@ La configuración de tu webhook puede incluir filtros para controlar los datos q
   - Datos del mercado indio (`AllowIndia`) - para datos de WIIMs
 - **Filtro de fecha**: Excluye datos históricos anteriores a una fecha específica (`MaxHistoricalDate`)
 
-<div id="exchange-filtering">
-  ### Filtrado por exchange
-</div>
+### Filtrado por exchange {#exchange-filtering}
 
 El servicio filtra automáticamente por exchange en función de tu configuración geográfica:
 
 - **Exchanges de EE. UU.**: NYSE, NASDAQ, AMEX, ARCA, OTC, OTCBB, PINX, PINK, BATS, IEX
 - **Exchanges canadienses**: TSX, TSXV, CSE, CNSX
 
-<div id="content-transformation">
-  ## Transformación de contenido
-</div>
+## Transformación de contenido {#content-transformation}
 
 El motor de webhooks admite la transformación de contenido para tipos de datos específicos. Las transformaciones se aplican según la configuración del webhook y pueden incluir:
 
@@ -382,63 +336,45 @@ El motor de webhooks admite la transformación de contenido para tipos de datos 
 - Conversión de formato de datos
 - Filtrado/eliminación de campos
 
-<div id="best-practices">
-  ## Prácticas recomendadas
-</div>
+## Prácticas recomendadas {#best-practices}
 
-<div id="1-idempotency">
-  ### 1. Idempotencia
-</div>
+### 1. Idempotencia {#1-idempotency}
 
 Utilice el campo `id` (UUID) del payload para implementar la idempotencia. Almacene los ID de entregas ya procesadas para evitar procesarlas más de una vez.
 
-<div id="2-response-handling">
-  ### 2. Gestión de respuestas
-</div>
+### 2. Gestión de respuestas {#2-response-handling}
 
 - Devolver `200 OK` o `204 No Content` inmediatamente tras recibir el webhook
 - Procesar los datos de forma asíncrona si es necesario
 - No ejecutar operaciones de larga duración antes de responder
 
-<div id="3-error-handling">
-  ### 3. Gestión de errores
-</div>
+### 3. Gestión de errores {#3-error-handling}
 
 - Devolver códigos de estado HTTP apropiados
 - Para errores de autenticación (401-403), asegurarse de que el endpoint esté configurado correctamente
 - Para fallos temporales, devolver códigos de estado 5xx para activar reintentos
 
-<div id="4-security">
-  ### 4. Seguridad
-</div>
+### 4. Seguridad {#4-security}
 
 - Usa HTTPS para tu endpoint de webhook
 - Implementa autenticación y autorización (claves de API, tokens, etc.)
 - Valida el encabezado `X-BZ-Delivery` para mayor seguridad
 
-<div id="5-monitoring">
-  ### 5. Supervisión
-</div>
+### 5. Supervisión {#5-monitoring}
 
 - Supervisa los tiempos de respuesta de tu endpoint
 - Configura alertas para fallos reiterados
 - Realiza un seguimiento del encabezado `X-BZ-Delivery` para identificar intentos de entrega
 
-<div id="6-data-type-handling">
-  ### 6. Gestión de tipos de datos
-</div>
+### 6. Gestión de tipos de datos {#6-data-type-handling}
 
 - Comprueba el campo `kind` para determinar el tipo de dato
 - Analiza el objeto `content` según la estructura de ese tipo de dato
 - Gestiona diferentes formatos de acción (mayúsculas vs. minúsculas) si se admiten claves heredadas
 
-<div id="example-webhook-handler">
-  ## Ejemplo de controlador de webhook
-</div>
+## Ejemplo de controlador de webhook {#example-webhook-handler}
 
-<div id="python-flask">
-  ### Python (Flask)
-</div>
+### Python (Flask) {#python-flask}
 
 ```python
 from flask import Flask, request, jsonify
@@ -484,9 +420,7 @@ def webhook():
 ```
 
 
-<div id="nodejs-express">
-  ### Node.js (Express)
-</div>
+### Node.js (Express) {#nodejs-express}
 
 ```javascript
 const express = require('express');
@@ -535,9 +469,7 @@ app.listen(3000);
 ```
 
 
-<div id="go">
-  ### Go
-</div>
+### Go {#go}
 
 ```go
 package main
@@ -615,13 +547,9 @@ func main() {
 ```
 
 
-<div id="troubleshooting">
-  ## Solución de problemas
-</div>
+## Solución de problemas {#troubleshooting}
 
-<div id="common-issues">
-  ### Problemas comunes
-</div>
+### Problemas comunes {#common-issues}
 
 1. **No se reciben webhooks**
    - Verifica que la URL de tu webhook esté configurada correctamente
@@ -654,9 +582,7 @@ func main() {
    - Revisa los filtros geográficos (configuraciones US/Canada/India)
    - Asegúrate de que los filtros de fecha no estén excluyendo datos recientes
 
-<div id="support">
-  ## Soporte
-</div>
+## Soporte {#support}
 
 Para consultas o problemas relacionados con la entrega de webhooks:
 
@@ -664,9 +590,7 @@ Para consultas o problemas relacionados con la entrega de webhooks:
 - Ponte en contacto con tu representante de cuenta de Benzinga
 - Revisa la configuración del webhook con tu equipo de integración
 
-<div id="version-history">
-  ## Historial de versiones
-</div>
+## Historial de versiones {#version-history}
 
 - **v1.0.0**: Lanzamiento inicial del servicio de webhooks de datos
 - **Versión actual**: Mecanismos mejorados de filtrado, transformación y reintentos
