@@ -3,6 +3,17 @@ title: "Fetch Transcripts"
 openapi: /openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls
 ---
 
+## Syncing changes
+
+To keep your own copy of the calls up to date, request `status=ALL&updated_since=<cursor>`. Then pass the last call's `updated_at` and `call_id` back as `updated_since` and `after_call_id`, until a page comes back with fewer calls than `page_size`. Keep that last pair as the cursor for the next sync.
+
+### Deleted calls
+
+A request with `updated_since` also returns calls that were deleted, whatever `status` is. `symbol`, `share_class_figi`, `from` and `to` still apply to them. A deleted call is a record with `status: "DELETED"`. It has the same keys as any other call, but only `call_id`, `start_time` and `updated_at` are set, and every other field is `null`. When you receive one, remove the call from your copy.
+
+`DELETED` is not final. If the call is processed again, it comes back as a full record with its current `status` and a newer `updated_at`.
+
+`status=DELETED` lists only deleted calls, in the same form. [Fetch Call by ID](/api-reference/delivery-api/calls/fetch-call-by-id) returns `404` for a deleted call.
 
 <ResponseExample>
 ```json Response (200 OK)
@@ -63,6 +74,41 @@ openapi: /openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls
     "hits": 15686,
     "page": 1,
     "page_count": 15686,
+    "page_size": 1
+  }
+}
+```
+
+```json Response (deleted call)
+{
+  "data": [
+    {
+      "call_id": "694bf432dd7f23000124626c",
+      "call_title": null,
+      "period": null,
+      "year": null,
+      "description": null,
+      "webcast_url": null,
+      "headline": null,
+      "symbol": null,
+      "exchange": null,
+      "figis": null,
+      "name": null,
+      "start_time": "2026-01-08T21:29:03Z",
+      "end_time": null,
+      "duration": null,
+      "status": "DELETED",
+      "created_at": null,
+      "updated_at": "2026-01-12T09:14:52.481903Z",
+      "transcripts": null,
+      "securities": null
+    }
+  ],
+  "message": "Successfully fetched calls",
+  "pagination": {
+    "hits": 1,
+    "page": 1,
+    "page_count": 1,
     "page_size": 1
   }
 }
