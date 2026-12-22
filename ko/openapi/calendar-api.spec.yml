@@ -3024,6 +3024,55 @@ components:
           example: Stock
           type: string
       type: object
+    api.SwaggerGovtTrade:
+      properties:
+        filer_info:
+          $ref: "#/components/schemas/api.SwaggerGovtTradeReportFilerInfo"
+        amendment_number:
+          example: 0
+          type: integer
+        amount:
+          example: $1,001 - $15,000
+          type: string
+        chamber:
+          example: House
+          type: string
+        description:
+          example: Professionally Managed Account.
+          type: string
+        disclosure_url:
+          example: https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036884.pdf
+          type: string
+        id:
+          example: 6b294dcf570490ec5513b278
+          type: string
+        notification_date:
+          example: 2026-11-19
+          type: string
+        ownership:
+          example: SP
+          type: string
+        report_date:
+          example: 2026-12-18
+          type: string
+        report_id:
+          example: "20036884"
+          type: string
+        security:
+          $ref: "#/components/schemas/api.SwaggerGovtTradeReportSecurity"
+        transaction_date:
+          example: 2026-11-19
+          type: string
+        transaction_id:
+          example: 3c00bd140f511ee9c5ee7df503fe83a98a5ba702
+          type: string
+        transaction_type:
+          example: P
+          type: string
+        updated:
+          example: 1797869007
+          type: integer
+      type: object
     api.SwaggerGovtTradeReportTransaction:
       properties:
         amendment_number:
@@ -4323,8 +4372,7 @@ components:
       properties:
         data:
           items:
-            additionalProperties: true
-            type: object
+            $ref: "#/components/schemas/api.SwaggerGovtTrade"
           type: array
       type: object
     gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Guidance:
