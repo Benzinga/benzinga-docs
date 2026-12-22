@@ -58,7 +58,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/api_httpapi.MarketMoversResponse'
         '400':
           description: Bad request - invalid parameters, or a screenerQuery/moversQuery
             rejected by the movers service (its message is returned in errors[].value)
@@ -177,7 +177,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
+                $ref: '#/components/schemas/api_httpapi.ShortInterestResponse'
         '400':
           description: Bad request - missing or invalid symbols parameter
           content:
@@ -1079,7 +1079,10 @@ paths:
           content:
             application/json:
               schema:
-                type: string
+                type: object
+                description: Delayed quotes keyed by symbol
+                additionalProperties:
+                  $ref: '#/components/schemas/api_httpapi.DelayedQuote'
         '400':
           description: Bad Request
           content:
@@ -1483,6 +1486,210 @@ components:
       name: token
       type: apiKey
   schemas:
+    api_httpapi.DelayedQuote:
+      type: object
+      properties:
+        symbol:
+          type: string
+        exchange:
+          type: string
+        isoExchange:
+          type: string
+        bzExchange:
+          type: string
+        otcMarket:
+          type: string
+        otcTier:
+          type: string
+        type:
+          type: string
+        name:
+          type: string
+        companyStandardName:
+          type: string
+        description:
+          type: string
+        sector:
+          type: string
+        industry:
+          type: string
+        close:
+          type: number
+        bidPrice:
+          type: number
+        askPrice:
+          type: number
+        askSize:
+          type: integer
+        bidSize:
+          type: integer
+        size:
+          type: integer
+        bidTime:
+          type: integer
+        askTime:
+          type: integer
+        lastTradePrice:
+          type: number
+        lastTradeTime:
+          type: integer
+        volume:
+          type: integer
+        change:
+          type: number
+        changePercent:
+          type: number
+        previousClosePrice:
+          type: number
+        previousCloseDate:
+          type: string
+        closeDate:
+          type: string
+        fiftyDayAveragePrice:
+          type: number
+        hundredDayAveragePrice:
+          type: number
+        twoHundredDayAveragePrice:
+          type: number
+        averageVolume:
+          type: integer
+        fiftyTwoWeekHigh:
+          type: number
+        fiftyTwoWeekLow:
+          type: number
+        marketCap:
+          type: integer
+        sharesOutstanding:
+          type: integer
+        sharesFloat:
+          type: integer
+        pe:
+          type: number
+        forwardPE:
+          type: number
+        dividendYield:
+          type: number
+        dividend:
+          type: number
+        payoutRatio:
+          type: number
+        ethPrice:
+          type: number
+        ethVolume:
+          type: integer
+        ethTime:
+          type: integer
+        currency:
+          type: string
+        issuerName:
+          type: string
+        primary:
+          type: boolean
+        shortDescription:
+          type: string
+        issuerShortName:
+          type: string
+    api_httpapi.MarketMover:
+      type: object
+      properties:
+        symbol:
+          type: string
+        price:
+          type: number
+        change:
+          type: number
+        changePercent:
+          type: number
+        volume:
+          type: string
+        close:
+          type: number
+        companyName:
+          type: string
+        averageVolume:
+          type: integer
+        previousClose:
+          type: number
+        marketCap:
+          type: string
+        gicsSectorName:
+          type: string
+        shareFloat:
+          type: string
+        isin:
+          type: string
+    api_httpapi.MarketMoversResponse:
+      type: object
+      properties:
+        result:
+          type: object
+          properties:
+            fromDate:
+              type: string
+            toDate:
+              type: string
+            snapTo:
+              type: string
+            usePreviousClose:
+              type: boolean
+            gainers:
+              type: array
+              description: Securities with the highest positive price change
+              items:
+                $ref: '#/components/schemas/api_httpapi.MarketMover'
+            losers:
+              type: array
+              description: Securities with the highest negative price change
+              items:
+                $ref: '#/components/schemas/api_httpapi.MarketMover'
+    api_httpapi.ShortInterestRecord:
+      type: object
+      properties:
+        recordDate:
+          type: string
+        symbol:
+          type: string
+        company:
+          type: string
+        totalShortInterest:
+          type: string
+        daysToCover:
+          type: number
+        shortPercentOfFloat:
+          type: number
+        shortPriorMo:
+          type: string
+        percentChangeMoMo:
+          type: number
+        sharesFloat:
+          type: string
+        averageDailyVolume:
+          type: string
+        sharesOutstanding:
+          type: string
+        exchange:
+          type: string
+        sector:
+          type: string
+        industry:
+          type: string
+        exchangeReceiptDate:
+          type: string
+        settlementDate:
+          type: string
+    api_httpapi.ShortInterestResponse:
+      type: object
+      properties:
+        shortInterestData:
+          type: object
+          description: Short interest records keyed by symbol
+          additionalProperties:
+            type: object
+            properties:
+              data:
+                type: array
+                items:
+                  $ref: '#/components/schemas/api_httpapi.ShortInterestRecord'
     api_httpapi.Chart:
       properties:
         candles:

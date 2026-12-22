@@ -128,8 +128,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: '#/components/schemas/domain.CallsListResponse'
         '400':
           description: Bad Request
           content:
@@ -269,8 +268,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: '#/components/schemas/domain.SummariesListResponse'
         '400':
           description: Bad Request
           content:
@@ -338,6 +336,45 @@ components:
       name: token
       type: apiKey
   schemas:
+    domain.CallsListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/domain.CallDetail'
+        message:
+          type: string
+          example: Successfully fetched calls
+        pagination:
+          $ref: '#/components/schemas/domain.Pagination'
+    domain.Pagination:
+      type: object
+      properties:
+        hits:
+          type: integer
+          description: Total number of matching results
+        page:
+          type: integer
+          description: Current page number
+        page_count:
+          type: integer
+          description: Total number of pages
+        page_size:
+          type: integer
+          description: Number of results per page
+    domain.SummariesListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/domain.Summaries'
+        message:
+          type: string
+          example: Successfully fetched summaries
+        pagination:
+          $ref: '#/components/schemas/domain.Pagination'
     domain.AudioTypeMeta:
       properties:
         content_type:
