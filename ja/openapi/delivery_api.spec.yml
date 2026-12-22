@@ -107,8 +107,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/domain.CallsListResponse"
         "400":
           description: 不正なリクエスト
           content:
@@ -243,8 +242,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/domain.SummariesListResponse"
         "400":
           description: 不正なリクエスト
           content:
@@ -312,6 +310,45 @@ components:
       name: token
       type: apiKey
   schemas:
+    domain.CallsListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/domain.CallDetail"
+        message:
+          type: string
+          example: Successfully fetched calls
+        pagination:
+          $ref: "#/components/schemas/domain.Pagination"
+    domain.Pagination:
+      type: object
+      properties:
+        hits:
+          type: integer
+          description: 条件に一致する結果の総数
+        page:
+          type: integer
+          description: 現在のページ番号
+        page_count:
+          type: integer
+          description: 総ページ数
+        page_size:
+          type: integer
+          description: 1ページあたりの結果数
+    domain.SummariesListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/domain.Summaries"
+        message:
+          type: string
+          example: Successfully fetched summaries
+        pagination:
+          $ref: "#/components/schemas/domain.Pagination"
     domain.AudioTypeMeta:
       properties:
         content_type:

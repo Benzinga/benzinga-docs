@@ -15,8 +15,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/api.ChannelsResponse"
         "500":
           description: 内部サーバーエラー
           content:
@@ -396,6 +395,35 @@ components:
       name: token
       type: apiKey
   schemas:
+    api.Channel:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: チャンネルID
+          example: 68
+        parent:
+          type: integer
+          description: 親チャンネルのID。最上位チャンネルの場合は0
+          example: 67
+        channel:
+          type: string
+          description: チャンネル名
+          example: Analyst Color
+        weight:
+          type: integer
+          example: 0
+    api.ChannelsResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: array
+          description: 利用可能なすべてのチャンネル。サブチャンネルはそれぞれ独立した項目として表示されます
+          items:
+            $ref: "#/components/schemas/api.Channel"
     api.NewsItem:
       description: すべてのメタデータを含むニュース記事の項目
       properties:
