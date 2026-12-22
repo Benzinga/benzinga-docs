@@ -1,27 +1,156 @@
 ---
 title: "Overview"
-description: "Overview of the Company Fundamentals API"
+description: "Company fundamentals built by Benzinga from SEC filings"
 ---
 
-## Introduction
+Fundamentals v5 returns financial statements, ratios, earnings, ownership and company data for US-listed companies. Benzinga builds the data from companies' SEC filings.
 
-The Company Fundamentals API retrieves comprehensive financial data necessary for deep company analysis. It covers:
-- **Financial Statements**: Balance Sheet, Income Statement, Cash Flow Statement (Original, Restated, TTM).
-- **Company Profile**: Business description, sector, industry, executives, and headquarters.
-- **Earnings Reports**: Historical revenue, EPS, EBITDA, and net income.
-- **Share Class & Valuation**: Share class details, alpha/beta, and valuation ratios.
+v5 replaces Fundamentals v2.1. It keeps the v2.1 request and response format: the same paths, parameters, block names and field names.
 
-## Available Endpoints
+## Coverage
 
-### [Get Company Profile](/api-reference/fundamentals/get-company-profile)
-Get comprehensive company profile information.
+- **Companies:** US companies that file 10-K and 10-Q reports with the SEC, about 4,225 companies.
+- **History:** from 2020.
+- **Figures:** as originally reported in each filing. Restated figures are not available.
 
-### [Get Financials](/api-reference/fundamentals/get-financials)
-Retrieve detailed financial statements.
+## Base URL
 
-### [Get Earnings Reports](/api-reference/fundamentals/get-earnings-reports)
-Get historical earnings data including EPS and revenue.
+```
+https://api.benzinga.com/api/v5/fundamentals
+```
 
-### [Get Share Class](/api-reference/fundamentals/get-share-class)
-Get share class information.
+## Authentication
 
+Pass your API key in the `Authorization` header:
+
+```bash
+curl -H "Authorization: YOUR_API_KEY" "https://api.benzinga.com/api/v5/fundamentals/financials?symbols=AAPL"
+```
+
+## Endpoints
+
+All endpoints are `GET` and take the same parameters.
+
+| Endpoint | Returns |
+| --- | --- |
+| [`/`](/api-reference/fundamentals/get-fundamentals) | Every block. Use `datasets` to choose blocks |
+| [`/financials`](/api-reference/fundamentals/get-financials) | Balance sheet, income statement and cash flow statement |
+| [`/balance-sheet`](/api-reference/fundamentals/get-balance-sheet) | Balance sheet |
+| [`/income-statement`](/api-reference/fundamentals/get-income-statement) | Income statement |
+| [`/cash-flow`](/api-reference/fundamentals/get-cash-flow) | Cash flow statement |
+| [`/ratios`](/api-reference/fundamentals/get-ratios) | Valuation, earning and operation ratios |
+| [`/valuationRatios`](/api-reference/valuationratios/get-valuation-ratios) | Daily valuation ratios |
+| [`/earningRatios`](/api-reference/earningratios/get-earning-ratios) | EPS and dividend growth |
+| [`/operationRatios`](/api-reference/operationratios/get-operation-ratios) | Margins, returns, turnover, leverage and growth |
+| [`/earningReports`](/api-reference/fundamentals/get-earnings-reports) | EPS, share counts and dividends per share |
+| [`/ownership`](/api-reference/fundamentals/get-ownership) | Institutional and insider ownership, float and short interest |
+| [`/company`](/api-reference/fundamentals/get-company) | Company identifiers and attributes |
+| [`/companyProfile`](/api-reference/fundamentals/get-company-profile) | Description, address, contacts and size |
+| [`/shareClass`](/api-reference/fundamentals/get-share-class) | Share class identifiers and listing details |
+| [`/shareClassProfile`](/api-reference/fundamentals/get-share-class-profile) | Share class market cap and shares outstanding |
+| [`/assetClassification`](/api-reference/fundamentals/get-asset-classification) | GICS sector, industry and sub-industry |
+| [`/alphaBeta`](/api-reference/fundamentals/get-alpha-beta) | Alpha and beta against a benchmark |
+| [`/dividend`](/api-reference/fundamentals/get-dividends) | Dividend history |
+| [`/split`](/api-reference/fundamentals/get-splits) | Stock split history |
+
+Every endpoint except the root also returns the `company` block.
+
+## Parameters
+
+Parameter names are case-insensitive: `asOf`, `asof` and `ASOF` are the same parameter.
+
+| Parameter | Values | Description |
+| --- | --- | --- |
+| `symbols` | Up to 200 tickers, comma-separated | Required. Case-insensitive. `BRK.B`, `BRK/B`, `BRK-B` and `BRK B` are the same ticker |
+| `asOf` | `YYYY-MM-DD`, `YTD`, `1M`, `2W`, `10D`, `LATEST` | Rows on or after this date. Alias: `from` |
+| `to` | `YYYY-MM-DD` | Rows on or before this date |
+| `period` | `3M`, `6M`, `9M`, `12M`, `TR` | Period lengths, comma-separated. Also `1Y`, `3Y`, `5Y` on earningRatios and operationRatios, and `36M`, `48M`, `60M`, `120M` on alphaBeta |
+| `reportType` | `A`, `TTM` | `A`: as reported. `TTM`: trailing twelve months. `R` and `P` return no filing rows. Alias: `date` |
+| `latest` | `true` | Only the newest row of each block |
+| `limit` | 1 to 2,000 | The newest N rows of each block, across all periods |
+| `datasets` | Block names, comma-separated | Root endpoint only. Chooses which blocks to return |
+
+### Defaults
+
+Without `asOf`, `to` or `limit`, each block returns only its newest row:
+- Statements and ratios: the newest quarter (`3M`). A company that files only annual reports gets its newest annual row.
+- alphaBeta: the 60-month window.
+- With `reportType=TTM`: the newest trailing-twelve-month row.
+
+To get history, set `asOf`, `to` or `limit`.
+
+### Dates
+
+Filing rows are dated to the **last day of the month** their period ends in. Apple's quarter ending September 26, 2026 has `asOf` `2026-09-30`. The real period end is in `periodEndingDate`. The `asOf` and `to` parameters compare the month-end date.
+
+## Response format
+
+```json
+{
+  "result": [
+    {
+      "symbol": "AAPL",
+      "idType": "SYMBOL",
+      "id": "AAPL",
+      "company": { ... },
+      "financials": [
+        {
+          "asOf": "2026-09-30",
+          "period": "3M",
+          "reportType": "A",
+          "aorOrRestate": "AOR",
+          "balanceSheet": { ... },
+          "incomeStatement": { ... },
+          "cashFlowStatement": { ... }
+        }
+      ],
+      "valuationRatios": [ ... ]
+    }
+  ]
+}
+```
+
+- `result` has one entry per requested symbol, in the order you asked.
+- A symbol with no data still gets an entry: `{"symbol": "XYZ", "idType": "SYMBOL", "error": "No share class found for symbol."}`.
+- Rows are newest first. At the same date, the shortest period comes first: `3M`, then `6M` or `9M`, then `12M`, `1Y`, `3Y`, `5Y`.
+- An empty list block is `[]`. An empty single-record block (`company`, `companyProfile`, `shareClass`, `shareClassProfile`, `assetClassification`) is left out.
+- Fields with no value are left out. A missing field does not mean zero.
+- `company`, `companyProfile`, `shareClass`, `shareClassProfile` and `assetClassification` are current records. They ignore `asOf`, `to` and `period`.
+
+### Reporting periods
+
+- **Quarters:** each 10-Q gives a `3M` row. Second and third quarters also give a year-to-date row (`6M` or `9M`).
+- **Fiscal year end:** the 10-K gives a `12M` row. v5 also derives a fourth-quarter `3M` row from the 10-K and the year's three 10-Qs. It is left out when any of the three 10-Qs is missing.
+- **Ratios:** at a fiscal year end, earningRatios and operationRatios also have `1Y`, `3Y` and `5Y` rows: one-year ratios and growth, three- and five-year compound growth, and five-year averages.
+
+## Errors
+
+Every error has the same shape:
+
+```json
+{
+  "ok": false,
+  "errors": [
+    { "id": "pzURqeQs2qjiSMs4tYeAsJ", "code": "bad_request", "value": "symbols is required (comma-separated tickers)" }
+  ]
+}
+```
+
+| Status | Code | When |
+| --- | --- | --- |
+| 400 | `bad_request` | A parameter is invalid (the message names it), or the response would exceed 100,000 rows |
+| 401 | `auth_failed` | The key is missing, unknown, or has no fundamentals access |
+| 404 | `no_matching_endpoint` | Unknown path, or a method other than `GET` |
+| 500 | `internal_server_error` | Server error |
+| 503 | `service_unavailable` | The request took longer than 30 seconds, or the service is temporarily unavailable. Safe to retry |
+
+If a request times out, narrow it with `latest=true`, `limit`, a date range or fewer symbols.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Symbols per request | 200 |
+| Rows per symbol per block | 2,000 |
+| Rows per response | 100,000 |
+| Request timeout | 30 seconds |

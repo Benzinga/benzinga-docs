@@ -1,13 +1,121 @@
 ---
 title: "Cash Flow"
-openapi: /openapi/data-api-proxy.spec.yml GET /api/v3/fundamentals/cash-flow
+openapi: /openapi/fundamentals-v5.spec.yml GET /api/v5/fundamentals/cash-flow
 ---
 
 <ResponseExample>
 ```json Response (200 OK)
 {
-  "ok": "true",
-  "data": []
+  "result": [
+    {
+      "company": {
+        "businessCountryId": "USA",
+        "cik": "320193",
+        "companyId": "BZC0000503906",
+        "companyStatus": "U",
+        "countryId": "USA",
+        "cusip": "037833100",
+        "fiscalYearEnd": 9,
+        "industryTemplateCode": "N",
+        "isLimitedLiabilityCompany": false,
+        "isLimitedPartnership": false,
+        "isReit": false,
+        "isin": "US0378331005",
+        "legalName": "Apple Inc",
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "longDescription": "Apple is among the largest companies in the world, with a broad portfolio of hardware and software products targeted at consumers and businesses. Apple's iPhone accounts for the majority of the firm's sales, and Apple's other products, such as the Mac, iPad, and Watch, are designed around the iPhone as the focal point of an expansive software ecosystem. Apple has progressively worked to add new applications, such as streaming video, subscription bundles, and augmented reality. The firm designs its own software and semiconductors and works with subcontractors such as Foxconn and TSMC to build its products and chips. Slightly less than half of Apple's sales come directly through its flagship stores, with the majority coming indirectly through partnerships and distribution.",
+        "primaryExchange": "NAS",
+        "primaryMic": "XNAS",
+        "primaryShareClassId": "BBG001S5N8V8",
+        "primarySymbol": "AAPL",
+        "shortName": "Apple",
+        "standardName": "Apple",
+        "yearofEstablishment": 1977
+      },
+      "financials": [
+        {
+          "aorOrRestate": "AOR",
+          "asOf": "2026-09-30",
+          "cashFlowStatement": {
+            "accessionNumber": "0000320193-26-000026",
+            "aorOrRestate": "AOR",
+            "asOf": "2026-09-30",
+            "beginningCashPosition": 39544000000,
+            "capitalExpenditure": -2242000000,
+            "cashDividendsPaid": -3943000000,
+            "cashFlowFromContinuingFinancingActivities": -32871000000,
+            "cashFlowFromContinuingInvestingActivities": 1531000000,
+            "cashFlowFromContinuingOperatingActivities": 28101000000,
+            "cashFlowfromOperationsbeforeNwc": 40032000000,
+            "changeInAccountPayable": 17374000000,
+            "changeInInventory": -3444000000,
+            "changeInOtherCurrentAssets": -4851000000,
+            "changeInOtherCurrentLiabilities": 3687000000,
+            "changeInPayable": 17374000000,
+            "changeInPayablesAndAccruedExpense": 17374000000,
+            "changeInReceivables": -24697000000,
+            "changeInWorkingCapital": -11931000000,
+            "changeinCashSupplementalAsReported": -3239000000,
+            "changesInAccountReceivables": -12310000000,
+            "changesInCash": -3239000000,
+            "cik": "320193",
+            "commonStockDividendPaid": -3943000000,
+            "commonStockPayments": -24296000000,
+            "companyId": "BZC0000503906",
+            "currencyId": "USD",
+            "depreciationAmortizationDepletion": 3450000000,
+            "depreciationAndAmortization": 3450000000,
+            "endCashPosition": 36305000000,
+            "financingCashFlow": -32871000000,
+            "fiscalYearEnd": 9,
+            "formType": "10-K",
+            "freeCashFlow": 25859000000,
+            "id": {
+              "aorOrRestate": "AOR",
+              "asOf": "2026-09-30",
+              "companyId": "BZC0000503906",
+              "period": "3M",
+              "reportType": "A"
+            },
+            "incomeTaxPaidSupplementalData": 8033000000,
+            "investingCashFlow": 1531000000,
+            "longTermDebtIssuance": 0,
+            "longTermDebtPayments": -4250000000,
+            "netCommonStockIssuance": -24296000000,
+            "netIncome": 30711000000,
+            "netIncomeFromContinuingOperations": 30711000000,
+            "netInvestmentPurchaseAndSale": 4382000000,
+            "netIssuancePaymentsOfDebt": -4250000000,
+            "netLongTermDebtIssuance": -4250000000,
+            "netOtherFinancingCharges": -382000000,
+            "netOtherInvestingChanges": -609000000,
+            "netPpePurchaseAndSale": -2242000000,
+            "netShortTermDebtIssuance": 0,
+            "operatingCashFlow": 28101000000,
+            "otherFinancing": -24678000000,
+            "otherNonCashItems": 2605000000,
+            "period": "3M",
+            "periodEndingDate": "2026-09-26",
+            "periodType": "Quarter",
+            "primarySymbol": "AAPL",
+            "purchaseOfInvestment": -6193000000,
+            "purchaseOfPpe": -2242000000,
+            "repaymentOfDebt": -4250000000,
+            "reportType": "A",
+            "repurchaseOfCapitalStock": -24296000000,
+            "saleOfInvestment": 10575000000,
+            "shortTermDebtPayments": 0,
+            "stockBasedCompensation": 3266000000
+          },
+          "period": "3M",
+          "reportType": "A"
+        }
+      ],
+      "id": "AAPL",
+      "idType": "SYMBOL",
+      "symbol": "AAPL"
+    }
+  ]
 }
 ```
 ```json Response (400 Bad Request)
@@ -15,9 +123,9 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v3/fundamentals/cash-flow
   "ok": false,
   "errors": [
     {
-      "id": "VtGSWyKRYqhANSZkVuRz4x",
+      "id": "QMubd4McTAaffXdmXRzMe7",
       "code": "bad_request",
-      "value": "param validation failed: Key: 'bzFundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      "value": "invalid period \"7M\": want one of 3M, 6M, 9M, 12M, TR (a transition-period report; earningRatios and operationRatios also 1Y, 3Y, 5Y; alphaBeta: 36M, 48M, 60M, 120M)"
     }
   ]
 }
@@ -27,16 +135,23 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v3/fundamentals/cash-flow
   "ok": false,
   "errors": [
     {
-      "id": "MUAt2CWxt7BRYVo637Xskd",
+      "id": "tyQqZCKKq7uzAfV23WAzZ4",
       "code": "auth_failed",
-      "value": "authentication failed"
+      "value": "Access denied for user 0 \"anonymous\""
     }
   ]
 }
 ```
-```json Response (500 Internal Server Error)
-[
-  "Received unexpected response 500 from external service"
-]
+```json Response (404 Not Found)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "nnVjEENaiH6PpRQtDiQTxS",
+      "code": "no_matching_endpoint",
+      "value": "code=404, message=Not Found"
+    }
+  ]
+}
 ```
 </ResponseExample>

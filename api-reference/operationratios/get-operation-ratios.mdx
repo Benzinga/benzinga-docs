@@ -1,8 +1,7 @@
 ---
 title: "Operation Ratios"
-openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/operationRatios
+openapi: /openapi/fundamentals-v5.spec.yml GET /api/v5/fundamentals/operationRatios
 ---
-
 
 <ResponseExample>
 ```json Response (200 OK)
@@ -10,74 +9,97 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/operationRa
   "result": [
     {
       "company": {
-        "primarySymbol": "AAPL",
-        "primaryExchange": "NAS",
-        "cik": "320193",
-        "isin": "US0378331005",
-        "cusip": "037833100",
-        "standardName": "Apple",
-        "countryId": "USA",
-        "isReit": false,
-        "industryTemplateCode": "N",
         "businessCountryId": "USA",
+        "cik": "320193",
+        "companyId": "BZC0000503906",
+        "companyStatus": "U",
+        "countryId": "USA",
+        "cusip": "037833100",
+        "fiscalYearEnd": 9,
+        "industryTemplateCode": "N",
+        "isLimitedLiabilityCompany": false,
         "isLimitedPartnership": false,
-        "yearofEstablishment": 1977,
-        "isLimitedLiabilityCompany": false
+        "isReit": false,
+        "isin": "US0378331005",
+        "legalName": "Apple Inc",
+        "lei": "HWUPKR0MPOU8FGXBT394",
+        "longDescription": "Apple is among the largest companies in the world, with a broad portfolio of hardware and software products targeted at consumers and businesses. Apple's iPhone accounts for the majority of the firm's sales, and Apple's other products, such as the Mac, iPad, and Watch, are designed around the iPhone as the focal point of an expansive software ecosystem. Apple has progressively worked to add new applications, such as streaming video, subscription bundles, and augmented reality. The firm designs its own software and semiconductors and works with subcontractors such as Foxconn and TSMC to build its products and chips. Slightly less than half of Apple's sales come directly through its flagship stores, with the majority coming indirectly through partnerships and distribution.",
+        "primaryExchange": "NAS",
+        "primaryMic": "XNAS",
+        "primaryShareClassId": "BBG001S5N8V8",
+        "primarySymbol": "AAPL",
+        "shortName": "Apple",
+        "standardName": "Apple",
+        "yearofEstablishment": 1977
       },
+      "id": "AAPL",
+      "idType": "SYMBOL",
       "operationRatios": [
         {
-          "id": {
-            "companyId": "0C00000ADA",
-            "asOf": "2025-12-31",
-            "reportType": "R",
-            "period": "3M",
-            "aorOrRestate": "RESTATE"
-          },
+          "accessionNumber": "0000320193-26-000026",
+          "aorOrRestate": "AOR",
+          "asOf": "2026-09-30",
+          "assetsTurnover": 0.29061935939193767,
+          "capExSalesRatio": 0.019584720074774846,
+          "capitalExpenditureToEbitda": -0.05736803050075484,
+          "cashConversionCycle": -62.672499166981645,
+          "cik": "320193",
+          "commonEquityToAssets": 0.2770820767869326,
+          "companyId": "BZC0000503906",
+          "currencyId": "USD",
+          "currentRatio": 1.0231998352117235,
+          "daysInInventory": 19.603828972291602,
+          "daysInPayment": 112.25339230936855,
+          "daysInSales": 29.977064170095304,
+          "debttoAssets": 0.19802594500528986,
+          "ebitMargin": 0.31125029481904665,
+          "ebitdaMargin": 0.3413873529180534,
+          "fcfNetIncomeRatio": 0.8420110058285305,
+          "fcfSalesRatio": 0.22588816967600478,
+          "fcfToCfo": 0.9202163624070318,
+          "financialLeverage": 3.609038923037121,
           "fiscalYearEnd": 9,
-          "isCalculated": false,
-          "revenueGrowth": 0.156525,
-          "operationIncomeGrowth": 0.187243,
-          "netIncomeGrowth": 0.158739,
-          "netIncomeContOpsGrowth": 0.158739,
-          "operationRevenueGrowth3MonthAvg": 0.156525,
-          "grossMargin": 0.481587,
-          "operationMargin": 0.353738,
-          "pretaxMargin": 0.354782,
-          "netMargin": 0.292836,
-          "taxRate": 0.174601,
-          "ebitMargin": 0.353738,
-          "ebitdaMargin": 0.376096,
-          "salesPerEmployee": 866000.000000,
-          "currentRatio": 0.973745,
-          "quickRatio": 0.845166,
-          "longTermDebtTotalCapitalRatio": 0.465110,
-          "longTermDebtEquityRatio": 0.869543,
-          "financialLeverage": 4.300907,
-          "totalDebtEquityRatio": 1.026295,
-          "normalizedNetProfitMargin": 0.292836,
-          "daysInSales": 25.294396,
-          "daysInInventory": 7.097358,
-          "daysInPayment": 85.983152,
-          "cashConversionCycle": -53.591397,
-          "receivableTurnover": 3.607518,
-          "inventoryTurnover": 12.856896,
-          "paymentTurnover": 1.061254,
-          "fixAssetsTuronver": 2.875321,
-          "assetsTurnover": 0.389299,
-          "roe": 0.519963,
-          "roa": 0.114001,
-          "roic": 0.239808,
-          "debttoAssets": 0.238623,
-          "commonEquityToAssets": 0.232509,
-          "normalizedRoic": 0.239808,
-          "cashRatio": 0.412073,
-          "cashToTotalAssets": 0.176397,
-          "netIncomePerEmployee": 253596.385542
+          "fixAssetsTuronver": 2.211795391972178,
+          "formType": "10-K",
+          "grossMargin": 0.4788734855036383,
+          "id": {
+            "aorOrRestate": "AOR",
+            "asOf": "2026-09-30",
+            "companyId": "BZC0000503906",
+            "period": "3M",
+            "reportType": "A"
+          },
+          "inventoryTurnover": 4.65470292201459,
+          "investedCapital": 192204000000,
+          "longTermDebtEquityRatio": 0.608494732052849,
+          "longTermDebtTotalCapitalRatio": 0.37830073044519996,
+          "netIncomeGrowth": 0.11814607150658997,
+          "netMargin": 0.2682722293561152,
+          "nopat": 30282652303.860523,
+          "normalizedNetProfitMargin": 0.2682722293561152,
+          "operationMargin": 0.31125029481904665,
+          "paymentTurnover": 0.812893028199241,
+          "period": "3M",
+          "periodEndingDate": "2026-09-26",
+          "periodType": "Quarter",
+          "pretaxMargin": 0.31565292591524935,
+          "primarySymbol": "AAPL",
+          "quickRatio": 0.8265014860371362,
+          "receivableTurnover": 3.0439938841986307,
+          "reportType": "A",
+          "revenueGrowth": 0.11721937032771847,
+          "roa": 0.07796510343812119,
+          "roa5YrAvg": 0.29507027944814734,
+          "roe": 0.27968289673197855,
+          "roe5YrAvg": 1.6370009918118835,
+          "roic": 0.159924804982451,
+          "solvencyRatio": 0.12024266060777788,
+          "taxRate": 0.1501037775010378,
+          "totalDebtEquityRatio": 0.7146833432952995,
+          "workingCapitalTurnoverRatio": 51.63599458728011
         }
       ],
-      "symbol": "AAPL",
-      "idType": "SYMBOL",
-      "id": "AAPL"
+      "symbol": "AAPL"
     }
   ]
 }
@@ -87,9 +109,9 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/operationRa
   "ok": false,
   "errors": [
     {
-      "id": "eiZBMYFF8MvuHQqheM3cYq",
+      "id": "QMubd4McTAaffXdmXRzMe7",
       "code": "bad_request",
-      "value": "param validation failed: Key: 'fundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      "value": "invalid period \"7M\": want one of 3M, 6M, 9M, 12M, TR (a transition-period report; earningRatios and operationRatios also 1Y, 3Y, 5Y; alphaBeta: 36M, 48M, 60M, 120M)"
     }
   ]
 }
@@ -99,16 +121,23 @@ openapi: /openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/operationRa
   "ok": false,
   "errors": [
     {
-      "id": "iGfnYxW7rCzNHdkKqsAdNB",
+      "id": "tyQqZCKKq7uzAfV23WAzZ4",
       "code": "auth_failed",
-      "value": "authentication failed"
+      "value": "Access denied for user 0 \"anonymous\""
     }
   ]
 }
 ```
-```json Response (500 Internal Server Error)
-[
-  "Received unexpected response 500 from external service"
-]
+```json Response (404 Not Found)
+{
+  "ok": false,
+  "errors": [
+    {
+      "id": "nnVjEENaiH6PpRQtDiQTxS",
+      "code": "no_matching_endpoint",
+      "value": "code=404, message=Not Found"
+    }
+  ]
+}
 ```
 </ResponseExample>

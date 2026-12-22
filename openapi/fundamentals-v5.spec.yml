@@ -1,0 +1,3372 @@
+openapi: "3.0.0"
+info:
+  title: "Benzinga Fundamentals API v5"
+  version: "5.0.0"
+  description: "Company fundamentals built by Benzinga from SEC filings. Request and response format follow Fundamentals v2.1."
+servers:
+  - url: "https://api.benzinga.com"
+    description: "Production"
+security:
+  - ApiKeyAuth: []
+tags:
+  - name: "Fundamentals v5"
+    description: "Company fundamentals from SEC filings."
+paths:
+  /api/v5/fundamentals:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Fundamentals"
+      operationId: "getFundamentals"
+      description: "Every block for the requested symbols. Use `datasets` to choose blocks."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+        - $ref: "#/components/parameters/datasets"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        financials:
+                          type: "array"
+                          description: "One item per reporting period, newest first."
+                          items:
+                            type: "object"
+                            properties:
+                              asOf:
+                                type: "string"
+                                description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+                              period:
+                                type: "string"
+                                description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+                              reportType:
+                                type: "string"
+                                description: "`A`: as originally reported. v5 serves only as-reported figures."
+                              aorOrRestate:
+                                type: "string"
+                                description: "`AOR`: as originally reported."
+                              balanceSheet:
+                                $ref: "#/components/schemas/BalanceSheet"
+                              incomeStatement:
+                                $ref: "#/components/schemas/IncomeStatement"
+                              cashFlowStatement:
+                                $ref: "#/components/schemas/CashFlow"
+                        shareClassProfile:
+                          $ref: "#/components/schemas/ShareClassProfile"
+                        dividend:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/Dividend"
+                        split:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/Split"
+                        alphaBeta:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/AlphaBeta"
+                        valuationRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/ValuationRatios"
+                        operationRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/OperationRatios"
+                        earningReports:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/EarningsReports"
+                        earningRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/EarningRatios"
+                        assetClassification:
+                          $ref: "#/components/schemas/AssetClassification"
+                        companyProfile:
+                          $ref: "#/components/schemas/CompanyProfile"
+                        ownership:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/Ownership"
+                        company:
+                          $ref: "#/components/schemas/Company"
+                        shareClass:
+                          $ref: "#/components/schemas/ShareClass"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/financials:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Financials"
+      operationId: "getFinancials"
+      description: "Balance sheet, income statement and cash flow statement, grouped by reporting period.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        financials:
+                          type: "array"
+                          description: "One item per reporting period, newest first."
+                          items:
+                            type: "object"
+                            properties:
+                              asOf:
+                                type: "string"
+                                description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+                              period:
+                                type: "string"
+                                description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+                              reportType:
+                                type: "string"
+                                description: "`A`: as originally reported. v5 serves only as-reported figures."
+                              aorOrRestate:
+                                type: "string"
+                                description: "`AOR`: as originally reported."
+                              balanceSheet:
+                                $ref: "#/components/schemas/BalanceSheet"
+                              incomeStatement:
+                                $ref: "#/components/schemas/IncomeStatement"
+                              cashFlowStatement:
+                                $ref: "#/components/schemas/CashFlow"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/balance-sheet:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Balance Sheet"
+      operationId: "getBalanceSheet"
+      description: "The balance sheet, by reporting period.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        financials:
+                          type: "array"
+                          description: "One item per reporting period, newest first."
+                          items:
+                            type: "object"
+                            properties:
+                              asOf:
+                                type: "string"
+                                description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+                              period:
+                                type: "string"
+                                description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+                              reportType:
+                                type: "string"
+                                description: "`A`: as originally reported. v5 serves only as-reported figures."
+                              aorOrRestate:
+                                type: "string"
+                                description: "`AOR`: as originally reported."
+                              balanceSheet:
+                                $ref: "#/components/schemas/BalanceSheet"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/income-statement:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Income Statement"
+      operationId: "getIncomeStatement"
+      description: "The income statement, by reporting period.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        financials:
+                          type: "array"
+                          description: "One item per reporting period, newest first."
+                          items:
+                            type: "object"
+                            properties:
+                              asOf:
+                                type: "string"
+                                description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+                              period:
+                                type: "string"
+                                description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+                              reportType:
+                                type: "string"
+                                description: "`A`: as originally reported. v5 serves only as-reported figures."
+                              aorOrRestate:
+                                type: "string"
+                                description: "`AOR`: as originally reported."
+                              incomeStatement:
+                                $ref: "#/components/schemas/IncomeStatement"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/cash-flow:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Cash Flow"
+      operationId: "getCashFlow"
+      description: "The cash flow statement, by reporting period.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        financials:
+                          type: "array"
+                          description: "One item per reporting period, newest first."
+                          items:
+                            type: "object"
+                            properties:
+                              asOf:
+                                type: "string"
+                                description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+                              period:
+                                type: "string"
+                                description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+                              reportType:
+                                type: "string"
+                                description: "`A`: as originally reported. v5 serves only as-reported figures."
+                              aorOrRestate:
+                                type: "string"
+                                description: "`AOR`: as originally reported."
+                              cashFlowStatement:
+                                $ref: "#/components/schemas/CashFlow"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/ratios:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Ratios"
+      operationId: "getRatios"
+      description: "Valuation, earning and operation ratios together.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        valuationRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/ValuationRatios"
+                        earningRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/EarningRatios"
+                        operationRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/OperationRatios"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/valuationRatios:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Valuation Ratios"
+      operationId: "getValuationRatios"
+      description: "Daily valuation ratios: P/E, P/B, EV/EBITDA, yields and per-share figures.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        valuationRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/ValuationRatios"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/earningRatios:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Earning Ratios"
+      operationId: "getEarningRatios"
+      description: "EPS and dividend growth, by reporting period.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        earningRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/EarningRatios"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/operationRatios:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Operation Ratios"
+      operationId: "getOperationRatios"
+      description: "Margins, returns, turnover, leverage and growth, by reporting period.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        operationRatios:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/OperationRatios"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/earningReports:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Earning Reports"
+      operationId: "getEarningsReports"
+      description: "EPS, share counts and dividends per share, by reporting period.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        earningReports:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/EarningsReports"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/ownership:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Ownership"
+      operationId: "getOwnership"
+      description: "Institutional and insider ownership, float and short interest.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        ownership:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/Ownership"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/company:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Company"
+      operationId: "getCompany"
+      description: "Company identifiers and attributes.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/companyProfile:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Company Profile"
+      operationId: "getCompanyProfile"
+      description: "Company description, address, contacts and size.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        companyProfile:
+                          $ref: "#/components/schemas/CompanyProfile"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/shareClass:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Share Class"
+      operationId: "getShareClass"
+      description: "Share class identifiers and listing details.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        shareClass:
+                          $ref: "#/components/schemas/ShareClass"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/shareClassProfile:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Share Class Profile"
+      operationId: "getShareClassProfile"
+      description: "Share class market cap, enterprise value and shares outstanding.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        shareClassProfile:
+                          $ref: "#/components/schemas/ShareClassProfile"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/assetClassification:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Asset Classification"
+      operationId: "getAssetClassification"
+      description: "Sector, industry and sub-industry classification (GICS).\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        assetClassification:
+                          $ref: "#/components/schemas/AssetClassification"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/alphaBeta:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Alpha Beta"
+      operationId: "getAlphaBeta"
+      description: "Alpha and beta against a benchmark over 36, 48, 60 or 120 months. Default: 60 months.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        alphaBeta:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/AlphaBeta"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/dividend:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Dividends"
+      operationId: "getDividend"
+      description: "Dividend history.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        dividend:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/Dividend"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/v5/fundamentals/split:
+    get:
+      tags:
+        - "Fundamentals v5"
+      summary: "Splits"
+      operationId: "getSplit"
+      description: "Stock split history.\n\nThe response also includes the `company` block."
+      parameters:
+        - $ref: "#/components/parameters/symbols"
+        - $ref: "#/components/parameters/asOf"
+        - $ref: "#/components/parameters/to"
+        - $ref: "#/components/parameters/period"
+        - $ref: "#/components/parameters/reportType"
+        - $ref: "#/components/parameters/latest"
+        - $ref: "#/components/parameters/limit"
+      responses:
+        "200":
+          description: "Fundamentals for each requested symbol."
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  result:
+                    type: "array"
+                    description: "One entry per requested symbol, in the order requested."
+                    items:
+                      type: "object"
+                      properties:
+                        symbol:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        idType:
+                          type: "string"
+                          description: "Always `SYMBOL`."
+                        id:
+                          type: "string"
+                          description: "The ticker as requested, upper-cased."
+                        error:
+                          type: "string"
+                          description: "Present only when there is no data for the symbol: `No share class found for symbol.`"
+                        split:
+                          type: "array"
+                          items:
+                            $ref: "#/components/schemas/Split"
+                        company:
+                          $ref: "#/components/schemas/Company"
+        "400":
+          description: "Bad parameter (the message names it), or the response would exceed 100,000 rows. Code `bad_request`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: "Missing key, unknown key, or a key without fundamentals access. Code `auth_failed`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: "Unknown path, or a method other than GET. Code `no_matching_endpoint`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "500":
+          description: "Server error. Code `internal_server_error`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "503":
+          description: "The request took longer than 30 seconds, or the database could not be reached. Safe to retry. Code `service_unavailable`."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: "apiKey"
+      in: "header"
+      name: "Authorization"
+  parameters:
+    symbols:
+      name: "symbols"
+      in: "query"
+      required: true
+      schema:
+        type: "string"
+      description: "Comma-separated tickers, up to 200. Case-insensitive. `BRK.B`, `BRK/B`, `BRK-B` and `BRK B` are the same ticker."
+      example: "AAPL,MSFT"
+    asOf:
+      name: "asOf"
+      in: "query"
+      schema:
+        type: "string"
+      description: "Return rows on or after this date. Accepts `YYYY-MM-DD`, `YTD`, a relative span such as `1M`, `2W` or `10D`, or `LATEST`. Alias: `from`. Filing rows are dated to the last day of the month their period ends in, so `2026-09-30` includes a quarter that ended on 2026-09-26. Without `asOf`, `to` or `limit`, each block returns its newest row."
+    to:
+      name: "to"
+      in: "query"
+      schema:
+        type: "string"
+        format: "date"
+      description: "Return rows on or before this date (`YYYY-MM-DD`)."
+    period:
+      name: "period"
+      in: "query"
+      schema:
+        type: "string"
+      description: "Comma-separated period lengths: `3M`, `6M`, `9M`, `12M`, `TR` (transition period, 10-KT). On earningRatios and operationRatios also `1Y`, `3Y`, `5Y`. On alphaBeta `36M`, `48M`, `60M`, `120M`. Any other value returns a 400. Default for a newest-row request: `3M`, and `60M` on alphaBeta."
+    reportType:
+      name: "reportType"
+      in: "query"
+      schema:
+        type: "string"
+        enum:
+          - "A"
+          - "TTM"
+          - "R"
+          - "P"
+      description: "`A`: as originally reported (all filing rows v5 holds). `TTM`: trailing twelve months, built from the last four quarters. `R` (restated) and `P` (preliminary) are accepted but return no filing rows. Alias: `date`."
+    latest:
+      name: "latest"
+      in: "query"
+      schema:
+        type: "boolean"
+      description: "`true` returns only the newest row of each block."
+    limit:
+      name: "limit"
+      in: "query"
+      schema:
+        type: "integer"
+        minimum: 1
+        maximum: 2000
+      description: "Return the newest N rows of each block, across all periods. Values above 2,000 are treated as 2,000."
+    datasets:
+      name: "datasets"
+      in: "query"
+      schema:
+        type: "string"
+      description: "Comma-separated block names to return (for example `financials,valuationRatios`). Root endpoint only."
+      example: "financials,valuationRatios"
+  schemas:
+    ShareClassProfile:
+      type: "object"
+      description: "Share Class Profile"
+      properties:
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        enterpriseValue:
+          type: "integer"
+          description: "Enterprise value."
+        marketCap:
+          type: "integer"
+          description: "Market capitalization: price times shares outstanding."
+        sharesOutstanding:
+          type: "integer"
+          description: "Shares outstanding."
+    Dividend:
+      type: "object"
+      description: "Dividend"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            shareClassId:
+              type: "string"
+              description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+            exDate:
+              type: "string"
+            dividendType:
+              type: "string"
+        cashAmount:
+          type: "number"
+          description: "Dividend declared per share for this distribution."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        declarationDate:
+          type: "string"
+          description: "Date the dividend was declared."
+        dividendType:
+          type: "string"
+          description: "Distribution kind. Defaults to Cash, which the index leaves blank on ordinary dividends."
+        exDate:
+          type: "string"
+          description: "Ex-dividend date."
+        frequency:
+          type: "integer"
+          description: "Declarations per year (4 = quarterly)."
+        payDate:
+          type: "string"
+          description: "Date the dividend is paid."
+        recordDate:
+          type: "string"
+          description: "Holder-of-record date."
+        shareClassId:
+          type: "string"
+          description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+        symbol:
+          type: "string"
+          description: "Ticker symbol."
+        type:
+          type: "string"
+    Split:
+      type: "object"
+      description: "Split"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            shareClassId:
+              type: "string"
+              description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+            exDate:
+              type: "string"
+        adjustmentFactor:
+          type: "number"
+          description: "Factor applied to price history before the ex-date: split from / split to, so 0.1 for a 10:1 forward split."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        exDate:
+          type: "string"
+          description: "Ex-date of the split."
+        shareClassId:
+          type: "string"
+          description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+        splitFrom:
+          type: "number"
+          description: "Old shares in the split ratio (the 1 in a 10:1 forward split)."
+        splitTo:
+          type: "number"
+          description: "New shares in the split ratio (the 10 in a 10:1 forward split)."
+        symbol:
+          type: "string"
+          description: "Ticker symbol."
+    AlphaBeta:
+      type: "object"
+      description: "Alpha Beta"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            shareClassId:
+              type: "string"
+              description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+            asOf:
+              type: "string"
+              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+            period:
+              type: "string"
+              description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+        alpha:
+          type: "number"
+          description: "Monthly alpha: the intercept of the stock's excess total return regressed on the benchmark's excess return over the 3-month T-bill."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        benchmark:
+          type: "string"
+          description: "Benchmark the regression used: SPY, standing in for the S&P 500 price index."
+        beta:
+          type: "number"
+          description: "Beta: the slope of the stock's excess total return regressed on the benchmark's excess return over the 3-month T-bill."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        period:
+          type: "string"
+          description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        shareClassId:
+          type: "string"
+          description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+    ValuationRatios:
+      type: "object"
+      description: "Valuation Ratios"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            shareClassId:
+              type: "string"
+              description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+            date:
+              type: "string"
+              description: "The date of the row."
+        bookValuePerShare:
+          type: "number"
+          description: "Common equity on the newest quarterly balance sheet / shares outstanding."
+        bookValueYield:
+          type: "number"
+          description: "Book value yield: book value per share / price (1 / pbRatio)."
+        buyBackYield:
+          type: "number"
+          description: "Buy back yield: latest fiscal year net buyback / market cap."
+        cfoPerShare:
+          type: "number"
+          description: "Trailing-year operating cash flow per share: four quarters of operating cash flow over the average of their diluted shares. Negative when the year's operating cash flow is."
+        cfYield:
+          type: "number"
+          description: "Cash-flow yield: trailing-year operating cash flow per share / price. Negative when cash flow is."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        date:
+          type: "string"
+          description: "The date of the row."
+        earningYield:
+          type: "number"
+          description: "Earnings / price: four quarters of diluted EPS over price."
+        enterpriseValue:
+          type: "number"
+          description: "Enterprise value."
+        evToEbitda:
+          type: "number"
+        fcfPerShare:
+          type: "number"
+          description: "Free cash flow per diluted share."
+        fcfRatio:
+          type: "number"
+          description: "Price / free cash flow per share. Empty when free cash flow is not positive."
+        fcfYield:
+          type: "number"
+          description: "Free-cash-flow yield: free cash flow per share / price. Negative when free cash flow is."
+        forwardDividend:
+          type: "number"
+          description: "Expected next-twelve-month dividend per share: newest recurring dividend declared at least 2 days ago x its payment frequency."
+        forwardDividendYield:
+          type: "number"
+          description: "Newest recurring dividend annualised by its frequency, divided by price (fraction)."
+        forwardEpsGrowth:
+          type: "number"
+          description: "Growth implied by forward consensus over trailing EPS."
+        forwardEpsTtm:
+          type: "number"
+          description: "Forward EPS: the analyst consensus for the next twelve months."
+        forwardPeRatio:
+          type: "number"
+          description: "Price / forward EPS. Forward EPS is the next twelve months of analyst consensus. Empty when forward EPS is zero or negative."
+        marketCap:
+          type: "number"
+          description: "Market capitalization: price times shares outstanding."
+        payoutRatio:
+          type: "number"
+          description: "Dividends per share / diluted EPS over the same trailing twelve months; 0 for non-payers, empty for a payer without positive earnings."
+        pbRatio:
+          type: "number"
+          description: "Price / book value per share, from the same snapshot as price. Empty for negative book value."
+        pcfRatio:
+          type: "number"
+          description: "Price / trailing-year operating cash flow per share. Empty when cash flow is negative."
+        pegRatio:
+          type: "number"
+          description: "Trailing P/E / one-year forward EPS growth (in percent). Not served below 1% growth. Calculated differently from v2.1's PEG."
+        peRatio:
+          type: "number"
+          description: "Trailing price / earnings: price over four quarters of diluted EPS. Empty for a loss."
+        price:
+          type: "number"
+        pricetoEbitda:
+          type: "number"
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        psRatio:
+          type: "number"
+          description: "Price / trailing-year sales per share."
+        salesPerShare:
+          type: "number"
+          description: "Trailing-year revenue per share: four quarters of revenue over the average of their diluted shares."
+        salesYield:
+          type: "number"
+          description: "Sales yield: trailing-year sales per share / price (1 / psRatio)."
+        shareClassId:
+          type: "string"
+          description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+        tangibleBookValue:
+          type: "number"
+          description: "Common equity less goodwill and intangible assets, newest quarterly balance sheet."
+        tangibleBookValuePerShare:
+          type: "number"
+          description: "Tangible book value per share outstanding."
+        trailingDividendYield:
+          type: "number"
+          description: "Dividends per share over the trailing twelve months divided by price (fraction)."
+    BalanceSheet:
+      type: "object"
+      description: "Balance Sheet"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            companyId:
+              type: "string"
+              description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+            asOf:
+              type: "string"
+              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+            reportType:
+              type: "string"
+              description: "`A`: as originally reported. v5 serves only as-reported figures."
+            period:
+              type: "string"
+              description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+            aorOrRestate:
+              type: "string"
+              description: "`AOR`: as originally reported."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        periodEndingDate:
+          type: "string"
+          description: "The actual last day of the reporting period, as filed."
+        accessionNumber:
+          type: "string"
+          description: "SEC accession number of the filing the figures come from."
+        formType:
+          type: "string"
+          description: "SEC form type of the filing (for example `10-K`, `10-Q`)."
+        fiscalYearEnd:
+          type: "integer"
+          description: "Month the company's fiscal year ends (1-12)."
+        periodType:
+          type: "string"
+          description: "`Quarter` for 3M rows, `Annual` for 12M rows."
+        accountsPayable:
+          type: "number"
+          description: "Any money that a company owes its suppliers for goods and services purchased on credit and is expected to pay within the next year or operating cycle."
+        accountsReceivable:
+          type: "number"
+          description: "Accounts owed to a company by customers within a year as a result of exchanging goods or services on credit."
+        accumulatedDepreciation:
+          type: "number"
+          description: "The cumulative amount of wear and tear or obsolescence charged against the fixed assets of a company."
+        aorOrRestate:
+          type: "string"
+          description: "`AOR`: as originally reported."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        availableForSaleSecurities:
+          type: "number"
+          description: "For an unclassified balance sheet, this item represents equity securities categorized neither as held-to-maturity nor trading. Equity securities represent ownership interests or the right to acquire ownership interests in corporations and other legal entities which ownership interest is represented by shares of common or preferred stock (which is not mandatory redeemable or redeemable at the option of the holder), convertible securities, stock rights, or stock warrants. This category includes preferred stocks, available-for- sale and common stock, available-for-sale."
+        capitalStock:
+          type: "number"
+          description: "The total amount of stock authorized for issue by a corporation, including common and preferred stock."
+        cash:
+          type: "number"
+          description: "Cash includes currency on hand as well as demand deposits with banks or financial institutions. It also includes other kinds of accounts that have the general characteristics of demand deposits in that the customer may deposit additional funds at any time and also effectively may withdraw funds at any time without prior notice or penalty."
+        cashAndCashEquivalents:
+          type: "number"
+          description: "Includes unrestricted cash on hand, money market instruments and other debt securities which can be converted to cash immediately."
+        cashCashEquivalentsAndMarketableSecurities:
+          type: "number"
+          description: "Cash and cash equivalents + other short-term investments (cash alone when none are reported)."
+        cashEquivalents:
+          type: "number"
+          description: "Cash equivalents, excluding items classified as marketable securities, include short-term, highly liquid investments that are both readily convertible to known amounts of cash, and so near their maturity that they present insignificant risk of changes in value because of changes in interest rates. Generally, only investments with original maturities of three months or less qualify under this definition. Original maturity means original maturity to the entity holding the investment. For example, both a three-month US Treasury bill and a three-year Treasury note purchased three months from maturity qualify as cash equivalents. However, a Treasury note purchased three years ago does not become a cash equivalent when its remaining maturity is three months."
+        cik:
+          type: "string"
+          description: "SEC Central Index Key."
+        commercialPaper:
+          type: "number"
+          description: "Commercial paper is a money-market security issued by large banks and corporations. It represents the current obligation for the company. There are four basic kinds of commercial paper: promissory notes, drafts, checks, and certificates of deposit. The maturities of these money market securities generally do not exceed 270 days."
+        commonStock:
+          type: "number"
+          description: "Common stock (all issues) at par value, as reported within the Stockholder’s Equity section of the balance sheet; i.e. it is one component of Common Stockholder’s Equity"
+        commonStockEquity:
+          type: "number"
+          description: "The portion of the Stockholders' Equity that reflects the amount of common stock, which are units of ownership."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        currentAccruedExpenses:
+          type: "number"
+          description: "Balance-sheet line item: Current Accrued Expenses."
+        currentAssets:
+          type: "number"
+          description: "The total amount of assets considered to be convertible into cash within a relatively short period of time, usually a year."
+        currentDebt:
+          type: "number"
+          description: "Represents the total amount of long-term debt such as bank loans and commercial paper, which is due within one year."
+        currentDebtAndCapitalLeaseObligation:
+          type: "number"
+          description: "All borrowings due within one year including current portions of long-term debt and capital leases as well as short-term debt such as bank loans and commercial paper."
+        currentDeferredLiabilities:
+          type: "number"
+          description: "Represents the current portion of obligations, which is a liability that usually would have been paid but is now past due."
+        currentDeferredRevenue:
+          type: "number"
+          description: "Represents collections of cash or other assets related to revenue producing activity for which revenue has not yet been recognized. Generally, an entity records deferred revenue when it receives consideration from a customer before achieving certain criteria that must be met for revenue to be recognized in conformity with GAAP. It can be either current or non-current item. Also called unearned revenue."
+        currentLiabilities:
+          type: "number"
+          description: "The debts or obligations of the firm that are due within one year."
+        gainsLossesNotAffectingRetainedEarnings:
+          type: "number"
+          description: "The aggregate amount of gains or losses that are not part of retained earnings. It is also called other comprehensive income."
+        goodwill:
+          type: "number"
+          description: "Goodwill recognised from acquisitions."
+        goodwillAndOtherIntangibleAssets:
+          type: "number"
+          description: "Goodwill and other intangible assets: the reported figure, else goodwill plus other intangible assets."
+        grossPpe:
+          type: "number"
+          description: "Carrying amount at the balance sheet date for long-lived physical assets used in the normal conduct of business and not intended for resale. This can include land, physical structures, machinery, vehicles, furniture, computer equipment, construction in progress, and similar items. Amount does not include depreciation."
+        inventory:
+          type: "number"
+          description: "A company's merchandise, raw materials, and finished and unfinished products which have not yet been sold."
+        investedCapital:
+          type: "number"
+          description: "Invested capital = common shareholders’ equity + long term debt + current debt"
+        investmentinFinancialAssets:
+          type: "number"
+          description: "Represents the sum of all financial investments (trading securities, available-for-sale securities, held-to-maturity securities, etc.)"
+        investmentsAndAdvances:
+          type: "number"
+          description: "All investments in affiliates, real estate, securities, etc. Non-current investment, not including marketable securities."
+        landAndImprovements:
+          type: "number"
+          description: "Balance-sheet line item: Land and Improvements."
+        leases:
+          type: "number"
+          description: "Balance-sheet line item: Leases."
+        longTermDebt:
+          type: "number"
+          description: "Sum of the carrying values as of the balance sheet date of all long-term debt, which is debt initially having maturities due after one year or beyond the operating cycle, if longer, but excluding the portions thereof scheduled to be repaid within one year or the normal operating cycle, if longer. Long-term debt includes notes payable, bonds payable, mortgage loans, convertible debt, subordinated debt and other types of long term debt."
+        longTermDebtAndCapitalLeaseObligation:
+          type: "number"
+          description: "All borrowings lasting over one year including long-term debt and long-term portion of capital lease obligations."
+        longTermInvestments:
+          type: "number"
+          description: "Balance-sheet line item: Long Term Investments."
+        machineryFurnitureEquipment:
+          type: "number"
+          description: "Balance-sheet line item: Machinery, Furniture and Equipment."
+        netDebt:
+          type: "number"
+          description: "This is a metric that shows a company's overall debt situation by netting the value of a company's liabilities and debts with its cash and other similar liquid assets. It is calculated using [Current Debt] + [Long Term Debt] - [Cash and Cash Equivalents]."
+        netPpe:
+          type: "number"
+          description: "Tangible assets that are held by an entity for use in the production or supply of goods and services, for rental to others, or for administrative purposes and that are expected to provide economic benefit for more than one year; net of accumulated depreciation."
+        netTangibleAssets:
+          type: "number"
+          description: "Net assets in physical form. This is calculated using Stockholders' Equity less Intangible Assets (including Goodwill)."
+        netUtilityPlant:
+          type: "number"
+          description: "Balance-sheet line item: Net Utility Plant."
+        nonCurrentDeferredLiabilities:
+          type: "number"
+          description: "Balance-sheet line item: Non Current Deferred Liabilities."
+        nonCurrentDeferredRevenue:
+          type: "number"
+          description: "Balance-sheet line item: Non Current Deferred Revenue."
+        nonCurrentDeferredTaxesAssets:
+          type: "number"
+          description: "Balance-sheet line item: Non Current Deferred Taxes Assets."
+        nonCurrentDeferredTaxesLiabilities:
+          type: "number"
+          description: "Balance-sheet line item: Non Current Deferred Taxes Liabilities."
+        nonCurrentPrepaidAssets:
+          type: "number"
+          description: "Balance-sheet line item: Non Current Prepaid Assets."
+        ordinarySharesNumber:
+          type: "number"
+          description: "Number of Common or Ordinary Shares."
+        otherCurrentAssets:
+          type: "number"
+          description: "Other current assets that are not otherwise classified."
+        otherCurrentBorrowings:
+          type: "number"
+          description: "Short Term Borrowings that are not otherwise classified."
+        otherCurrentLiabilities:
+          type: "number"
+          description: "Other current liabilities = Total current liabilities – Payables and accrued Expenses – Current debt and capital lease obligation – provisions, current – deferred liabilities, current."
+        otherEquityAdjustments:
+          type: "number"
+          description: "Other adjustments to stockholders' equity that is not otherwise classified, including other reserves."
+        otherIntangibleAssets:
+          type: "number"
+          description: "Intangible assets other than goodwill."
+        otherNonCurrentAssets:
+          type: "number"
+          description: "Other non-current assets that are not otherwise classified."
+        otherNonCurrentLiabilities:
+          type: "number"
+          description: "This item is usually not available for bank and insurance industries."
+        otherPayable:
+          type: "number"
+          description: "Balance-sheet line item: Other Payable."
+        otherProperties:
+          type: "number"
+          description: "Balance-sheet line item: Other Properties."
+        otherReceivables:
+          type: "number"
+          description: "Other non-current receivables not otherwise classified."
+        otherShortTermInvestments:
+          type: "number"
+        payables:
+          type: "number"
+          description: "Total payables: trade accounts payable plus taxes, dividends and other payables due within a year."
+        payablesAndAccruedExpenses:
+          type: "number"
+          description: "Payables and accrued expenses: the reported figure, else total payables plus current accrued expenses where separately reported."
+        pensionandOtherPostRetirementBenefitPlansCurrent:
+          type: "number"
+          description: "Balance-sheet line item: Pensionand Other Post Retirement Benefit Plans Current."
+        period:
+          type: "string"
+          description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+        prepaidAssets:
+          type: "number"
+          description: "Balance-sheet line item: Prepaid Assets."
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        receivables:
+          type: "number"
+          description: "The sum of all receivables owed by customers and affiliates within one year, including accounts receivable, notes receivable, premiums receivable, and other current receivables."
+        reportType:
+          type: "string"
+          description: "`A`: as originally reported. v5 serves only as-reported figures."
+        retainedEarnings:
+          type: "number"
+          description: "The cumulative net income of the company from the date of its inception (or reorganization) to the date of the financial statement less the cumulative distributions to shareholders either directly (dividends) or indirectly (treasury stock)."
+        shareIssued:
+          type: "number"
+          description: "The number of authorized shares that is sold to and held by the shareholders of a company, regardless of whether they are insiders, institutional investors or the general public. Unlike shares that are held as treasury stock, shares that have been retired are not included in this figure. The amount of issued shares can be all or part of the total amount of authorized shares of a corporation."
+        stockholdersEquity:
+          type: "number"
+          description: "The residual interest in the assets of the enterprise that remains after deducting its liabilities. Equity is increased by owners’ investments and by comprehensive income, and it is reduced by distributions to the owners."
+        tangibleBookValue:
+          type: "number"
+          description: "The company's total book value less the value of any intangible assets. Methodology: Common Stock Equity minus Goodwill and Other Intangible Assets"
+        totalAssets:
+          type: "number"
+          description: "The aggregate amount of probable future economic benefits obtained or controlled by a particular enterprise as a result of past transactions or events."
+        totalCapitalization:
+          type: "number"
+          description: "Derived: long-term debt plus total equity."
+        totalDebt:
+          type: "number"
+          description: "All borrowings incurred by the company including debt and capital lease obligations: the reported total, else long-term + current debt and capital lease obligations."
+        totalEquity:
+          type: "number"
+          description: "Total Equity equals Preferred Stock Equity + Common Stock Equity."
+        totalEquityAsReported:
+          type: "number"
+        totalEquityGrossMinorityInterest:
+          type: "number"
+          description: "Residual interest, including minority interest, that remains in the assets of the enterprise after deducting its liabilities. Equity is increased by owners’ investments and by comprehensive income, and it is reduced by distributions to the owners."
+        totalLiabilities:
+          type: "number"
+        totalLiabilitiesAsReported:
+          type: "number"
+        totalLiabilitiesNetMinorityInterest:
+          type: "number"
+          description: "Probable future sacrifices of economic benefits arising from present obligations of an enterprise to transfer assets or provide services to others in the future as a result of past transactions or events, excluding minority interest."
+        totalNonCurrentAssets:
+          type: "number"
+          description: "Sum of the carrying amounts as of the balance sheet date of all assets that are expected to be realized in cash, sold or consumed after one year or beyond the normal operating cycle, if longer."
+        totalNonCurrentLiabilities:
+          type: "number"
+          description: "Balance-sheet line item: Total non Current Liabilities."
+        totalNonCurrentLiabilitiesNetMinorityInterest:
+          type: "number"
+          description: "Total obligations, net minority interest, incurred as part of normal operations that is expected to be repaid beyond the following twelve months or one business cycle; excludes minority interest."
+        tradeandOtherPayablesNonCurrent:
+          type: "number"
+          description: "Balance-sheet line item: Tradeand Other Payables non Current."
+        workingCapital:
+          type: "number"
+          description: "Current Assets minus Current Liabilities. This item is usually not available for bank and insurance industries."
+    IncomeStatement:
+      type: "object"
+      description: "Income Statement"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            companyId:
+              type: "string"
+              description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+            asOf:
+              type: "string"
+              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+            reportType:
+              type: "string"
+              description: "`A`: as originally reported. v5 serves only as-reported figures."
+            period:
+              type: "string"
+              description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+            aorOrRestate:
+              type: "string"
+              description: "`AOR`: as originally reported."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        periodEndingDate:
+          type: "string"
+          description: "The actual last day of the reporting period, as filed."
+        accessionNumber:
+          type: "string"
+          description: "SEC accession number of the filing the figures come from."
+        formType:
+          type: "string"
+          description: "SEC form type of the filing (for example `10-K`, `10-Q`)."
+        fiscalYearEnd:
+          type: "integer"
+          description: "Month the company's fiscal year ends (1-12)."
+        periodType:
+          type: "string"
+          description: "`Quarter` for 3M rows, `Annual` for 12M rows."
+        aorOrRestate:
+          type: "string"
+          description: "`AOR`: as originally reported."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        cik:
+          type: "string"
+          description: "SEC Central Index Key."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        costOfRevenue:
+          type: "number"
+          description: "The aggregate cost of goods produced and sold, and services rendered during the reporting period. It excludes all operating expenses such as depreciation, depletion, amortization, and SG&A. For the must have cost industry, if the number is not reported by the company, it will be calculated based on accounting equation. Cost of Revenue = Revenue – Operating Expenses – Operating Profit."
+        depreciationAmortizationDepletion:
+          type: "number"
+          description: "Depreciation, amortisation and depletion shown on the face of the income statement, from the standardized doc."
+        depreciationAndAmortization:
+          type: "number"
+          description: "Depreciation and amortisation shown on the face of the income statement. Not the cash-flow add-back, which is larger."
+        dilutedNiAvailtoComStockholders:
+          type: "number"
+          description: "Net income to calculate Diluted EPS, accounting for adjustments assuming that all the convertible instruments are being converted to Common Equity."
+        earningsfromEquityInterestNetOfTax:
+          type: "number"
+          description: "Income-statement line item: Earnings from Equity Interest, Net of Tax."
+        ebit:
+          type: "number"
+          description: "Earnings minus expenses (excluding interest and tax expenses)."
+        ebitda:
+          type: "number"
+        effectiveTaxRateAsReported:
+          type: "number"
+          description: "The average tax rate for the period as reported by the company: tax provision / pre-tax income."
+        grossProfit:
+          type: "number"
+          description: "Total revenue less cost of revenue. The number is as reported by the company on the income statement; however, the number will be calculated if it is not reported. This field is null if the cost of revenue is not given. Gross Profit = Total Revenue – Cost of Revenue."
+        interestExpense:
+          type: "number"
+          description: "Interest cost on borrowings."
+        interestExpenseNonOperating:
+          type: "number"
+          description: "Income-statement line item: Interest Expense non Operating."
+        interestIncome:
+          type: "number"
+          description: "Income-statement line item: Interest Income."
+        interestIncomeNonOperating:
+          type: "number"
+          description: "Income-statement line item: Interest Income non Operating."
+        netIncome:
+          type: "number"
+          description: "Includes all the operations (continuing and discontinued) and all the other income or charges (extraordinary, accounting changes, tax loss carry forward, and other gains and losses)."
+        netIncomeCommonStockholders:
+          type: "number"
+          description: "Net income minus the preferred dividends paid as presented in the Income Statement."
+        netIncomeContinuousOperations:
+          type: "number"
+          description: "Revenue less expenses and taxes from the entity's ongoing operations and before income (loss) from: Preferred Dividends; Extraordinary Gains and Losses; Income from Cumulative Effects of Accounting Change; Discontinuing Operation; Income from Tax Loss Carry forward; Other Gains/Losses."
+        netIncomeFromContinuingAndDiscontinuedOperation:
+          type: "number"
+          description: "Net Income from Continuing Operations and Discontinued Operations, added together."
+        netIncomeFromContinuingOperationNetMinorityInterest:
+          type: "number"
+          description: "Revenue less expenses and taxes from the entity's ongoing operations net of minority interest and before income (loss) from: Preferred Dividends; Extraordinary Gains and Losses; Income from Cumulative Effects of Accounting Change; Discontinuing Operation; Income from Tax Loss Carry forward; Other Gains/Losses."
+        netIncomeIncludingNoncontrollingInterests:
+          type: "number"
+          description: "Net income of the group after the adjustment of all expenses and benefit."
+        netInterestIncome:
+          type: "number"
+          description: "Income-statement line item: Net Interest Income."
+        netNonOperatingInterestIncomeExpense:
+          type: "number"
+          description: "Income-statement line item: Net non Operating Interest Income Expense."
+        nonOperatingIncome:
+          type: "number"
+          description: "Income-statement line item: Non Operating Income."
+        normalizedEbitda:
+          type: "number"
+          description: "EBITDA less Total Unusual Items"
+        normalizedIncome:
+          type: "number"
+          description: "Normalized income: the reported figure, else net income less unusual items after tax at the rate for calcs."
+        normalizedPreTaxIncome:
+          type: "number"
+          description: "This calculation represents pre-tax earnings adjusted for items that are irregular or unusual in nature, and/or are non-recurring. This can be used to fairly measure a company's profitability. This is calculated using Pre-Tax Income plus/minus any unusual Items and Goodwill Impairments/Write Offs."
+        operatingExpense:
+          type: "number"
+          description: "Operating expenses are primary recurring costs associated with central operations (other than cost of goods sold) that are incurred in order to generate sales."
+        operatingExpenseAsReported:
+          type: "number"
+        operatingIncome:
+          type: "number"
+          description: "Income from normal business operations after deducting cost of revenue and operating expenses. It does not include income from any investing activities."
+        operatingRevenue:
+          type: "number"
+          description: "Sales and income that the company makes from its business operations. This applies only to non-bank and insurance companies. For Utility template companies, this is the sum of revenue from electric, gas, transportation and other operating revenue. For Transportation template companies, this is the sum of revenue-passenger, revenue-cargo, and other operating revenue."
+        otherIncomeExpense:
+          type: "number"
+          description: "Income or expense that comes from miscellaneous sources."
+        otherNonOperatingIncomeExpenses:
+          type: "number"
+          description: "Total other income and expense of the company that cannot be identified by other specific items in the Non-Operating section."
+        otherOperatingExpenses:
+          type: "number"
+          description: "Operating expense not in SG&A or R&D; empty when those lines add up to the total."
+        otherTaxes:
+          type: "number"
+          description: "Income-statement line item: Other Taxes."
+        period:
+          type: "string"
+          description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+        pretaxIncome:
+          type: "number"
+          description: "Reported income before the deduction or benefit of income taxes."
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        provisionForDoubtfulAccounts:
+          type: "number"
+          description: "Income-statement line item: Provision for Doubtful Accounts."
+        reconciledCostOfRevenue:
+          type: "number"
+          description: "The Cost Of Revenue plus Depreciation, Depletion & Amortization from the IncomeStatement; minus Depreciation, Depletion & Amortization from the Cash Flow Statement"
+        reconciledDepreciation:
+          type: "number"
+          description: "Is Depreciation, Depletion & Amortization from the Cash Flow Statement"
+        reportType:
+          type: "string"
+          description: "`A`: as originally reported. v5 serves only as-reported figures."
+        researchAndDevelopment:
+          type: "number"
+          description: "The aggregate amount of research and development expenses during the year."
+        sellingGeneralAndAdministration:
+          type: "number"
+          description: "The aggregate total costs related to selling a firm's product and services, as well as all other general and administrative expenses. Selling expenses are those directly related to the company’s efforts to generate sales (e.g., sales salaries, commissions, advertising, delivery expenses). General and administrative expenses are expenses related to general administration of the company’s operation (e.g., officers and office salaries, office supplies, telephone, accounting and legal services, and business licenses and fees)."
+        taxEffectOfUnusualItems:
+          type: "number"
+          description: "Tax effect of the unusual items."
+        taxProvision:
+          type: "number"
+          description: "Include any taxes on income, net of any investment tax credits for the current accounting period."
+        taxRateForCalcs:
+          type: "number"
+        totalExpenses:
+          type: "number"
+          description: "The sum of operating expense and cost of revenue. If the company does not give the reported number, it will be calculated by adding operating expense and cost of revenue."
+        totalOperatingIncomeAsReported:
+          type: "number"
+        totalRevenue:
+          type: "number"
+          description: "All sales, business revenues and income that the company makes from its business operations, net of excise taxes. This applies for all companies and can be used as comparison for all industries. For Normal, Mining, Transportation and Utility templates companies, this is the sum of Operating Revenues, Excise Taxes and Fees. For Bank template companies, this is the sum of Net Interest Income and Non-Interest Income. For Insurance template companies, this is the sum of Premiums, Interest Income, Fees, Investment and Other Income."
+        totalRevenueAsReported:
+          type: "number"
+    CashFlow:
+      type: "object"
+      description: "Cash Flow"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            companyId:
+              type: "string"
+              description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+            asOf:
+              type: "string"
+              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+            reportType:
+              type: "string"
+              description: "`A`: as originally reported. v5 serves only as-reported figures."
+            period:
+              type: "string"
+              description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+            aorOrRestate:
+              type: "string"
+              description: "`AOR`: as originally reported."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        periodEndingDate:
+          type: "string"
+          description: "The actual last day of the reporting period, as filed."
+        accessionNumber:
+          type: "string"
+          description: "SEC accession number of the filing the figures come from."
+        formType:
+          type: "string"
+          description: "SEC form type of the filing (for example `10-K`, `10-Q`)."
+        fiscalYearEnd:
+          type: "integer"
+          description: "Month the company's fiscal year ends (1-12)."
+        periodType:
+          type: "string"
+          description: "`Quarter` for 3M rows, `Annual` for 12M rows."
+        aorOrRestate:
+          type: "string"
+          description: "`AOR`: as originally reported."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        assetImpairmentCharge:
+          type: "number"
+          description: "Cash-flow line item: Asset Impairment Charge."
+        beginningCashPosition:
+          type: "number"
+          description: "The cash and equivalents balance at the beginning of the accounting period, as indicated on the Cash Flow statement."
+        capExReported:
+          type: "number"
+          description: "Capital expenditure exactly as the company labels it in the cash flow statement, before standardization."
+        capitalExpenditure:
+          type: "number"
+          description: "Funds used by a company to acquire or upgrade physical assets such as property, industrial buildings or equipment. This type of outlay is made by companies to maintain or increase the scope of their operations. Capital expenditures are generally depreciated or depleted over their useful life, as distinguished from repairs, which are subtracted from the income of the current year."
+        cashDividendsPaid:
+          type: "number"
+          description: "Payments for the cash dividends declared by an entity to shareholders during the period. This element includes paid and unpaid dividends declared during the period for both common and preferred stock."
+        cashFlowFromContinuingFinancingActivities:
+          type: "number"
+          description: "Cash generated by or used in financing activities of continuing operations; excludes cash flows from discontinued operations."
+        cashFlowFromContinuingInvestingActivities:
+          type: "number"
+          description: "Cash generated by or used in investing activities of continuing operations; excludes cash flows from discontinued operations."
+        cashFlowFromContinuingOperatingActivities:
+          type: "number"
+          description: "Cash generated by or used in operating activities of continuing operations; excludes cash flows from discontinued operations."
+        cashFlowfromOperationsbeforeNwc:
+          type: "number"
+          description: "The value of a company's operating cash flow before the changes in working capital."
+        changeInAccountPayable:
+          type: "number"
+          description: "The increase or decrease between periods of the account payables."
+        changeinCashSupplementalAsReported:
+          type: "number"
+          description: "It is a supplemental value which would be reported outside consolidated statements."
+        changeInInventory:
+          type: "number"
+          description: "The increase or decrease between periods of the Inventories. Inventories represent merchandise bought for resale and supplies and raw materials purchased for use in revenue producing operations."
+        changeInOtherCurrentAssets:
+          type: "number"
+          description: "The increase or decrease between periods of the Other Current Assets. This category typically includes prepayments, deferred charges, and amounts (other than trade accounts) due from parents and subsidiaries."
+        changeInOtherCurrentLiabilities:
+          type: "number"
+          description: "The increase or decrease between periods of the Other Current liabilities. Other Current liabilities is a balance sheet entry used by companies to group together current liabilities that are not assigned to common liabilities such as debt obligations or accounts payable."
+        changeInOtherWorkingCapital:
+          type: "number"
+          description: "Cash-flow line item: Change in Other Working Capital."
+        changeInPayable:
+          type: "number"
+          description: "The increase or decrease between periods of the payables."
+        changeInPayablesAndAccruedExpense:
+          type: "number"
+          description: "The increase or decrease between periods of the payables and accrued expenses. Accrued expenses represent expenses incurred at the end of the reporting period but not yet paid; also called accrued liabilities. The accrued liability is shown under current liabilities in the balance sheet."
+        changeInReceivables:
+          type: "number"
+          description: "The increase or decrease between periods of the receivables. Receivables are amounts due to be paid to the company from clients and other."
+        changeInWorkingCapital:
+          type: "number"
+          description: "The increase or decrease between periods of the working capital. Working Capital is the amount left to the company to finance operations and expansion after current liabilities have been covered."
+        changesInAccountReceivables:
+          type: "number"
+          description: "The increase or decrease between periods of the accounts receivables."
+        changesInCash:
+          type: "number"
+          description: "The net change between the beginning and ending balance of cash and cash equivalents."
+        cik:
+          type: "string"
+          description: "SEC Central Index Key."
+        commonStockDividendPaid:
+          type: "number"
+          description: "The cash outflow from the distribution of an entity's earnings in the form of dividends to common shareholders."
+        commonStockIssuance:
+          type: "number"
+          description: "Cash-flow line item: Common Stock Issuance."
+        commonStockPayments:
+          type: "number"
+          description: "The cash outflow to reacquire common stock during the period."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        deferredIncomeTax:
+          type: "number"
+          description: "Cash-flow-statement line item: Deferred Income Tax."
+        deferredTax:
+          type: "number"
+          description: "Cash-flow-statement line item: Deferred Tax."
+        depreciationAmortizationDepletion:
+          type: "number"
+          description: "It is a non-cash charge that represents a reduction in the value of fixed assets due to wear, age or obsolescence. This figure also includes amortization of leased property, intangibles, and goodwill, and depletion. This non-cash item is an add-back to the cash flow statement."
+        depreciationAndAmortization:
+          type: "number"
+          description: "The current period expense charged against earnings on long-lived, physical assets used in the normal conduct of business and not intended for resale to allocate or recognize the cost of assets over their useful lives; or to record the reduction in book value of an intangible asset over the benefit period of such asset."
+        endCashPosition:
+          type: "number"
+          description: "The cash and cash equivalents balance at the end of the accounting period, as indicated on the Cash Flow statement. It is equal to the Beginning Cash and Equivalents, plus the Net Change in Cash and Equivalents."
+        financingCashFlow:
+          type: "number"
+          description: "The net cash inflow (outflow) from financing activity for the period, which involve changes to the long-term liabilities and stockholders’ equity."
+        freeCashFlow:
+          type: "number"
+          description: "Cash Flow Operations minus Capital Expenditures."
+        incomeTaxPaidSupplementalData:
+          type: "number"
+          description: "The amount of cash paid during the current period to foreign, federal state and local authorities as taxes on income."
+        interestPaidSupplementalData:
+          type: "number"
+          description: "Cash-flow line item: Interest Paid (supplemental data)."
+        investingCashFlow:
+          type: "number"
+          description: "An item on the cash flow statement that reports the aggregate change in a company's cash position resulting from any gains (or losses) from investments in the financial markets and operating subsidiaries, and changes resulting from amounts spent on investments in capital assets such as plant and equipment."
+        issuanceOfCapitalStock:
+          type: "number"
+          description: "Cash-flow line item: Issuance of Capital Stock."
+        longTermDebtIssuance:
+          type: "number"
+          description: "Cash-flow line item: Long Term Debt Issuance."
+        longTermDebtPayments:
+          type: "number"
+          description: "The cash outflow for debt initially having maturity due after one year or beyond the normal operating cycle, if longer."
+        netBusinessPurchaseAndSale:
+          type: "number"
+          description: "Cash-flow-statement line item: Net Business Purchase and Sale."
+        netCommonStockIssuance:
+          type: "number"
+          description: "The increase or decrease between periods of common stock."
+        netIncome:
+          type: "number"
+          description: "Net income as the starting line of the cash-flow statement: the same filing's consolidated net income, including non-controlling interests."
+        netIncomeFromContinuingOperations:
+          type: "number"
+          description: "Revenue less expenses and taxes from the entity's ongoing operations and before income (loss) from discontinued operations, extraordinary items, impact of changes in accounting principles, minority interest, and various other reconciling adjustments; represents the starting line for Operating Cash Flow."
+        netIntangiblesPurchaseAndSale:
+          type: "number"
+          description: "Cash-flow line item: Net Intangibles Purchase and Sale."
+        netInvestmentPurchaseAndSale:
+          type: "number"
+          description: "The net change between Purchases/Sales of Investments."
+        netIssuancePaymentsOfDebt:
+          type: "number"
+          description: "The increase or decrease between periods of debt."
+        netLongTermDebtIssuance:
+          type: "number"
+          description: "The increase or decrease between periods of long term debt. Long term debt includes notes payable, bonds payable, mortgage loans, convertible debt, subordinated debt and other types of long term debt."
+        netOtherFinancingCharges:
+          type: "number"
+          description: "Financing cash flows not in net debt, net stock issuance or dividends: the financing cash flow less those lines, 0 when they add up to it."
+        netOtherInvestingChanges:
+          type: "number"
+          description: "Other investing changes: the reported figure, else investing cash flow less net PP&E, business, investment and intangibles purchases and sales."
+        netPpePurchaseAndSale:
+          type: "number"
+          description: "The net change between Purchases/Sales of PPE."
+        netShortTermDebtIssuance:
+          type: "number"
+          description: "The increase or decrease between periods of short term debt."
+        operatingCashFlow:
+          type: "number"
+          description: "The net cash from (used in) all of the entity's operating activities, including those of discontinued operations, of the reporting entity. Operating activities include all transactions and events that are not defined as investing or financing activities. Operating activities generally involve producing and delivering goods and providing services. Cash flows from operating activities are generally the cash effects of transactions and other events that enter into the determination of net income."
+        otherFinancing:
+          type: "number"
+          description: "Other financing cash flows not separately classified."
+        otherNonCashItems:
+          type: "number"
+          description: "Items which adjusted back from net income but without real cash outflow or inflow."
+        period:
+          type: "string"
+          description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        purchaseOfBusiness:
+          type: "number"
+          description: "Cash-flow-statement line item: Purchase of Business."
+        purchaseOfIntangibles:
+          type: "number"
+          description: "Cash-flow line item: Purchase of Intangibles."
+        purchaseOfInvestment:
+          type: "number"
+          description: "All purchases of investments, including both long term and short term."
+        purchaseOfPpe:
+          type: "number"
+          description: "The amount of capital outlays undertaken to increase, construct or improve capital assets. This category includes property, plant equipment, furniture, fixed assets, buildings, and improvement."
+        repaymentOfDebt:
+          type: "number"
+          description: "Payments to Settle Long Term Debt plus Payments to Settle Short Term Debt."
+        reportType:
+          type: "string"
+          description: "`A`: as originally reported. v5 serves only as-reported figures."
+        repurchaseOfCapitalStock:
+          type: "number"
+          description: "Payments for Common Stock plus Payments for Preferred Stock."
+        saleOfInvestment:
+          type: "number"
+          description: "Proceeds received from selling all kind of investments, including both long term and short term."
+        shortTermDebtPayments:
+          type: "number"
+          description: "The cash outflow for a borrowing having initial term of repayment within one year or the normal operating cycle, if longer."
+        stockBasedCompensation:
+          type: "number"
+          description: "Value of stock issued during the period as a result of any share-based compensation plan other than an employee stock ownership plan (ESOP)."
+    OperationRatios:
+      type: "object"
+      description: "Operation Ratios"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            companyId:
+              type: "string"
+              description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+            asOf:
+              type: "string"
+              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+            reportType:
+              type: "string"
+              description: "`A`: as originally reported. v5 serves only as-reported figures."
+            period:
+              type: "string"
+              description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+            aorOrRestate:
+              type: "string"
+              description: "`AOR`: as originally reported."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        periodEndingDate:
+          type: "string"
+          description: "The actual last day of the reporting period, as filed."
+        accessionNumber:
+          type: "string"
+          description: "SEC accession number of the filing the figures come from."
+        formType:
+          type: "string"
+          description: "SEC form type of the filing (for example `10-K`, `10-Q`)."
+        fiscalYearEnd:
+          type: "integer"
+          description: "Month the company's fiscal year ends (1-12)."
+        periodType:
+          type: "string"
+          description: "`Quarter` for 3M rows, `Annual` for 12M rows."
+        aorOrRestate:
+          type: "string"
+          description: "`AOR`: as originally reported."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        assetsTurnover:
+          type: "number"
+          description: "Total revenue / average total assets over the period."
+        bookValueGrowth:
+          type: "number"
+          description: "Growth in common stock equity (book value) over the row's span."
+        capExSalesRatio:
+          type: "number"
+          description: "Capital expenditure as a share of revenue: the outflow (the statements carry capex negative) over revenue."
+        capitalExpenditureAnnual5YrGrowth:
+          type: "number"
+          description: "Growth in capital expenditure (its size;"
+        capitalExpenditureToEbitda:
+          type: "number"
+        cashConversionCycle:
+          type: "number"
+          description: "Days in inventory plus days in sales less days in payment;"
+        cashRatioGrowth:
+          type: "number"
+          description: "Growth in the cash ratio (cash, equivalents and marketable securities over current liabilities) over the row's span."
+        cfoGrowth3MonthAvg:
+          type: "number"
+          description: "Growth in cash flow from operations over the row's span."
+        cik:
+          type: "string"
+          description: "SEC Central Index Key."
+        commonEquityToAssets:
+          type: "number"
+          description: "Common stock equity / total assets."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        currentRatio:
+          type: "number"
+          description: "Current assets / current liabilities, for the period."
+        currentRatioGrowth:
+          type: "number"
+          description: "Growth in the current ratio over the row's span."
+        daysInInventory:
+          type: "number"
+          description: "Days of inventory on hand: days in the period / inventory turnover."
+        daysInPayment:
+          type: "number"
+          description: "Days payable outstanding: days in the period / payment turnover."
+        daysInSales:
+          type: "number"
+          description: "Days in the period over the receivable turnover: days sales outstanding."
+        debttoAssets:
+          type: "number"
+          description: "Total debt / total assets."
+        ebitdaMargin:
+          type: "number"
+          description: "EBITDA / revenue."
+        ebitMargin:
+          type: "number"
+          description: "EBIT / total revenue, for the period."
+        fcfGrowth3MonthAvg:
+          type: "number"
+          description: "Growth in free cash flow over the row's span."
+        fcfNetIncomeRatio:
+          type: "number"
+          description: "Free cash flow over net income to common shareholders."
+        fcfSalesRatio:
+          type: "number"
+          description: "Free cash flow over revenue."
+        fcfToCfo:
+          type: "number"
+          description: "Free cash flow over cash flow from operations."
+        financialLeverage:
+          type: "number"
+          description: "Total assets / common stock equity."
+        fixAssetsTuronver:
+          type: "number"
+          description: "Revenue over the period's average net property, plant and equipment."
+        grossMargin:
+          type: "number"
+          description: "Gross profit / revenue."
+        grossMargin5YrAvg:
+          type: "number"
+          description: "Mean gross margin of the five fiscal years to the row's date (5Y rows)."
+        grossProfitAnnual5YrGrowth:
+          type: "number"
+        interestCoverage:
+          type: "number"
+          description: "EBIT / interest expense, for the period."
+        inventoryTurnover:
+          type: "number"
+          description: "Cost of revenue / average inventory over the period."
+        investedCapital:
+          type: "number"
+          description: "Invested capital as on the balance sheet (common equity + long-term debt + current debt). Operand for roic."
+        longTermDebtEquityRatio:
+          type: "number"
+          description: "Long-term debt including capital lease obligations / common stock equity."
+        longTermDebtTotalCapitalRatio:
+          type: "number"
+          description: "Long-term debt and capital leases over themselves plus stockholders' equity."
+        netIncomeContOpsGrowth:
+          type: "number"
+          description: "Growth in net income from continuing operations over the row's span."
+        netIncomeGrowth:
+          type: "number"
+          description: "Growth in net income: year over year on a 12M row, over the row's span on a multi-year row."
+        netMargin:
+          type: "number"
+          description: "Net income to common stockholders / total revenue, for the period."
+        nopat:
+          type: "number"
+          description: "Net operating profit after tax."
+        normalizedNetProfitMargin:
+          type: "number"
+          description: "Net margin computed on normalized (one-off adjusted) income."
+        operationIncomeGrowth:
+          type: "number"
+          description: "Growth in operating income over the row's span."
+        operationMargin:
+          type: "number"
+          description: "Operating income / revenue."
+        operationRevenueGrowth3MonthAvg:
+          type: "number"
+        paymentTurnover:
+          type: "number"
+          description: "Cost of revenue / average accounts payable over the period."
+        period:
+          type: "string"
+          description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+        postTaxMargin5YrAvg:
+          type: "number"
+          description: "Mean after-tax (net) margin of the five fiscal years to the row's date (5Y rows;"
+        pretaxMargin:
+          type: "number"
+          description: "Pre-tax income / total revenue, for the period."
+        preTaxMargin5YrAvg:
+          type: "number"
+          description: "Mean pretax margin of the five fiscal years to the row's date (5Y rows)."
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        profitMargin5YrAvg:
+          type: "number"
+          description: "Mean net margin of the five fiscal years to the row's date (5Y rows)."
+        quickRatio:
+          type: "number"
+          description: "(Cash and cash equivalents + other short-term investments + receivables) / current liabilities, for the period."
+        receivableTurnover:
+          type: "number"
+          description: "Revenue over the period's average accounts receivable."
+        reportType:
+          type: "string"
+          description: "`A`: as originally reported. v5 serves only as-reported figures."
+        revenueGrowth:
+          type: "number"
+          description: "Growth in total revenue: year over year on a 12M or 1Y row, compound annual on a 3Y or 5Y row."
+        roa:
+          type: "number"
+          description: "Return on assets for the period: net income to common stockholders / average total assets over the period."
+        roa5YrAvg:
+          type: "number"
+          description: "Mean of the five most recent annual returns on assets."
+        roe:
+          type: "number"
+          description: "Return on equity for the period. Empty when equity is under 1% of total assets."
+        roe5YrAvg:
+          type: "number"
+          description: "Mean of the last five fiscal years' return on average common equity. Empty when any year's average equity is not positive."
+        roic:
+          type: "number"
+          description: "Return on invested capital for the period. Empty when equity is under 1% of total assets."
+        solvencyRatio:
+          type: "number"
+          description: "Net income plus depreciation and amortisation, over the period's average total liabilities."
+        stockholdersEquityGrowth:
+          type: "number"
+          description: "Growth in stockholders' equity over the row's span."
+        taxRate:
+          type: "number"
+          description: "Tax provision / pre-tax income, for the period. The computed rate;"
+        totalAssetsGrowth:
+          type: "number"
+          description: "Growth in total assets over the row's span."
+        totalDebtEquityRatio:
+          type: "number"
+          description: "Total debt / common stock equity, for the period. Empty when common equity is not positive."
+        totalLiabilitiesGrowth:
+          type: "number"
+          description: "Growth in total liabilities over the row's span."
+        workingCapitalTurnoverRatio:
+          type: "number"
+          description: "Revenue over the period's average working capital (current assets less current liabilities); none when that average is not positive."
+    EarningsReports:
+      type: "object"
+      description: "Earnings Reports"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            companyId:
+              type: "string"
+              description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+            asOf:
+              type: "string"
+              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+            reportType:
+              type: "string"
+              description: "`A`: as originally reported. v5 serves only as-reported figures."
+            period:
+              type: "string"
+              description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+            aorOrRestate:
+              type: "string"
+              description: "`AOR`: as originally reported."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        periodEndingDate:
+          type: "string"
+          description: "The actual last day of the reporting period, as filed."
+        accessionNumber:
+          type: "string"
+          description: "SEC accession number of the filing the figures come from."
+        formType:
+          type: "string"
+          description: "SEC form type of the filing (for example `10-K`, `10-Q`)."
+        fiscalYearEnd:
+          type: "integer"
+          description: "Month the company's fiscal year ends (1-12)."
+        periodType:
+          type: "string"
+          description: "`Quarter` for 3M rows, `Annual` for 12M rows."
+        aorOrRestate:
+          type: "string"
+          description: "`AOR`: as originally reported."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        basicAverageShares:
+          type: "number"
+          description: "Weighted-average basic share count used in the EPS calculation."
+        basicContinuousOperations:
+          type: "number"
+          description: "Basic EPS from continuing operations, attributable to common."
+        basicEps:
+          type: "number"
+          description: "Basic earnings per share for the period, as reported in the filing."
+        cik:
+          type: "string"
+          description: "SEC Central Index Key."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        continuingAndDiscontinuedBasicEps:
+          type: "number"
+          description: "Basic EPS as filed, covering continuing and discontinued operations."
+        continuingAndDiscontinuedDilutedEps:
+          type: "number"
+          description: "Diluted EPS as filed, covering continuing and discontinued operations."
+        dilutedAverageShares:
+          type: "number"
+          description: "Weighted-average diluted share count used in the EPS calculation."
+        dilutedContinuousOperations:
+          type: "number"
+          description: "Diluted EPS from continuing operations, attributable to common."
+        dilutedEps:
+          type: "number"
+          description: "Diluted earnings per share for the period, as reported in the filing."
+        dividendPerShare:
+          type: "number"
+          description: "Dividends per share with an ex-date in the period, split-adjusted."
+        normalizedBasicEps:
+          type: "number"
+        normalizedDilutedEps:
+          type: "number"
+        period:
+          type: "string"
+          description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        reportType:
+          type: "string"
+          description: "`A`: as originally reported. v5 serves only as-reported figures."
+    EarningRatios:
+      type: "object"
+      description: "Earning Ratios"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            companyId:
+              type: "string"
+              description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+            asOf:
+              type: "string"
+              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+            reportType:
+              type: "string"
+              description: "`A`: as originally reported. v5 serves only as-reported figures."
+            period:
+              type: "string"
+              description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+            aorOrRestate:
+              type: "string"
+              description: "`AOR`: as originally reported."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        periodEndingDate:
+          type: "string"
+          description: "The actual last day of the reporting period, as filed."
+        accessionNumber:
+          type: "string"
+          description: "SEC accession number of the filing the figures come from."
+        formType:
+          type: "string"
+          description: "SEC form type of the filing (for example `10-K`, `10-Q`)."
+        fiscalYearEnd:
+          type: "integer"
+          description: "Month the company's fiscal year ends (1-12)."
+        periodType:
+          type: "string"
+          description: "`Quarter` for 3M rows, `Annual` for 12M rows."
+        aorOrRestate:
+          type: "string"
+          description: "`AOR`: as originally reported."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        cik:
+          type: "string"
+          description: "SEC Central Index Key."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        dilutedContEpsGrowth:
+          type: "number"
+          description: "Growth in diluted EPS from continuing operations over the row's span."
+        dilutedEpsGrowth:
+          type: "number"
+          description: "Growth in diluted EPS: year over year on a 12M row, over the row's span on a multi-year row."
+        dpsGrowth:
+          type: "number"
+          description: "Growth in dividends per share: year over year on a 12M row, over the row's span on a multi-year row."
+        fcfPerShareGrowth:
+          type: "number"
+          description: "Growth in free cash flow per diluted share over the row's span."
+        period:
+          type: "string"
+          description: "Length of the reporting period: `3M`, `6M`, `9M`, `12M`, `TR` (transition period), or `1Y`, `3Y`, `5Y` on the ratio blocks."
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        reportType:
+          type: "string"
+          description: "`A`: as originally reported. v5 serves only as-reported figures."
+    AssetClassification:
+      type: "object"
+      description: "Asset Classification"
+      properties:
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        gics:
+          type: "string"
+        gicsCode:
+          type: "string"
+        gicsIndustryName:
+          type: "string"
+        gicsSectorName:
+          type: "string"
+        gicsSubIndustryName:
+          type: "string"
+    CompanyProfile:
+      type: "object"
+      description: "Company Profile"
+      properties:
+        address1:
+          type: "string"
+          description: "Head-office street address, line 1."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        city:
+          type: "string"
+          description: "Head-office city."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        companyStatus:
+          type: "string"
+          description: "Listing status of the company's primary share class."
+        country:
+          type: "string"
+          description: "Head-office country code."
+        countryId:
+          type: "string"
+          description: "Country of the primary listing, as on company.countryId."
+        enterpriseValue:
+          type: "integer"
+          description: "Enterprise value."
+        fiscalYearEnd:
+          type: "string"
+          description: "Month the company's fiscal year ends (1-12)."
+        homepage:
+          type: "string"
+          description: "Company website URL."
+        legalName:
+          type: "string"
+          description: "The company's legal name."
+        longDescription:
+          type: "string"
+          description: "Long-form narrative description of the company business."
+        marketCap:
+          type: "integer"
+          description: "Market capitalization: price times shares outstanding."
+        phone:
+          type: "string"
+          description: "Head-office telephone number."
+        postalCode:
+          type: "string"
+          description: "Head-office postal / ZIP code."
+        province:
+          type: "string"
+          description: "Head-office state / province."
+        shareClassId:
+          type: "string"
+          description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+        sharesOutstanding:
+          type: "integer"
+          description: "Shares outstanding."
+        shortDescription:
+          type: "string"
+        shortName:
+          type: "string"
+          description: "Issuer short name, as on company.shortName."
+        standardName:
+          type: "string"
+          description: "company.standardName stays the short name."
+        totalEmployees:
+          type: "integer"
+          description: "Total number of employees reported by the company."
+    Ownership:
+      type: "object"
+      description: "Ownership"
+      properties:
+        id:
+          type: "object"
+          description: "Identifies the row."
+          properties:
+            shareClassId:
+              type: "string"
+              description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+            asOf:
+              type: "string"
+              description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        asOf:
+          type: "string"
+          description: "The date the row is served under. For filing rows, the last day of the month the period ends in."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        daysToCoverShort:
+          type: "number"
+          description: "Short interest divided by average daily volume (\"days to cover\")."
+        float:
+          type: "integer"
+          description: "Free-float share count."
+        floatPercent:
+          type: "number"
+          description: "Free float as a percentage of shares outstanding."
+        insiderPercentOwned:
+          type: "number"
+          description: "Share of stock held by directors, officers and 10% owners: summed non-derivative Form 3/4 holdings (owners filing in the last 2 years) over shares outstanding, as a fraction."
+        insiderSharesBought:
+          type: "integer"
+          description: "Shares bought by insiders on the open market during the period (Form 4 transaction code P, non-derivative). Excludes awards, RSU/option settlements, gifts and tax withholding."
+        insiderSharesHeld:
+          type: "number"
+        insiderSharesOwned:
+          type: "integer"
+          description: "Shares owned by insiders."
+        insiderSharesSold:
+          type: "integer"
+          description: "Shares sold by insiders on the open market during the period (Form 4 transaction code S, non-derivative). Excludes shares withheld for tax (code F) and gifts (code G)."
+        institutionHolderNumber:
+          type: "integer"
+          description: "Number of institutions holding the security, counted from distinct 13-F filers for the period."
+        institutionPercentHeld:
+          type: "number"
+          description: "Share of stock held by institutions, as a fraction."
+        institutionPercentHeld13f:
+          type: "number"
+          description: "Share of stock held by 13F filers: summed 13F share holdings over shares outstanding."
+        institutionSharesHeld:
+          type: "integer"
+          description: "Total shares held by institutions, summed over 13-F filers reporting the security for the period."
+        numberOfInsiderBuys:
+          type: "integer"
+          description: "Count of open-market insider purchase transactions during the period (code P, non-derivative)."
+        numberOfInsiderSellers:
+          type: "integer"
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        shareClassId:
+          type: "string"
+          description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+        shareClassLevelSharesOutstandingBalanceSheet:
+          type: "integer"
+          description: "Shares outstanding on the latest balance sheet we hold (ordinary shares number)."
+        shareClassLevelSharesOutstandingInterim:
+          type: "integer"
+          description: "Share-class shares outstanding, latest: the count companyProfile.sharesOutstanding reads."
+        shareFloat:
+          type: "integer"
+          description: "Free-float share count under the Scanner name for the same figure (shareFloat, SecurityMasterPoller)."
+        sharesOutstanding:
+          type: "integer"
+          description: "Shares outstanding."
+        sharesOutstandingWithBalanceSheetEndingDate:
+          type: "integer"
+          description: "Shares outstanding as of the latest balance sheet date (ordinary shares number)."
+        shortInterest:
+          type: "integer"
+          description: "Number of shares sold short at the settlement date."
+        shortInterestPrior:
+          type: "number"
+          description: "Short interest at the previous FINRA settlement."
+        shortInterestsPercentageChange:
+          type: "number"
+          description: "Change in short interest between the two most recent FINRA settlements, as a fraction. Empty for a company's first reported settlement."
+        shortPercentageOfFloat:
+          type: "number"
+          description: "Short interest as a fraction of free float."
+        shortPercentageOfSharesOutstanding:
+          type: "number"
+          description: "Short interest / shares outstanding."
+    Company:
+      type: "object"
+      description: "Company"
+      properties:
+        businessCountryId:
+          type: "string"
+          description: "ISO country code where the company mainly operates."
+        cik:
+          type: "string"
+          description: "SEC Central Index Key."
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        companyStatus:
+          type: "string"
+          description: "Listing status of the company's primary share class."
+        countryId:
+          type: "string"
+        cusip:
+          type: "string"
+          description: "CUSIP of the company's primary listing, as on shareClass.cusip."
+        fiscalYearEnd:
+          type: "integer"
+          description: "Month the company's fiscal year ends (1-12)."
+        industryTemplateCode:
+          type: "string"
+        isin:
+          type: "string"
+          description: "ISIN of the company's primary listing, as on shareClass.isin."
+        isLimitedLiabilityCompany:
+          type: "boolean"
+          description: "Whether the filer is a limited liability company."
+        isLimitedPartnership:
+          type: "boolean"
+          description: "Whether the filer is a limited partnership."
+        isReit:
+          type: "boolean"
+          description: "True when the company is a real-estate investment trust."
+        legalName:
+          type: "string"
+          description: "The company's legal name."
+        lei:
+          type: "string"
+        longDescription:
+          type: "string"
+          description: "Long-form (up to 4000 char) business description of the company."
+        primaryExchange:
+          type: "string"
+        primaryMic:
+          type: "string"
+        primaryShareClassId:
+          type: "string"
+          description: "Identifier of the primary share class. The FIGI share class is a DIFFERENT identifier -- it groups listings of one class across venues and is not what other systems join on."
+        primarySymbol:
+          type: "string"
+          description: "The company's primary ticker symbol."
+        shortName:
+          type: "string"
+        standardName:
+          type: "string"
+        yearofEstablishment:
+          type: "integer"
+    ShareClass:
+      type: "object"
+      description: "Share Class"
+      properties:
+        companyId:
+          type: "string"
+          description: "Benzinga company ID (for example `BZC0000022913`). Replaces the ID v2.1 returned."
+        currencyId:
+          type: "string"
+          description: "ISO 4217 currency code of the figures."
+        cusip:
+          type: "string"
+        exchangeId:
+          type: "string"
+        ipoDate:
+          type: "string"
+          description: "Date the share class first started trading."
+        ipoOfferPrice:
+          type: "number"
+          description: "Offer price at IPO."
+        ipoOfferPriceRange:
+          type: "string"
+          description: "Collapses to a single figure when both endpoints agree, and to the one endpoint that is filed when only one is."
+        isDepositaryReceipt:
+          type: "boolean"
+          description: "True when the share class trades as a depositary receipt (ADR, GDR, CEDEAR), by the security master's security type."
+        isin:
+          type: "string"
+        mic:
+          type: "string"
+        securityType:
+          type: "string"
+          description: "Security type code (common stock, ADR, preferred, ...)."
+        shareClassId:
+          type: "string"
+          description: "Benzinga share class ID (a FIGI). Replaces the ID v2.1 returned."
+        shareClassStatus:
+          type: "string"
+          description: "Listing status of the share class (active / inactive)."
+        symbol:
+          type: "string"
+          description: "Ticker symbol."
+        symbolOriginal:
+          type: "string"
+    Error:
+      type: "object"
+      properties:
+        ok:
+          type: "boolean"
+          example: false
+        errors:
+          type: "array"
+          items:
+            type: "object"
+            properties:
+              id:
+                type: "string"
+                description: "Identifies this error."
+              code:
+                type: "string"
+                enum:
+                  - "bad_request"
+                  - "auth_failed"
+                  - "no_matching_endpoint"
+                  - "internal_server_error"
+                  - "service_unavailable"
+              value:
+                type: "string"
+                description: "The error message."
+                example: "symbols is required (comma-separated tickers)"
