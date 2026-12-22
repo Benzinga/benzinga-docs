@@ -79,15 +79,8 @@ paths:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: "#/components/schemas/bzhttp.Resp"
-                  - properties:
-                      data:
-                        items:
-                          $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
-                            i.BulkSyncResponse"
-                        type: array
-                    type: object
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSyncResponse"
         "400":
           description: 잘못된 요청 - 매개변수가 누락되었거나 유효하지 않습니다
           content:
@@ -172,15 +165,8 @@ paths:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: "#/components/schemas/bzhttp.Resp"
-                  - properties:
-                      data:
-                        items:
-                          $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
-                            i.LogoClientResponse"
-                        type: array
-                    type: object
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSearchResponse"
         "400":
           description: 잘못된 요청 - 유효하지 않거나 누락된 매개변수
           content:
@@ -335,6 +321,36 @@ components:
           description: 로고의 최종 업데이트 시각을 나타내는 타임스탬프
           example: 2024-01-09T15:30:00Z
           type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSearchResponse:
+      properties:
+        data:
+          description: 요청한 검색 키와 일치하는 로고
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.LogoClientResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSyncResponse:
+      properties:
+        data:
+          description: 대량 동기화의 현재 페이지에 포함된 로고
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.BulkSyncResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
       type: object
     gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoColors:
       properties:
