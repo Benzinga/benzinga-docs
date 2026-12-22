@@ -40,11 +40,13 @@ paths:
         - description: تصفية حسب حالة المكالمة، دون تمييز بين الأحرف الكبيرة والصغيرة.
             القيمة الافتراضية هي COMPLETED. استخدم ALL لإرجاع جميع الحالات.
             تُرجِع SCHEDULED المكالمات القادمة من الجدول، مرتبةً افتراضيًا من
-            الأقرب موعدًا إلى الأبعد. وأي قيمة ليست ALL ولا حالة معروفة تؤدي إلى
-            استجابة بالرمز 400 تسرد القيم الصالحة. الحالة COMPLETED نهائية.
-            والحالات FAILED وINVALID وLINK_EXTRACTION_FAILED نهائية ما لم
-            تُعالَج المكالمة مجددًا. أما الحالات SCHEDULED وSTARTED وIN_PROGRESS
-            وLIVE_COMPLETED فليست نهائية.
+            الأقرب موعدًا إلى الأبعد. تُرجِع DELETED المكالمات التي حُذفت، على
+            هيئة سجلات محذوفة (انظر updated_since). وأي قيمة ليست ALL ولا
+            DELETED ولا حالة معروفة تؤدي إلى استجابة بالرمز 400 تسرد القيم
+            الصالحة. الحالة COMPLETED نهائية. والحالات FAILED وINVALID
+            وLINK_EXTRACTION_FAILED نهائية ما لم تُعالَج المكالمة مجددًا. أما
+            الحالات SCHEDULED وSTARTED وIN_PROGRESS وLIVE_COMPLETED فليست
+            نهائية.
           in: query
           name: status
           schema:
@@ -89,7 +91,12 @@ paths:
             status=ALL&updated_since=<cursor>، ثم أعد تمرير قيمتَي updated_at
             وcall_id من الصف الأخير في المعلمتَين updated_since وafter_call_id
             على الترتيب، حتى تتلقى صفحة يقل عدد نتائجها عن حجم الصفحة المحدد؛
-            واحتفظ بزوج القيم الأخير كمؤشر للمزامنة التالية."
+            واحتفظ بزوج القيم الأخير كمؤشر للمزامنة التالية. تُرجَع المكالمات
+            المحذوفة أيضًا، أيًّا كانت قيمة status: المكالمة المحذوفة هي سجل
+            بالحالة DELETED لا تُعيَّن فيه سوى قيم call_id وstart_time
+            وupdated_at، وتكون قيمة كل حقل آخر null؛ احذف المكالمة من نسختك
+            المحلية. الحالة DELETED ليست نهائية: إذا أُعيدت معالجة المكالمة،
+            فستُرجَع في صورة سجل كامل بقيمة أحدث للحقل updated_at."
           in: query
           name: updated_since
           schema:
@@ -107,7 +114,10 @@ paths:
           name: share_class_figi
           schema:
             type: string
-        - description: إذا كانت القيمة true، يتم تضمين معلومات الأوراق المالية في الاستجابة
+        - description: إذا كانت القيمة true، تتضمن كل مكالمة مصفوفة securities للأوراق
+            المالية، وتكون فارغة [] إذا لم تُعرف أي أوراق مالية. يقتصر التأثير
+            على إضافة هذا الحقل؛ وتبقى المكالمات المُرجعة وترقيم الصفحات كما هي
+            في كلتا الحالتين.
           in: query
           name: securities
           schema:
@@ -573,6 +583,3 @@ components:
         - Undefined
         - "Null"
         - Present
-servers:
-  - url: https://api.benzinga.com
-    description: الإنتاج
