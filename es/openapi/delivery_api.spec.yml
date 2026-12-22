@@ -44,12 +44,14 @@ paths:
             mayúsculas y minúsculas. De forma predeterminada, es COMPLETED. Usa
             ALL para devolver todos los estados. SCHEDULED devuelve las próximas
             opciones de compra de la programación, ordenadas de forma
-            predeterminada de la más próxima a la más lejana. Cualquier valor
-            distinto de ALL o de un estado conocido devuelve un código 400 que
-            enumera los valores válidos. COMPLETED es un estado definitivo.
-            FAILED, INVALID y LINK_EXTRACTION_FAILED son estados definitivos, a
-            menos que la opción de compra se procese de nuevo. SCHEDULED,
-            STARTED, IN_PROGRESS y LIVE_COMPLETED no son estados definitivos.
+            predeterminada de la más próxima a la más lejana. DELETED devuelve
+            las opciones de compra eliminadas como registros eliminados
+            (consulta updated_since). Cualquier valor distinto de ALL, DELETED o
+            de un estado conocido devuelve un código 400 que enumera los valores
+            válidos. COMPLETED es un estado definitivo. FAILED, INVALID y
+            LINK_EXTRACTION_FAILED son estados definitivos, a menos que la
+            opción de compra se procese de nuevo. SCHEDULED, STARTED,
+            IN_PROGRESS y LIVE_COMPLETED no son estados definitivos.
           in: query
           name: status
           schema:
@@ -98,7 +100,14 @@ paths:
             valores updated_at y call_id de la última fila como updated_since y
             after_call_id hasta recibir una página con menos resultados de los
             solicitados; conserva ese último par como cursor para la siguiente
-            sincronización."
+            sincronización. También se devuelven las opciones de compra
+            eliminadas, independientemente del valor de status: una opción de
+            compra eliminada es un registro con status DELETED en el que solo
+            call_id, start_time y updated_at tienen valores asignados y todos
+            los demás campos son null; elimina la opción de compra de tu copia.
+            DELETED no es un estado definitivo: si la opción de compra se
+            procesa de nuevo, vuelve a aparecer como un registro completo con un
+            valor de updated_at más reciente."
           in: query
           name: updated_since
           schema:
@@ -117,7 +126,10 @@ paths:
           name: share_class_figi
           schema:
             type: string
-        - description: Si es true, incluye información sobre valores en la respuesta
+        - description: "Si es true, cada opción de compra incluye un array securities, []
+            cuando no se conoce ningún valor. Solo se añade el campo: las
+            opciones de compra devueltas y la paginación son las mismas en ambos
+            casos."
           in: query
           name: securities
           schema:
@@ -590,6 +602,3 @@ components:
         - Undefined
         - "Null"
         - Present
-servers:
-  - url: https://api.benzinga.com
-    description: PROD
