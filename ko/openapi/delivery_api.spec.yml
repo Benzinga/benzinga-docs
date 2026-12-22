@@ -120,8 +120,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/domain.CallsListResponse"
         "400":
           description: 잘못된 요청
           content:
@@ -258,8 +257,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/domain.SummariesListResponse"
         "400":
           description: 잘못된 요청
           content:
@@ -327,6 +325,45 @@ components:
       name: token
       type: apiKey
   schemas:
+    domain.CallsListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/domain.CallDetail"
+        message:
+          type: string
+          example: Successfully fetched calls
+        pagination:
+          $ref: "#/components/schemas/domain.Pagination"
+    domain.Pagination:
+      type: object
+      properties:
+        hits:
+          type: integer
+          description: 일치하는 결과의 총 개수
+        page:
+          type: integer
+          description: 현재 페이지 번호
+        page_count:
+          type: integer
+          description: 총 페이지 수
+        page_size:
+          type: integer
+          description: 페이지당 결과 수
+    domain.SummariesListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/domain.Summaries"
+        message:
+          type: string
+          example: Successfully fetched summaries
+        pagination:
+          $ref: "#/components/schemas/domain.Pagination"
     domain.AudioTypeMeta:
       properties:
         content_type:

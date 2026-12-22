@@ -17,8 +17,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/api.ChannelsResponse"
         "500":
           description: خطأ داخلي في الخادم
           content:
@@ -424,6 +423,35 @@ components:
       name: token
       type: apiKey
   schemas:
+    api.Channel:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: معرّف القناة
+          example: 68
+        parent:
+          type: integer
+          description: معرّف القناة الأم؛ 0 للقناة في المستوى الأعلى
+          example: 67
+        channel:
+          type: string
+          description: اسم القناة
+          example: Analyst Color
+        weight:
+          type: integer
+          example: 0
+    api.ChannelsResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: array
+          description: جميع القنوات المتاحة؛ تُدرج القنوات الفرعية كعناصر مستقلة
+          items:
+            $ref: "#/components/schemas/api.Channel"
     api.NewsItem:
       description: عنصر خبر يتضمن بيانات وصفية كاملة
       properties:

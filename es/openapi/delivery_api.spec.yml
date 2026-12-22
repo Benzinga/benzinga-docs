@@ -154,8 +154,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/domain.CallsListResponse"
         "400":
           description: Solicitud no válida
           content:
@@ -300,8 +299,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/domain.SummariesListResponse"
         "400":
           description: Solicitud incorrecta
           content:
@@ -369,6 +367,45 @@ components:
       name: token
       type: apiKey
   schemas:
+    domain.CallsListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/domain.CallDetail"
+        message:
+          type: string
+          example: Successfully fetched calls
+        pagination:
+          $ref: "#/components/schemas/domain.Pagination"
+    domain.Pagination:
+      type: object
+      properties:
+        hits:
+          type: integer
+          description: Número total de resultados coincidentes
+        page:
+          type: integer
+          description: Número de la página actual
+        page_count:
+          type: integer
+          description: Número total de páginas
+        page_size:
+          type: integer
+          description: Número de resultados por página
+    domain.SummariesListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/domain.Summaries"
+        message:
+          type: string
+          example: Successfully fetched summaries
+        pagination:
+          $ref: "#/components/schemas/domain.Pagination"
     domain.AudioTypeMeta:
       properties:
         content_type:

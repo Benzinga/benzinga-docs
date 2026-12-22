@@ -16,8 +16,7 @@ paths:
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/api.ChannelsResponse"
         "500":
           description: 내부 서버 오류
           content:
@@ -400,6 +399,35 @@ components:
       name: token
       type: apiKey
   schemas:
+    api.Channel:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 채널 ID
+          example: 68
+        parent:
+          type: integer
+          description: 상위 채널의 ID. 최상위 채널인 경우 0
+          example: 67
+        channel:
+          type: string
+          description: 채널 이름
+          example: Analyst Color
+        weight:
+          type: integer
+          example: 0
+    api.ChannelsResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: array
+          description: 이용 가능한 모든 채널. 하위 채널은 별도 항목으로 나열됩니다
+          items:
+            $ref: "#/components/schemas/api.Channel"
     api.NewsItem:
       description: 전체 메타데이터가 포함된 뉴스 기사 항목
       properties:
