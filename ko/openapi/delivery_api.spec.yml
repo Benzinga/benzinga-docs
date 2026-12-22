@@ -35,9 +35,10 @@ paths:
             default: 10
         - description: 대소문자를 구분하지 않고 콜 상태별로 필터링합니다. 기본값은 COMPLETED입니다. 모든 상태의 콜을 반환받으려면
             ALL을 사용합니다. SCHEDULED는 일정에 등록된 예정 콜을 반환하며, 기본적으로 시작 시간이 가까운 순서로
-            정렬됩니다. ALL이나 알려진 상태가 아닌 값을 지정하면 유효한 값 목록과 함께 400을 반환합니다. COMPLETED는
-            최종 상태입니다. FAILED, INVALID 및 LINK_EXTRACTION_FAILED는 콜이 다시 처리되지 않는 한
-            최종 상태입니다. SCHEDULED, STARTED, IN_PROGRESS 및 LIVE_COMPLETED는 최종 상태가
+            정렬됩니다. DELETED는 삭제된 콜을 삭제된 레코드로 반환합니다(updated_since 참조). ALL,
+            DELETED 또는 알려진 상태가 아닌 값을 지정하면 유효한 값 목록과 함께 400을 반환합니다. COMPLETED는 최종
+            상태입니다. FAILED, INVALID 및 LINK_EXTRACTION_FAILED는 콜이 다시 처리되지 않는 한 최종
+            상태입니다. SCHEDULED, STARTED, IN_PROGRESS 및 LIVE_COMPLETED는 최종 상태가
             아닙니다.
           in: query
           name: status
@@ -76,7 +77,10 @@ paths:
             call_id 순으로 오름차순 정렬됩니다. status=SCHEDULED에서는 이용할 수 없습니다. 동기화하려면
             status=ALL&updated_since=<cursor>로 요청한 다음, 반환된 페이지의 행 수가 페이지 크기보다
             적어질 때까지 마지막 행의 updated_at과 call_id를 각각 updated_since와 after_call_id로
-            다시 전달합니다. 마지막 값 쌍을 다음 동기화에 사용할 커서로 보관합니다."
+            다시 전달합니다. 마지막 값 쌍을 다음 동기화에 사용할 커서로 보관합니다. 삭제된 콜도 status 값에 관계없이
+            반환됩니다. 삭제된 콜은 status가 DELETED인 레코드로, call_id, start_time,
+            updated_at만 설정되고 나머지 필드는 모두 null입니다. 로컬 사본에서 해당 콜을 제거하세요. DELETED는
+            최종 상태가 아닙니다. 콜이 다시 처리되면 updated_at 값이 갱신된 전체 레코드로 다시 반환됩니다."
           in: query
           name: updated_since
           schema:
@@ -92,7 +96,8 @@ paths:
           name: share_class_figi
           schema:
             type: string
-        - description: true이면 응답에 종목 정보를 포함합니다.
+        - description: true이면 모든 콜에 종목 배열이 포함되며, 알려진 종목이 없으면 빈 배열 []가 포함됩니다. 필드만 추가되며,
+            반환되는 콜과 페이지네이션은 이 값과 관계없이 동일합니다.
           in: query
           name: securities
           schema:
@@ -547,6 +552,3 @@ components:
         - Undefined
         - "Null"
         - Present
-servers:
-  - url: https://api.benzinga.com
-    description: 운영
