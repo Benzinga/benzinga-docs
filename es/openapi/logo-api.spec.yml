@@ -91,15 +91,8 @@ paths:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: "#/components/schemas/bzhttp.Resp"
-                  - properties:
-                      data:
-                        items:
-                          $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
-                            i.BulkSyncResponse"
-                        type: array
-                    type: object
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSyncResponse"
         "400":
           description: "Solicitud incorrecta: parámetros no válidos o ausentes"
           content:
@@ -191,15 +184,8 @@ paths:
           content:
             application/json:
               schema:
-                allOf:
-                  - $ref: "#/components/schemas/bzhttp.Resp"
-                  - properties:
-                      data:
-                        items:
-                          $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
-                            i.LogoClientResponse"
-                        type: array
-                    type: object
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSearchResponse"
         "400":
           description: "Solicitud incorrecta: parámetros no válidos o ausentes"
           content:
@@ -358,6 +344,36 @@ components:
           description: Marca de tiempo de la última actualización del logotipo
           example: 2024-01-09T15:30:00Z
           type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSearchResponse:
+      properties:
+        data:
+          description: Logotipos que coinciden con las claves de búsqueda solicitadas
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.LogoClientResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSyncResponse:
+      properties:
+        data:
+          description: Logotipos de esta página de la sincronización masiva
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.BulkSyncResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
       type: object
     gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoColors:
       properties:
