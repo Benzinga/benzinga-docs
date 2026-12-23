@@ -4,48 +4,36 @@ description: "Benzinga のリアルタイムニュース記事および更新情
 asyncapi: "/asyncapi/news-stream.yml news"
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 リアルタイムのニュース配信を購読し、新しい記事の公開や既存の記事の更新を即座に通知として受け取ることができます。
 
-<div id="key-features">
-  ### 主な機能
-</div>
+### 主な機能 {#key-features}
 
 - **リアルタイム更新**: ニュース記事が公開または更新されると、即座に通知を受け取れます
 - **銘柄によるフィルタリング**: 特定の ticker や ISIN を購読し、関連するニュースだけを受信できます
 - **包括的なデータ**: 記事の content、著者情報、画像、および関連する証券情報を提供します
 - **アクションの追跡**: 記事の作成・更新・削除のタイミングを監視できます
 
-<div id="use-cases">
-  ### ユースケース
-</div>
+### ユースケース {#use-cases}
 
 - 特定の証券向けのリアルタイムニュースフィードを構築する
 - ポートフォリオ銘柄に関する速報ニュースのアラートを作成する
 - 複数のティッカーにまたがるニュースを集約する
 - 取引シグナル向けにニュースのセンチメントと件数を追跡する
 
-<div id="quick-start">
-  ## クイックスタート
-</div>
+## クイックスタート {#quick-start}
 
 上部のインタラクティブなウェブソケットテスターを使用して接続し、ストリームをリアルタイムにテストしてください。
 
-<div id="connection-url">
-  ### 接続 URL
-</div>
+### 接続 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/news/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### クエリパラメータ
-</div>
+### クエリパラメータ {#query-parameters}
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
@@ -53,9 +41,7 @@ wss://api.benzinga.com/api/v1/news/stream?token=YOUR_TOKEN
 | `tickers` | No | ティッカーシンボルのカンマ区切りリスト (例: `AAPL,MSFT`) |
 | `channels` | No | フィルタリングに使用するニュースチャンネルのカンマ区切りリスト |
 
-<div id="message-example">
-  ## メッセージの例
-</div>
+## メッセージの例 {#message-example}
 
 ```json
 {
@@ -105,9 +91,7 @@ wss://api.benzinga.com/api/v1/news/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="message-actions">
-  ### メッセージアクション
-</div>
+### メッセージアクション {#message-actions}
 
 | アクション | 説明 |
 |--------|-------------|
@@ -115,18 +99,14 @@ wss://api.benzinga.com/api/v1/news/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | 既存の記事が更新されたとき |
 | `deleted` / `Deleted` | 記事が削除されたとき |
 
-<div id="interactive-commands">
-  ## インタラクティブコマンド
-</div>
+## インタラクティブコマンド {#interactive-commands}
 
 | Command | Description |
 |---------|-------------|
 | `ping` | 接続を維持します（`pong` で応答します） |
 | `replay` | 直近のキャッシュ済みメッセージを最大 100 件まで再送信します |
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## ベストプラクティス {#best-practices}
 
 - **重複排除**: 重複したメッセージを処理しないように `id` フィールドを使用する
 - **ハートビート**: 接続を維持するために 30〜60 秒ごとに `ping` コマンドを送信する

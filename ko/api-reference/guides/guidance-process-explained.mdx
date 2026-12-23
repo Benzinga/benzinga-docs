@@ -3,9 +3,7 @@ title: "가이던스 프로세스 설명"
 description: "기업 가이던스의 동작 방식과 미래 지향적 재무 분석을 위한 Guidance API 사용 방법을 설명합니다"
 ---
 
-<div id="overview">
-  ## 개요
-</div>
+## 개요 {#overview}
 
 * 기업 가이던스의 의미
 * 가이던스와 애널리스트 추정치의 차이점
@@ -14,9 +12,7 @@ description: "기업 가이던스의 동작 방식과 미래 지향적 재무 �
 
 ***
 
-<div id="what-company-guidance-represents">
-  ## 회사 가이던스의 의미
-</div>
+## 회사 가이던스의 의미 {#what-company-guidance-represents}
 
 회사 가이던스는 회사 경영진이 직접 제시하는 미래 재무 전망을 말합니다. 일반적으로 특정 회계 기간에 대한 주당순이익(EPS), 매출 등 핵심 성과 지표의 예상 범위나 추정치를 포함합니다. 가이던스는 공시 시점의 경영진 내부 전망, 가정, 전략적 관점을 반영합니다.
 
@@ -26,9 +22,7 @@ description: "기업 가이던스의 동작 방식과 미래 지향적 재무 �
 
 ***
 
-<div id="difference-between-guidance-vs-analyst-estimates">
-  ## 가이던스와 애널리스트 추정치의 차이
-</div>
+## 가이던스와 애널리스트 추정치의 차이 {#difference-between-guidance-vs-analyst-estimates}
 
 | 측면 | 회사 가이던스 | 애널리스트 추정치 |
 |--------|------------------|-------------------|
@@ -39,9 +33,7 @@ description: "기업 가이던스의 동작 방식과 미래 지향적 재무 �
 | **의도** | 전망을 제시하고 기대치를 설정 | 회사 성과를 평가하고 예측 |
 ----------------------------------------------
 
-<div id="data-source-company-management-disclosures">
-  ## 미래 전망 분석에서 가이던스가 중요한 이유
-</div>
+## 미래 전망 분석에서 가이던스가 중요한 이유 {#data-source-company-management-disclosures}
 
 가이던스는 미래 전망 분석을 위한 핵심 입력 요소입니다. 그 이유는 다음과 같습니다:
 
@@ -56,9 +48,7 @@ description: "기업 가이던스의 동작 방식과 미래 지향적 재무 �
 
 ***
 
-<div id="guidance-api-developer-guide">
-  ## 데이터 소스: 기업 경영진 가이던스 공시
-</div>
+## 데이터 소스: 기업 경영진 가이던스 공시 {#guidance-api-developer-guide}
 
 가이던스 데이터는 다음을 포함한 기업의 공식 커뮤니케이션에서 직접 수집됩니다:
 
@@ -83,31 +73,27 @@ Guidance API는 회사가 공시한 구조화된 미래 실적 가이던스를 �
 
 ## 가이던스 지표
 
-<div id="revenue-guidance">
-  ### 주당순이익(EPS) 가이던스
-</div>
+### 주당순이익(EPS) 가이던스 {#revenue-guidance}
 
 각 가이던스 레코드에는 다음 필드가 포함될 수 있습니다:
 
-| Field | Description |
-|-------|-------------|
-| `eps_guidance_min` | 예상 주당순이익(EPS) 하한 |
-| `eps_guidance_max` | 예상 주당순이익(EPS) 상한 |
-| `eps_guidance_est` | 예상 주당순이익(EPS) 중간값 |
-| `eps_type` | 회계 기준(GAAP 또는 Adjusted) |
+| Field              | Description                                                                                                                                   |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `eps_guidance_min` | 예상 주당순이익(EPS) 하한                                                                                                                              |
+| `eps_guidance_max` | 예상 주당순이익(EPS) 상한                                                                                                                              |
+| `eps_guidance_est` | 해당 기간의 주당순이익(EPS) 추정치입니다. 이 값은 `eps_guidance_min`과 `eps_guidance_max`의 중간값이 **아니며**, 해당 범위를 벗어날 수도 있습니다. 중간값이 필요하면 `(min + max) / 2`로 계산하십시오. |
+| `eps_type`         | 회계 기준: `GAAP`, `Adj`(조정), `FFO`(운영자금), 지정되지 않은 경우 빈 값                                                                                         |
 
-<div id="prior-vs-current-guidance">
-  ### 매출 가이던스
-</div>
+### 매출 가이던스 {#prior-vs-current-guidance}
 
 각 가이던스 레코드는 다음 필드를 포함할 수 있습니다:
 
-| Field | Description |
-|-------|-------------|
-| `revenue_guidance_min` | 최소 매출 전망치 |
-| `revenue_guidance_max` | 최대 매출 전망치 |
-| `revenue_guidance_est` | 예상 매출의 중간값 |
-| `revenue_type` | 회계 기준 (GAAP 또는 조정 기준) |
+| Field                  | Description                                                                                                                                   |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `revenue_guidance_min` | 최소 매출 전망치                                                                                                                                     |
+| `revenue_guidance_max` | 최대 매출 전망치                                                                                                                                     |
+| `revenue_guidance_est` | 해당 기간의 매출 예상치입니다. 이 값은 `revenue_guidance_min`과 `revenue_guidance_max`의 중간값이 **아니며**, 해당 범위를 벗어날 수도 있습니다. 중간값이 필요하면 `(min + max) / 2`로 계산하십시오. |
+| `revenue_type`         | 회계 기준: `GAAP`, `Adj`(조정 기준), `FFO`(운영자금), 또는 지정되지 않은 경우 빈 값                                                                                   |
 
 ### 이전 가이던스와 현재 가이던스
 
@@ -124,27 +110,25 @@ Guidance API는 회사가 공시한 구조화된 미래 실적 가이던스를 �
 
 ***
 
-<div id="record-classification">
-  ## 시기 및 기간
-</div>
+## 시기 및 기간 {#record-classification}
 
-| Field | Description |
-|-------|-------------|
-| `period` | 회계 기간 범위(예: Q1, FY) |
-| `period_year` | 회계 연도 |
-| `date` and `time` | 발표 날짜 및 시간 |
-| `updated` | 마지막 업데이트 시각(Unix UTC 타임스탬프) |
-| `prelim` | 잠정 여부 표시 |
+| Field             | Description                 |
+| ----------------- | --------------------------- |
+| `period`          | 회계 기간 범위(예: Q1, FY)         |
+| `period_year`     | 회계 연도                       |
+| `date` and `time` | 발표 날짜 및 시간                  |
+| `updated`         | 마지막 업데이트 시각(Unix UTC 타임스탬프) |
+| `prelim`          | Y/N – 잠정 여부 표시              |
+
+***
 
 ## 레코드 분류
 
-<div id="confirmation-status">
-  ### 주요 가이던스
-</div>
+### 기본 실적 전망 {#confirmation-status}
 
-| Field | Description |
-|-------|-------------|
-| `is_primary` | Y/N – 동일한 회사/날짜에 여러 가이던스 항목이 있는 경우 기본 레코드를 표시합니다 |
+| Field        | Description                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `is_primary` | Y/N – 동일한 회사/날짜에 여러 가이던스 항목이 있는 경우 기본 레코드를 표시합니다. API는 기본적으로 기본 레코드(`Y`)만 반환합니다. 다른 레코드도 포함하려면 `parameters[is_primary]=All`(또는 `N`)을 전달하세요. |
 
 <Note>
   기본 레코드를 선택할 때는 GAAP보다 조정(Adjusted) 가이던스를 우선합니다.
@@ -166,9 +150,7 @@ Guidance API는 회사가 공시한 구조화된 미래 실적 가이던스를 �
 
 ***
 
-<div id="display-interpretation-guidelines">
-  ## 증권 식별
-</div>
+## 증권 식별 {#display-interpretation-guidelines}
 
 각 레코드는 다음 정보와 연관됩니다:
 
@@ -183,9 +165,7 @@ Guidance API는 회사가 공시한 구조화된 미래 실적 가이던스를 �
 
 ***
 
-<div id="error-handling">
-  ## 표시 및 해석 가이드라인
-</div>
+## 표시 및 해석 가이드라인 {#error-handling}
 
 * 기본 뷰에서는 **기본 가이던스(primary guidance)**(`is_primary = Y`)를 사용합니다
 * 전체 범위가 제공되는 경우 전체 구간을 표시하고, 필요 시 추정값으로 대체합니다
@@ -194,18 +174,17 @@ Guidance API는 회사가 공시한 구조화된 미래 실적 가이던스를 �
 
 ***
 
-<div id="frequently-asked-questions">
-  ## 오류 처리
-</div>
+## 오류 처리 {#frequently-asked-questions}
 
-| 시나리오 | 동작 |
-|----------|----------|
-| 데이터가 반환되지 않음 | 빈 가이던스(guidance) 배열 |
-| 최소/최대 값 누락 | 추정치 전용 가이던스 |
-| 기본(primary) 플래그 없는 여러 레코드 | `is_primary`로 판별 |
-------------------------------------------------
+| 시나리오                      | 동작                                       |
+| ------------------------- | ---------------------------------------- |
+| 데이터가 반환되지 않음              | `200`과 함께 `guidance` 래퍼 없이 빈 배열(`[]`) 반환 |
+| 최소/최대 값 누락                | 추정치 전용 가이던스                              |
+| 기본(primary) 플래그 없는 여러 레코드 | `is_primary`로 판별                         |
 
-## 자주 묻는 질문
+***
+
+## 자주 묻는 질문 {#related-apis}
 
 <AccordionGroup>
   <Accordion title="확정되지 않은 가이던스란 무엇인가요?">

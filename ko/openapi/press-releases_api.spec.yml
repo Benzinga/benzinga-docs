@@ -8,8 +8,8 @@ paths:
   /api/v2/news:
     get:
       description: 이 REST API는 보도자료에 대한 구조화된 데이터를 반환합니다. 최적의 성능을 위해 티커, 날짜, 채널 등의
-        매개변수로 쿼리 범위를 제한하거나, 변경분 조회에는 updatedSince를 사용하세요. 페이지 오프셋은 0~100000 범위로
-        제한됩니다.
+        매개변수로 쿼리 범위를 제한하거나, 변경분 조회에는 updatedSince를 사용하세요. pageSize x page는
+        10,000을 초과해서는 안 됩니다.
       operationId: get-press-releases
       parameters:
         - description: 반환 형식 지정
@@ -22,8 +22,8 @@ paths:
               - application/json
               - application/xml
             default: application/json
-        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술적 이유로 페이지 오프셋은 0~100000 범위로 제한됩니다. 날짜 등의 다른
-            매개변수로 쿼리 결과를 제한하세요.
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술적 이유로 pageSize x page는 10,000을 초과해서는 안 됩니다.
+            날짜 등의 다른 매개변수로 쿼리 결과를 제한하세요.
           in: query
           name: page
           schema:

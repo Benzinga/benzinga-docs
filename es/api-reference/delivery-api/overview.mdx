@@ -1,38 +1,196 @@
 ---
 title: "Descripción general"
-description: "Descripción general de la API de transcripciones de conferencias telefónicas"
+description: "Transcripciones en tiempo real e históricas de conferencias telefónicas, audio, resúmenes y datos de los participantes."
 ---
 
-<div id="introduction">
-  ## Introducción
-</div>
+## Introducción {#introduction}
 
-Esta API REST proporciona endpoints para obtener llamadas de conferencia y resúmenes.
+La API de transcripciones de conferencias telefónicas le ofrece acceso programático a las
+conferencias de resultados y otras conferencias corporativas (la **transcripción completa, el audio, un resumen
+generado por IA y datos estructurados de los participantes**), tanto de **conferencias en directo, a medida que se producen**, como de
+**conferencias finalizadas** del archivo.
 
-<div id="available-endpoints">
-  ## Endpoints disponibles
-</div>
+Todas las conferencias se transcriben en tiempo real. Desde el momento en que una conferencia empieza, puede:
 
-<div id="fetch-all-calls">
-  ### [Obtener todas las llamadas](/es/api-reference/delivery-api/calls/fetch-all-calls)
-</div>
+* **Leerla a medida que se habla**: fragmentos de transcripción, frase a frase, enviados a través de WebSocket.
+* **Escucharla en directo**: un flujo de audio HLS disponible a partir de la hora de inicio de la conferencia.
+* **Obtener el resultado final**: la transcripción completa, el audio en MP3, el resumen generado por IA, el análisis de sentimiento
+  y los participantes identificados una vez finalizada la conferencia.
 
-Obtén una lista de llamadas con filtros opcionales y paginación.
+Hay dos formas de consumir los datos, y la mayoría de las integraciones combinan ambas:
 
-<div id="fetch-call-by-id">
-  ### [Obtener llamada por ID](/es/api-reference/delivery-api/calls/fetch-call-by-id)
-</div>
+<CardGroup cols={2}>
+  <Card title="WebSocket: en directo" icon="bolt">
+    Suscríbase a símbolos bursátiles y reciba las frases de la transcripción y el enlace al audio en directo
+    en cuanto empieza una conferencia. Basado en push, sin sondeo.
+  </Card>
 
-Obtén información detallada sobre una llamada específica mediante su ID.
+  <Card title="REST: bajo demanda" icon="server">
+    Obtenga cualquier conferencia (en directo o finalizada) por ID para acceder a la transcripción completa, las URL de audio, el resumen,
+    el análisis de sentimiento y los participantes, o liste conferencias con filtros para obtener los detalles y
+    el texto de la transcripción de cada una.
+  </Card>
+</CardGroup>
 
-<div id="fetch-summaries">
-  ### [Fetch Summaries](/es/api-reference/delivery-api/summaries/fetch-summaries)
-</div>
+## El ciclo de vida de una opción de compra {#the-call-lifecycle}
 
-Obtener una lista de resúmenes con paginación.
+Cada opción de compra pasa por el mismo ciclo de vida, tanto si la sigues en directo como si la consultas más tarde.
+El modelo de datos es **el mismo objeto en todo momento**: nada aparece para luego desaparecer; la
+opción de compra completada es simplemente la opción de compra en directo con más campos rellenados.
 
-<div id="fetch-summary-by-call-id">
-  ### [Obtener resumen por ID de llamada](/es/api-reference/delivery-api/summaries/fetch-summary-by-call-id)
-</div>
+<Steps>
+  <Step title="Inicio de la llamada">
+    El flujo de transcripción empieza a emitir fragmentos de frases por WebSocket, y el **flujo de audio
+    HLS en directo queda disponible** a la hora de inicio de la opción de compra. Por REST, la opción de compra aparece con
+    `status: STARTED` / `IN_PROGRESS`.
+  </Step>
 
-Obtén los detalles del resumen para un ID de llamada específico.
+  <Step title="Llamada en directo">
+    Las frases de la transcripción llegan de forma continua. El objeto `recordings` contiene un único
+    formato **HLS** (`application/vnd.apple.mpegurl`, `720p`): el flujo de audio en directo, que sigue creciendo.
+  </Step>
+
+  <Step title="Fin de la llamada">
+    La transcripción queda finalizada y la lista de reproducción de audio se cierra. Se añade un formato **MP3**
+    junto al HLS, de modo que el objeto `recordings` de una opción de compra completada tiene dos formatos (HLS + MP3).
+  </Step>
+
+  <Step title="Enriquecimiento de la llamada">
+    El posprocesamiento añade el **resumen generado por IA**, el **sentimiento por segmento y global**, las **etiquetas
+    de intervinientes y los participantes identificados**, y una transcripción descargable en **PDF**.
+  </Step>
+</Steps>
+
+<Note>
+  Una opción de compra también puede eliminarse. En ese caso, Obtener opción de compra por ID devuelve `404`, y una sincronización con
+  `updated_since` la devuelve como un registro con `status: DELETED`, para que puedas
+  eliminarla de tu copia. Consulta [Sincronización de cambios](/es/api-reference/delivery-api/calls/fetch-all-calls#syncing-changes).
+</Note>
+
+## Contenido de una llamada {#whats-in-a-call}
+
+[Obtener llamada por ID](/es/api-reference/delivery-api/calls/fetch-call-by-id) devuelve un único objeto
+JSON que agrupa toda la información de la llamada:
+
+| Campo                                          | Descripción                                                                                                                                                                                                                                                                                                                       |
+| :--------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `call_id`                                      | Identificador único de la llamada: la clave que se utiliza en todas partes.                                                                                                                                                                                                                                                       |
+| `symbol`, `name`, `exchange`                   | La compañía a la que pertenece la llamada.                                                                                                                                                                                                                                                                                        |
+| `start_time`, `end_time`, `duration`, `status` | Horario de la llamada y estado de su ciclo de vida.                                                                                                                                                                                                                                                                               |
+| `transcripts[]`                                | El texto de la transcripción, dividido en `segments` con `speaker`, marcas de tiempo, `confidence` y `sentiment` por segmento. Los valores `start_time` y `end_time` de cada segmento son strings que contienen los milisegundos transcurridos desde el inicio de la llamada (por ejemplo, `"1600"` y `"486590"`), no `HH:MM:SS`. |
+| `recordings[].formats[]`                       | Archivos de audio: HLS (en directo y grabado) y MP3 (grabado). Con `pdf=true`, la transcripción en PDF también se devuelve aquí, como una entrada adicional de `recordings` cuyo formato tiene `content_type` `application/pdf` y `quality` `transcript`. Cada formato incluye `file_link`, `content_type` y `quality`.           |
+| `summary`                                      | Resumen de la llamada generado por IA, junto con una puntuación global de `sentiment`.                                                                                                                                                                                                                                            |
+| `participants[]`                               | Interlocutores identificados, con su `name`, `role`, `organization` y número de menciones.                                                                                                                                                                                                                                        |
+
+[Obtener todas las llamadas](/es/api-reference/delivery-api/calls/fetch-all-calls) devuelve una versión reducida
+de cada llamada: los detalles de la llamada y el texto de su transcripción, sin `segments`, `recordings`,
+`summary` ni `participants`. Para obtenerlos, consulte la llamada por su ID.
+
+<Note>
+  Obtener llamada por ID incluye las URL de audio de forma predeterminada. Pase `audio=false` para excluir el audio
+  de la respuesta. Sin `pdf=true`, esto elimina por completo el bloque `recordings`. Con
+  `pdf=true`, `recordings` se sigue devolviendo, pero solo contiene la transcripción en PDF.
+</Note>
+
+## Audio en vivo (HLS) {#live-audio-hls}
+
+El audio en vivo y el grabado se sirven de la misma manera: como un flujo **HLS**
+(`.m3u8`) firmado y de duración limitada desde la CDN de Benzinga. El flujo HLS está disponible desde la hora de inicio
+de la llamada y simplemente deja de crecer cuando esta termina; el MP3 se agrega al finalizar. Hay
+dos formas de obtener la URL del audio.
+
+<Tabs>
+  <Tab title="WebSocket (en vivo)">
+    Después de suscribirse a un ticker, el **primer mensaje para ese ticker es un evento `audio`**
+    que contiene la URL HLS en vivo: no necesita consultarla periódicamente, ya que se le envía automáticamente. Todos los
+    mensajes posteriores son oraciones de la transcripción.
+
+    ```jsonc
+    // 1. Conectar: wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_API_KEY
+    // → {"message":"Connected to the server","uid":"..."}
+
+    // 2. Suscribirse
+    {"action":"subscribe","ticker":"MSM"}
+    // → "Subscribed to MSM"
+
+    // 3. El evento de audio: contiene el enlace HLS en vivo
+    {
+      "action":"audio",
+      "symbol":"MSM",
+      "call_id":"6a390146b856ac00017f8fe5",
+      "hls_url":"https://api.benzinga.com/api/v1/transcripts/calls/6a390146b856ac00017f8fe5/hls?Key-Pair-Id=...&Policy=...&Signature=..."
+    }
+
+    // 4. Luego llegan en streaming las oraciones de la transcripción
+    {"call_id":"6a390146b856ac00017f8fe5","symbol":"MSM","sentence":"...","status":"IN_PROGRESS", ...}
+    ```
+
+    Suscríbase a todas las llamadas en vivo con `{"action":"subscribe","ticker":"*"}`: recibirá
+    un evento `audio` por cada llamada que tenga actualmente un flujo en vivo.
+  </Tab>
+
+  <Tab title="REST (bajo demanda)">
+    Obtenga la llamada por ID. La URL del audio se encuentra en el bloque `recordings`:
+
+    ```bash
+    GET https://api.benzinga.com/api/v1/transcripts/calls/{call_id}?token=YOUR_API_KEY
+    ```
+
+    ```jsonc
+    // El audio se encuentra en recordings[0].formats[]
+    "recordings": [
+      {
+        "formats": [
+          {
+            "file_link": "https://.../hls/index.m3u8?<signed>",
+            "content_type": "application/vnd.apple.mpegurl",
+            "quality": "720p"        // en vivo + grabado
+          },
+          {
+            "file_link": "https://.../mp3/audio.mp3?<signed>",
+            "content_type": "audio/mpeg",
+            "quality": "192kbps"      // se agrega cuando la llamada finaliza
+          }
+        ]
+      }
+    ]
+    ```
+
+    <Warning>
+      El listado de llamadas nunca devuelve URL de audio, y `audio=false` en Obtener llamada por ID omite el
+      audio del bloque `recordings` (y omite el bloque por completo, a menos que también pase `pdf=true`). Por estos motivos el audio puede parecer «ausente» en una respuesta.
+    </Warning>
+  </Tab>
+</Tabs>
+
+### Reproducir el flujo {#playing-the-stream}
+
+La URL de audio es un flujo HLS firmado y con caducidad. Ábrelo en cualquier reproductor compatible con HLS:
+
+* **Safari / Chrome**: reproducen HLS de forma nativa; pega la URL directamente en la barra de direcciones.
+* **VLC**: Medio → Abrir ubicación de red → pega la URL.
+* **En el navegador**: usa [hls.js](https://github.com/video-dev/hls.js).
+
+## Endpoints disponibles {#available-endpoints}
+
+<CardGroup cols={2}>
+  <Card title="Obtener todas las llamadas" icon="list" href="/es/api-reference/delivery-api/calls/fetch-all-calls">
+    Lista las llamadas con filtros y paginación: por ticker, rango de fechas y estado.
+  </Card>
+
+  <Card title="Obtener llamada por ID" icon="file-lines" href="/es/api-reference/delivery-api/calls/fetch-call-by-id">
+    Recupera una llamada completa: transcripción, audio, resumen, sentimiento y participantes.
+  </Card>
+
+  <Card title="Obtener resúmenes" icon="align-left" href="/es/api-reference/delivery-api/summaries/fetch-summaries">
+    Lista los resúmenes de llamadas generados por IA, con paginación.
+  </Card>
+
+  <Card title="Obtener resumen por ID de llamada" icon="wand-magic-sparkles" href="/es/api-reference/delivery-api/summaries/fetch-summary-by-call-id">
+    Recupera el resumen y el sentimiento general de una llamada concreta.
+  </Card>
+
+  <Card title="Flujo de transcripciones (WebSocket)" icon="bolt" href="/es/ws-reference/data-websocket/get-transcripts-stream">
+    Suscríbete a las frases de la transcripción y a los enlaces de audio en directo mientras se desarrollan las llamadas.
+  </Card>
+</CardGroup>

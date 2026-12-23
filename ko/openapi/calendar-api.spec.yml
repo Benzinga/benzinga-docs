@@ -1,0 +1,5813 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: 이 REST API는 컨퍼런스 콜, 배당, 실적(향후 실적 발표일 포함), 경제, 제약 관련 발표, 실적 전망,
+    기업공개, 후속 공모, 투자의견, 인수합병 활동 및 주식 분할에 관한 구조화된 데이터를 반환합니다.
+  termsOfService: http://swagger.io/terms/
+  title: Calendar API
+  version: 2.1.0
+paths:
+  /api/v1/analyst/insights:
+    get:
+      description: 금융 애널리스트의 상세 분석과 투자 추천을 포함해 종목에 대한 애널리스트의 인사이트와 리서치 견해를 반환합니다
+      operationId: get-analyst-insights-v1
+      parameters:
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술적 이유로 페이지 오프셋 범위는 0 - 100000으로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환되는 결과 수입니다. 최대 1000개입니다
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다
+          in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼입니다. 최대 50개의 티커를 지정할 수 있습니다
+          in: query
+          name: symbols
+          schema:
+            type: string
+            format: csv
+        - description: 애널리스트
+          in: query
+          name: analyst
+          schema:
+            type: string
+        - description: 투자의견 ID
+          in: query
+          name: rating_id
+          schema:
+            type: string
+        - description: 검색 키 유형
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - firm_id
+              - firm
+              - analyst_id
+              - analyst_name
+        - description: 검색 키
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: "정렬 기준 필드입니다. 형식: field:order(예: date:asc). 기본값은 desc입니다."
+          in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - date
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 최종 업데이트 시각이 지정된 타임스탬프 이상인
+            레코드만 조회됩니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analyst Insights
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.AnalystInsightsResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: Analyst Insights V1
+      tags:
+        - Analyst Insights
+  /api/v1/bulls_bears_say:
+    get:
+      description: 지정된 주식 티커 심볼의 최신 강세 및 약세 시나리오를 반환합니다. 강세 시나리오는 주식 매수를 뒷받침하는 긍정적인
+        근거를, 약세 시나리오는 매수에 반대하는 부정적인 근거를 제시합니다.
+      operationId: get-bulls-say-bears-say-v1
+      parameters:
+        - description: 강세 및 약세 시나리오를 조회할 주식 티커 심볼
+          in: query
+          name: symbols
+          required: true
+          schema:
+            type: string
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술적 이유로 페이지 오프셋 범위는 0 - 100000으로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 200개입니다
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            maximum: 200
+            default: 100
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 최종 업데이트 시각이 지정된 타임스탬프 이상인
+            레코드만 조회됩니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 요청한 티커 심볼의 강세 및 약세 시나리오 배열
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.BullsSayBearsSayResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "401":
+          description: 인증 정보가 없거나 유효하지 않습니다
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "404":
+          description: 지정된 티커 심볼의 강세 또는 약세 시나리오를 찾을 수 없습니다
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 지정된 티커 심볼의 최신 강세 및 약세 시나리오
+      tags:
+        - Bulls Say Bears Say
+  /api/v1/consensus-ratings:
+    get:
+      description: 지정된 티커 심볼에 대해 집계된 애널리스트 투자의견 컨센서스 데이터를 반환합니다. 이 엔드포인트는 최근 애널리스트
+        투자의견을 기반으로 목표 주가 컨센서스, 전체 투자의견 분포 및 애널리스트 수를 제공합니다.
+      operationId: get-consensus-ratings-v1
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 반환되는 결과 수입니다. 최대 1000개입니다
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 조회 기간의 시작 날짜
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 기간의 종료 날짜
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 집계 데이터를 조회할 티커 심볼입니다. 티커는 최대 1개만 지정할 수 있습니다
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+        - description: 집계된 투자의견을 BUY, SELL, HOLD로만 단순화합니다. 기본적으로 모든 투자의견(STRONG_BUY, BUY,
+            HOLD, SELL, STRONG_SELL)을 반환합니다
+          in: query
+          name: simplify
+          schema:
+            type: boolean
+            default: false
+        - description: 투자의견을 개수 또는 백분율로 집계합니다
+          in: query
+          name: aggregate_type
+          schema:
+            type: string
+            enum:
+              - number
+              - percentage
+            default: number
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.ConsensusRating"
+        "204":
+          description: 콘텐츠 없음
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 애널리스트 투자의견 컨센서스 데이터를 반환합니다
+      tags:
+        - consensus_ratings
+  /api/v1/erx_gaps:
+    get:
+      description: 실적 발표 이후 발생하는 의미 있는 가격 갭을 추적하는 실적 반응 갭 데이터를 반환합니다
+      operationId: get-erx-gaps
+      parameters:
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술적 이유로 페이지 오프셋 범위는 0 - 100000으로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환되는 결과 수입니다. 최대 1000개입니다
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: date
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 최종 업데이트 시각이 지정된 타임스탬프 이상인
+            레코드만 조회됩니다
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: ERx Gaps
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.ErxGaps"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.ErxGaps"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: ERx Gaps
+      tags:
+        - ERx Gaps
+  /api/v1/gov/usa/congress/trades:
+    get:
+      description: 미국 상·하원 의원의 거래를 포함한 정부 관계자의 거래 데이터를 반환합니다
+      operationId: get-government-trades
+      parameters:
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술적 이유로 페이지 오프셋 범위는 0 - 100000으로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환되는 결과 수입니다. 최대 1000개입니다
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 최종 업데이트 시각이 지정된 타임스탬프 이상인
+            레코드만 조회됩니다
+          in: query
+          name: updated_since
+          schema:
+            type: integer
+        - description: YYYY-MM-DD 형식의 날짜
+          in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - description: 상원·하원 구분
+          in: query
+          name: chamber
+          schema:
+            type: string
+            enum:
+              - House
+              - Senate
+        - description: 필드
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 검색 키 유형
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - report_id
+              - ticker
+        - description: 검색 키
+          in: query
+          name: search_keys
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 공직자 거래
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.GovernmentTradeJSON"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 공직자 거래
+      tags:
+        - Government Trades
+  /api/v1/gov/usa/congress/trades/reports:
+    get:
+      description: 미국 연방의회 의원이 제출한 정기 거래 보고서를 포함해 공직자 거래에 관한 상세 공시 보고서를 반환합니다
+      operationId: get-government-trade-reports
+      parameters:
+        - description: 페이지 번호
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: 페이지 크기
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+        - description: 시작일
+          in: query
+          name: date_from
+          schema:
+            type: integer
+            format: int64
+        - description: 종료일
+          in: query
+          name: date_to
+          schema:
+            type: integer
+            format: int64
+        - description: 업데이트 기준 시각
+          in: query
+          name: updated_since
+          schema:
+            type: integer
+            format: int64
+        - description: 날짜
+          in: query
+          name: date
+          schema:
+            type: integer
+            format: int64
+        - description: 상원·하원 구분
+          in: query
+          name: chamber
+          schema:
+            type: string
+            enum:
+              - '"House"'
+              - '"Senate"'
+        - description: 필드
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 검색 키 유형
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - '"report_id"'
+              - '"ticker"'
+        - description: 검색 키
+          in: query
+          name: search_keys
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 공직자 거래 보고서
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.GovernmentTradeReportsResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 공직자 거래 보고서
+      tags:
+        - Government Trade Reports
+  /api/v1/sec/insider_transactions/{view_type}:
+    get:
+      description: SEC Form 4 공시에 담긴 내부자 거래 데이터를 반환합니다. 공시별로 묶인 형태(각 공시 아래에 거래가 중첩된
+        구조)로 조회하려면 /filings 엔드포인트를, 개별 거래가 나열된 형태로 조회하려면 /transactions 엔드포인트를
+        사용하세요. 두 엔드포인트는 동일한 쿼리 매개변수를 지원합니다.
+      operationId: get-insider-transaction
+      parameters:
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술적 이유로 페이지 오프셋 범위는 0 - 100000으로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환되는 결과 수입니다. 최대 1000개입니다
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정된 타임스탬프 이상의 값만 포함하도록 정렬 조건이
+            적용됩니다
+          in: query
+          name: updated_since
+          schema:
+            type: integer
+        - description: YYYY-MM-DD 형식의 날짜
+          in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - description: 의회 구분
+          in: query
+          name: chamber
+          schema:
+            type: string
+            enum:
+              - House
+              - Senate
+        - description: 필드
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 검색 키 유형
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - symbol
+              - accession_number
+              - cik
+              - id
+        - description: 검색 키
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: 표시
+          in: query
+          name: display
+          schema:
+            type: string
+            enum:
+              - flat
+              - nested
+        - description: "응답 형식: 'filings'는 거래가 하위에 중첩된 공시별 보기를 반환하고, 'transactions'는 중첩 없이
+            개별 거래를 나열한 보기를 반환합니다"
+          in: path
+          name: view_type
+          required: true
+          schema:
+            type: string
+            enum:
+              - filings
+              - transactions
+      responses:
+        "200":
+          description: 내부자 거래 데이터. 응답 구조는 엔드포인트에 따라 다릅니다. /filings는 중첩 구조의 공시 데이터를 반환하고,
+            /transactions는 중첩 없이 개별 거래 데이터를 반환합니다
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.InsiderTransactionFilingDoc"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 내부자 거래
+      tags:
+        - Insider Transaction
+  /api/v1/sec/insider_transactions/owners:
+    get:
+      description: 기업 임원, 이사, 실질소유자 등 내부자 거래 당사자 정보를 반환합니다
+      operationId: get-insider-transaction-owner
+      parameters:
+        - description: 페이지 오프셋. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등 다른
+            매개변수를 사용하여 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정된 타임스탬프 이상의 값만 포함하도록 정렬 조건이
+            적용됩니다
+          in: query
+          name: updated_since
+          schema:
+            type: integer
+        - description: YYYY-MM-DD 형식의 날짜
+          in: query
+          name: date
+          schema:
+            type: string
+            format: date
+        - description: 의회 구분
+          in: query
+          name: chamber
+          schema:
+            type: string
+            enum:
+              - House
+              - Senate
+        - description: 필드
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 검색 키 유형
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - symbol
+              - cik
+              - name_fuzzy
+              - name_starts_with
+        - description: 검색 키
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: 표시
+          in: query
+          name: display
+          schema:
+            type: string
+            enum:
+              - flat
+              - nested
+      responses:
+        "200":
+          description: 내부자 거래 당사자
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.InsiderTransactionFilingDoc"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 내부자 거래 당사자
+      tags:
+        - Insider Transaction
+  /api/v1/signal/block_trade:
+    get:
+      description: 기관투자자의 거래 활동을 시사할 수 있는 이례적인 대규모 거래를 포함한 대량매매 데이터를 반환합니다
+      operationId: get-block-trade-v1
+      parameters:
+        - description: 페이지 오프셋. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등 다른
+            매개변수를 사용하여 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼. 최대 50개
+          in: query
+          name: tickers
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정된 타임스탬프 이상의 값만 포함하도록 정렬 조건이
+            적용됩니다
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 대량매매
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.BlockTradeResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: BlockTrade V1
+      tags:
+        - Block Trade
+  /api/v1/signal/halt_resume:
+    get:
+      description: 거래 정지 사유와 예상 재개 시각을 포함한 종목의 거래 정지 및 재개 정보를 반환합니다
+      operationId: get-halt-resume-v1
+      parameters:
+        - description: 페이지 오프셋. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등 다른
+            매개변수를 사용하여 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: date_from
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: date_to
+          schema:
+            type: string
+            format: date
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼. 최대 50개
+          in: query
+          name: tickers
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정된 타임스탬프 이상의 값만 포함하도록 정렬 조건이
+            적용됩니다
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 거래 정지 및 재개
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.HaltResume"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: HaltResume V1
+      tags:
+        - Halt Resume
+  /api/v1/signal/option_activity:
+    get:
+      description: 정보 우위를 활용한 거래를 시사할 수 있는 대규모 또는 이례적인 옵션 거래 등 특이 옵션 거래 활동 데이터를 반환합니다
+      operationId: get-option-activity-v1
+      parameters:
+        - description: 페이지 오프셋. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등 다른
+            매개변수를 사용하여 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: 캘린더 데이터를 조회할 날짜. date_from과 date_to가 같을 때 두 매개변수 대신 사용합니다. 기본값은 최신
+            날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: date
+        - description: 날짜순 정렬
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - date
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼. 최대 50개
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: ID
+          in: query
+          name: parameters[id]
+          schema:
+            type: string
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정된 타임스탬프 이상의 값만 포함하도록 정렬 조건이
+            적용됩니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 옵션 거래 활동
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.OptionActivity"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: OptionActivity V1
+      tags:
+        - Option Activity
+  /api/v2.1/calendar-removed/:
+    get:
+      description: 지정된 이벤트 유형에 해당하는 캘린더 이벤트 중 삭제되거나 취소된 이벤트를 반환합니다
+      operationId: get-removed
+      parameters:
+        - description: 페이지 오프셋. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등 다른
+            매개변수를 사용하여 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: 유형
+          in: query
+          name: type
+          schema:
+            type: string
+            enum:
+              - ratings
+              - earnings
+              - dividends
+              - splits
+              - ipos
+              - offerings
+              - economics
+              - guidance
+              - ma
+              - conference calls
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정된 타임스탬프 이상의 값만 포함하도록 정렬 조건이
+            적용됩니다
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 삭제됨
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RemovedJSON"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RemovedJSON"
+        "500":
+          description: 내부 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 삭제된 항목(v2)
+      tags:
+        - removed
+  /api/v2.1/calendar/conference-calls:
+    get:
+      description: 선택한 기간 및/또는 종목의 컨퍼런스 콜 데이터를 반환합니다. 컨퍼런스 콜은 사전에 정해진 일정에 따라 기업 경영진이
+        분기 또는 연간 재무 실적과 사업 현황을 설명하고 애널리스트 및 투자자의 질문에 답하는 전화 회의입니다.
+      operationId: get-conference-calls
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식 모두에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등 다른
+            매개변수를 사용하여 쿼리 결과를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜. date_from과 date_to가 같을 때 두 매개변수 대신 사용합니다. 기본값은 최신
+            날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 범위의 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 범위의 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼. 최대 50개
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정된 타임스탬프 이상의 값만 포함하도록 정렬 조건이
+            적용됩니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ConferenceResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ConferenceResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 컨퍼런스 콜 데이터를 반환합니다
+      tags:
+        - conference_calls
+  /api/v2.1/calendar/dividends:
+    get:
+      description: 선택한 기간 및/또는 종목의 배당 데이터를 반환합니다. 배당금, 배당락일, 지급일, 배당수익률 등 주식 배당 관련 정보를
+        포함합니다.
+      operationId: get-dividends
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식 모두에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등 다른
+            매개변수를 사용하여 쿼리 결과를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜. date_from과 date_to가 같을 때 두 매개변수 대신 사용합니다. 기본값은 최신
+            날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 범위의 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 범위의 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 정렬 기준으로 사용할 배당 날짜 필드(최신순)
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - announced
+              - ex
+              - payable
+              - record
+        - description: 배당수익률 필터링 방식을 지정합니다. gt = 초과, gte = 이상, eq = 같음, lt = 미만, lte = 이하
+          in: query
+          name: parameters[dividend_yield_operation]
+          schema:
+            type: string
+            enum:
+              - gt
+              - gte
+              - eq
+              - lte
+              - lt
+        - description: 필터링 기준 배당수익률입니다. 기본적으로 지정한 값과 같은 항목을 조회합니다. 1 = 100%
+          in: query
+          name: parameters[dividend_yield]
+          schema:
+            type: number
+        - description: 필터링 기준 중요도입니다. 지정한 중요도 이상의 항목만 조회합니다
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼입니다. 최대 50개까지 지정할 수 있습니다
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 마지막 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정한 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 강제 적용됩니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.DividendResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.DividendResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 배당 이벤트
+      tags:
+        - Dividends
+  /api/v2.1/calendar/earnings:
+    get:
+      description: 선택한 기간 및/또는 종목의 실적 데이터를 반환합니다. 실제 주당순이익(EPS)과 매출 수치, 추정치, 예상치 대비
+        차이, 과거 실적과의 비교를 포함합니다. 실적 데이터는 투자자가 기업 성과를 평가하는 데 매우 중요합니다.
+      operationId: get-earnings
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과 범위를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 실적 캘린더의 정렬 기준 필드입니다. 정렬 순서를 지정하려면 `:desc` 또는 `:asc`를 붙이세요
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - date
+        - description: 필터링 기준 중요도입니다. 지정한 중요도 이상의 항목만 조회합니다
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼입니다. 최대 50개까지 지정할 수 있습니다
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 마지막 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정한 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 강제 적용됩니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.EarningResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.EarningResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 실적 데이터를 반환합니다
+      tags:
+        - earnings
+  /api/v2.1/calendar/economics:
+    get:
+      description: 여러 국가의 경제 지표, 발표 자료 및 보고서를 포함한 경제 캘린더 데이터를 반환합니다. GDP, 고용 데이터, 물가
+        지표 등 경제 이벤트의 실제 발표치, 시장 예상치 및 이전 발표치를 포함합니다.
+      operationId: get-economics
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과 범위를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+            maximum: 1000
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 필터링 기준 중요도입니다. 지정한 중요도 이상의 항목만 조회합니다
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 1
+              - 2
+              - 3
+        - description: 레코드의 마지막 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정한 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 강제 적용됩니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+        - description: "3자리 국가 코드(예: USA, CAN, GBR)"
+          in: query
+          name: country
+          schema:
+            type: string
+            format: A-Z:3
+        - description: "쉼표로 구분된 하나 이상의 이벤트 이름 접두사입니다(예: CPI는 CPI, CPI (MoM), CPI (Mom) -
+            Prelim과 일치)"
+          in: query
+          name: event_name
+          schema:
+            type: string
+            format: csv
+        - description: 쉼표로 구분된 하나 이상의 범주
+          in: query
+          name: event_category
+          schema:
+            type: string
+            format: csv
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.EconomicResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.EconomicResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 경제 캘린더 데이터를 반환합니다
+      tags:
+        - economics
+  /api/v2.1/calendar/fda:
+    get:
+      description: 제약 및 생명공학 기업의 FDA 승인, 임상시험 및 PDUFA(전문의약품 허가신청자 수수료법) 관련 일정을 반환합니다.
+        의약품 개발 단계, 임상시험 결과, 승인 결과 및 주요 규제 일정 정보를 포함합니다.
+      operationId: get-fda
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과 범위를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 캘린더 필터링 및 정렬에 사용할 기준 날짜입니다. 기본값은 `announced`입니다
+          in: query
+          name: parameters[date_search_field]
+          schema:
+            type: string
+            enum:
+              - announced
+              - target
+            default: announced
+        - description: "일부 날짜 필드(예: FDA 캘린더의 목표 날짜)에는 2021-Q1처럼 정확한 일자가 정해지지 않은 날짜가 포함됩니다.
+            필터링 시 이러한 날짜의 일치도 허용하거나, 지정한 기간에 정확히 해당하는 날짜만 검색하는 엄격한 날짜 일치를 선택할 수
+            있습니다. 기본값은 `TRUE`입니다"
+          in: query
+          name: parameters[date_search_strict]
+          schema:
+            type: boolean
+            default: true
+        - description: 쉼표로 구분된 하나 이상의 종목 식별자입니다. 최대 50개 종목까지 지정할 수 있습니다. 종목 식별자는 티커 심볼
+            형식이어야 하며, 미국 상장 주식만 지원합니다
+          in: query
+          name: parameters[securities]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 마지막 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정한 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 강제 적용됩니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.FDAResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.FDAResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: FDA 승인, 임상시험 및 PDUFA 일정
+      tags:
+        - fda
+  /api/v2.1/calendar/guidance:
+    get:
+      description: 기업 경영진이 제시하는 향후 이익 및 매출 전망을 포함한 기업 가이던스 데이터를 반환합니다. 주당순이익(EPS) 전망
+        범위(최소/최대), 매출 전망 범위 및 이전 실적 전망과의 비교를 포함합니다. 실적 전망은 향후 성과에 대한 경영진의 기대를
+        이해하는 데 매우 중요합니다.
+      operationId: get-guidance
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등
+            다른 매개변수를 사용해 쿼리 결과 범위를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 필터링 기준 중요도입니다. 지정한 중요도 이상의 항목만 조회합니다
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 기본 실적 전망, 보조 실적 전망 또는 전체 실적 전망 중 반환할 대상을 지정합니다. 기본값은 Y입니다
+          in: query
+          name: parameters[is_primary]
+          schema:
+            type: string
+            enum:
+              - Y
+              - N
+              - All
+            default: Y
+        - description: 쉼표로 구분한 하나 이상의 티커 심볼. 최대 50개
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정한 타임스탬프 이후(해당 시각 포함)에 업데이트된
+            레코드만 조회합니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.GuidanceResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.GuidanceResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 실적 전망 데이터를 반환합니다
+      tags:
+        - guidance
+  /api/v2.1/calendar/ipos:
+    get:
+      description: 공모가 정보, 인수 주관사, 거래 상태 및 공모 세부 정보를 포함한 기업공개(IPO) 데이터를 반환합니다
+      operationId: get-ipos-v21
+      parameters:
+        - description: 페이지 번호
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: 페이지 크기
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: YYYY-MM-DD 형식의 IPO 날짜(새로 도입된 권장 매개변수)
+          in: query
+          name: ipo_date
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 IPO 날짜(사용 중단 예정)
+          in: query
+          name: parameters[ipo_date]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: date
+        - description: 티커
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+        - description: IPO 유형
+          in: query
+          name: parameters[ipo_type]
+          schema:
+            type: string
+        - description: 유닉스 형식의 업데이트 시각
+          in: query
+          name: parameters[updated]
+          schema:
+            type: string
+            format: int64
+      responses:
+        "200":
+          description: 기업공개(IPO)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.IPOResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.IPOResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 기업공개 V2.1
+      tags:
+        - ipos
+  /api/v2.1/calendar/ma:
+    get:
+      description: 거래 발표 및 완료 정보와 인수 기업 및 인수 대상 기업의 세부 정보를 포함한 인수합병(M&A) 데이터를 반환합니다.
+        기업 통합과 관련된 거래 규모, 대금 지급 방식, 거래 상태 및 예정일/완료일을 포함합니다.
+      operationId: get-ma
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋. 최적화, 성능 및 기술적 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의 다른
+            매개변수를 사용해 쿼리 결과를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜. date_from과 date_to가 같을 때 두 매개변수 대신 사용합니다. 기본값은 최신
+            날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 기간의 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 기간의 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 필터링 기준이 되는 중요도 수준. 중요도가 지정한 값 이상인 데이터만 조회합니다
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 쉼표로 구분한 하나 이상의 티커 심볼. 최대 50개
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정한 타임스탬프 이후(해당 시각 포함)에 업데이트된
+            레코드만 조회합니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+        - description: 정렬 기준으로 사용할 M&A 날짜 필드(expected 및 completed는 최신순, announced는 오래된 순)
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - expected
+              - completed
+              - announced
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.AcquisitionResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.AcquisitionResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 인수합병 데이터를 반환합니다
+      tags:
+        - ma
+  /api/v2.1/calendar/offerings:
+    get:
+      description: IPO 이후 추가 주식을 발행하는 상장 기업의 후속 공모 데이터를 반환합니다. 공모가, 조달 금액, 주식 수, 일괄신고
+        방식의 공모 정보와 증권을 일정 기간에 걸쳐 분할 매각하는지 아니면 최초 공모일에 매각하는지에 대한 정보를 포함합니다.
+      operationId: get-offerings
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋. 최적화, 성능 및 기술적 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의 다른
+            매개변수를 사용해 쿼리 결과를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜. date_from과 date_to가 같을 때 두 매개변수 대신 사용합니다. 기본값은 최신
+            날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 기간의 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 기간의 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 필터링 기준이 되는 중요도 수준. 중요도가 지정한 값 이상인 데이터만 조회합니다
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 쉼표로 구분한 하나 이상의 티커 심볼. 최대 50개
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정한 타임스탬프 이후(해당 시각 포함)에 업데이트된
+            레코드만 조회합니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.OfferingResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.OfferingResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 후속 공모 데이터를 반환합니다
+      tags:
+        - offerings
+  /api/v2.1/calendar/ratings:
+    get:
+      description: 월가 애널리스트의 투자의견 상향·하향 조정, 신규 제시 및 목표 주가 변경을 포함한 애널리스트 투자의견 데이터를
+        반환합니다. 현재 및 이전 투자의견, 목표 주가, 애널리스트 정보를 포함하며, 이용 가능한 경우 투자의견 정확도 지표도
+        포함합니다.
+      operationId: get-ratings
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식에서 동일하게 작동합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: "반환할 필드를 쉼표로 구분한 목록. 이용 가능한 필드: id, date, time, ticker, exchange,
+            name, currency, action_pt, action_company, rating_current,
+            pt_current, rating_prior, pt_prior, pt_pct_change, url,
+            url_calendar, url_news, analyst, analyst_id, analyst_name, firm_id,
+            ratings_accuracy, importance, notes, updated. ratings_accuracy를 포함한
+            모든 필드를 반환하려면 *를 사용하세요"
+          in: query
+          name: fields
+          schema:
+            type: string
+            format: csv
+        - description: 페이지 오프셋. 최적화, 성능 및 기술적 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의 다른
+            매개변수를 사용해 쿼리 결과를 제한하세요
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜. date_from과 date_to가 같을 때 두 매개변수 대신 사용합니다. 기본값은 최신
+            날짜입니다
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 기간의 시작일
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 기간의 종료일
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 필터링 기준이 되는 중요도 수준. 중요도가 지정한 값 이상인 데이터만 조회합니다
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 쉼표로 구분한 하나 이상의 티커 심볼. 최대 50개
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정한 타임스탬프 이후(해당 시각 포함)에 업데이트된
+            레코드만 조회합니다
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+        - description: 쉼표로 구분한 하나 이상의 애널리스트 ID(analyst_id)
+          in: query
+          name: parameters[analyst_id]
+          schema:
+            type: string
+            format: csv
+        - description: 쉼표로 구분한 하나 이상의 금융사 ID(firm_id)
+          in: query
+          name: parameters[firm_id]
+          schema:
+            type: string
+            format: csv
+        - description: 특정 action_company(투자의견 관련 조치) 값으로 필터링합니다. 각 용어의 의미는 엄밀하게 정의되어 있습니다
+          in: query
+          name: parameters[action]
+          schema:
+            type: string
+            enum:
+              - Downgrades
+              - Maintains
+              - Reinstates
+              - Reiterates
+              - Upgrades
+              - Assumes
+              - Initiates Coverage On
+              - Terminates Coverage On
+              - Removes
+              - Suspends
+              - Firm Dissolved
+        - description: 반환할 애널리스트(개인) ID를 쉼표로 구분한 목록. 생략하면 이용 가능한 모든 애널리스트를 반환합니다
+          in: query
+          name: analyst
+          schema:
+            type: string
+            format: csv
+        - description: 반환할 애널리스트 소속 금융사 ID를 쉼표로 구분한 목록. 생략하면 이용 가능한 모든 금융사를 반환합니다
+          in: query
+          name: firm
+          schema:
+            type: string
+            format: csv
+        - description: 투자의견을 표준화된 범주로 단순화합니다
+          in: query
+          name: simplify
+          schema:
+            type: boolean
+            default: false
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.RatingResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.RatingResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 애널리스트 투자의견 데이터를 반환합니다
+      tags:
+        - ratings
+  /api/v2.1/calendar/ratings/analysts:
+    get:
+      description: 투자의견을 제공하는 애널리스트의 전체 목록을 반환합니다
+      operationId: get-ratings-analysts
+      parameters:
+        - description: 페이지 오프셋. 최적화, 성능 및 기술적 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의 다른
+            매개변수를 사용해 쿼리 결과를 제한하세요. 기본값은 0입니다
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수. 최대 1000개
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: 필드
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 애널리스트
+          in: query
+          name: analyst
+          schema:
+            type: string
+        - description: 애널리스트 이름
+          in: query
+          name: analyst_name
+          schema:
+            type: string
+        - description: 금융사
+          in: query
+          name: firm
+          schema:
+            type: string
+        - description: 금융사명
+          in: query
+          name: firm_name
+          schema:
+            type: string
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC). 지정한 타임스탬프 이후(해당 시각 포함)에 업데이트된
+            레코드만 조회합니다
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 투자의견 제공 애널리스트
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RatingsAnalyst"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RatingsAnalyst"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 투자의견 제공 애널리스트
+      tags:
+        - ratings_analysts
+  /api/v2.1/calendar/ratings/firms:
+    get:
+      description: 애널리스트 투자의견을 제공하는 금융사 중 이용 가능한 금융사를 반환합니다
+      operationId: get-ratings-firms
+      parameters:
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의
+            다른 매개변수로 쿼리 결과를 제한하세요. 기본값은 0입니다.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개입니다.
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: 필드
+          in: query
+          name: fields
+          schema:
+            type: string
+        - description: 증권사
+          in: query
+          name: firm
+          schema:
+            type: string
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정된 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 적용됩니다.
+          in: query
+          name: updated
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 투자의견 제공 증권사
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RatingsFirm"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                  r-api.RatingsFirm"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 투자의견 제공 기관
+      tags:
+        - ratings_firms
+  /api/v2.1/calendar/splits:
+    get:
+      description: 분할 비율, 발표일, 권리락일, 배정일을 포함한 주식 분할 데이터를 반환합니다. 주식 분할은 기업이 주가를 조정하기 위해
+        발행 주식 수를 늘리거나 줄이는 것을 말합니다. 해당 주식의 옵션 거래 가능 여부에 대한 정보도 포함됩니다.
+      operationId: get-splits
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식 모두에서 동일하게 작동합니다.
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의
+            다른 매개변수로 쿼리 결과를 제한하세요.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개입니다.
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다.
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 시작일입니다.
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 종료일입니다.
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 캘린더 데이터의 필터링 및 정렬 기준으로 사용할 날짜입니다. 기본값은 `announced`입니다.
+          in: query
+          name: parameters[date_search_field]
+          schema:
+            type: string
+            enum:
+              - announced
+              - ex
+            default: announced
+        - description: 필터링 기준 중요도입니다. 지정된 중요도 이상인 항목을 포함합니다.
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼입니다. 최대 50개의 티커를 지정할 수 있습니다.
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정된 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 적용됩니다.
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.SplitResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.SplitResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 주식 분할 캘린더 데이터를 반환합니다
+      tags:
+        - splits
+  /api/v2.2/calendar/dividends:
+    get:
+      description: 선택한 기간이나 종목 또는 두 조건 모두에 해당하는 배당 데이터를 반환하며, 확정 및 미확정 배당일을 모두 포함합니다.
+        V2.2에는 confirmed, period, year 필드가 추가되었습니다. 이 버전은 배당 확정 여부와 지급 주기에 대한 더
+        자세한 정보를 제공합니다.
+      operationId: get-dividends-v22
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식 모두에서 동일하게 작동합니다.
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의
+            다른 매개변수로 쿼리 결과를 제한하세요.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개입니다.
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다.
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 시작일입니다.
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 종료일입니다.
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 정렬 기준으로 사용할 배당 날짜 필드입니다(최신순).
+          in: query
+          name: parameters[date_sort]
+          schema:
+            type: string
+            enum:
+              - announced
+              - ex
+              - payable
+              - record
+        - description: 배당수익률을 기준으로 필터링하는 방법을 지정합니다. gt = 초과, gte = 이상, eq = 같음, lt = 미만,
+            lte = 이하
+          in: query
+          name: parameters[dividend_yield_operation]
+          schema:
+            type: string
+            enum:
+              - gt
+              - gte
+              - eq
+              - lte
+              - lt
+        - description: 필터링 기준 배당수익률입니다. 기본적으로 지정된 값과 같은 항목을 포함합니다. 1 = 100%
+          in: query
+          name: parameters[dividend_yield]
+          schema:
+            type: number
+        - description: 필터링 기준 중요도입니다. 지정된 중요도 이상인 항목을 포함합니다.
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼입니다. 최대 50개의 티커를 지정할 수 있습니다.
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정된 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 적용됩니다.
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.DividendResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.DividendResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 배당 이벤트 V2.2
+      tags:
+        - Dividends
+  /api/v2/calendar/events:
+    get:
+      description: 투자자 미팅, 콘퍼런스, 특별 발표를 포함한 기업 이벤트를 반환합니다.
+      operationId: get-events
+      parameters:
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의
+            다른 매개변수로 쿼리 결과를 제한하세요. 기본값은 0입니다.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개입니다.
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 100
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다.
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 시작일입니다.
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: date
+        - description: YYYY-MM-DD 형식의 종료일입니다.
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: date
+        - description: 필터링 기준 중요도입니다. 지정된 중요도 이상인 항목을 포함합니다.
+          in: query
+          name: parameters[importance]
+          schema:
+            type: integer
+            enum:
+              - 0
+              - 1
+              - 2
+              - 3
+              - 4
+              - 5
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼입니다. 최대 50개의 티커를 지정할 수 있습니다.
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정된 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 적용됩니다.
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+        - description: 검색 키 유형
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+            enum:
+              - event_type
+        - description: 검색 키
+          in: query
+          name: search_keys
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 이벤트
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.EventsResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.EventsResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 이벤트
+      tags:
+        - events
+  /api/v2/calendar/ipos:
+    get:
+      description: 공모가 정보, 인수 주관사, 거래 상태, 공모 세부 정보를 포함한 기업공개(IPO) 데이터를 반환합니다. IPO는 비상장
+        기업이 처음으로 일반 대중에게 주식을 공모하는 것을 말합니다. IPO 엔드포인트에서는 새 티커가 해당 기업의 데이터에 자동으로
+        연결되지 않으므로 조회 결과가 즉시 반환되지 않을 수 있습니다. 최신 레코드를 가져오려면 tickers 매개변수를 지정하지 않고
+        쿼리를 보내세요.
+      operationId: get-ipos-v2
+      parameters:
+        - description: 반환 형식을 지정합니다. 쿼리 매개변수는 두 형식 모두에서 동일하게 작동합니다.
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 페이지 오프셋은 0 - 100000 범위로 제한됩니다. 날짜 등의
+            다른 매개변수로 쿼리 결과를 제한하세요.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개입니다.
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: 캘린더 데이터를 조회할 날짜입니다. date_from과 date_to가 같을 때 두 매개변수 대신 사용할 수 있습니다.
+            기본값은 최신 날짜입니다.
+          in: query
+          name: parameters[date]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 시작일입니다.
+          in: query
+          name: parameters[date_from]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 조회 종료일입니다.
+          in: query
+          name: parameters[date_to]
+          schema:
+            type: string
+            format: YYYY-MM-DD
+        - description: 쉼표로 구분된 하나 이상의 티커 심볼입니다. 최대 50개의 티커를 지정할 수 있습니다. 새 티커의 조회 결과는 즉시
+            반환되지 않을 수 있습니다.
+          in: query
+          name: parameters[tickers]
+          schema:
+            type: string
+            format: csv
+        - description: "쉼표로 구분된 하나 이상의 IPO 유형입니다. 예: Ordinary Shares,SPAC"
+          in: query
+          name: parameters[ipo_type]
+          schema:
+            type: string
+            format: csv
+        - description: 레코드의 최종 업데이트 시각을 나타내는 유닉스 타임스탬프(UTC)입니다. 지정된 타임스탬프 이상의 값만 포함하도록 정렬
+            조건이 적용됩니다.
+          in: query
+          name: parameters[updated]
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.IPOResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.IPOResponse"
+        "400":
+          description: 잘못된 요청
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+            text/xml:
+              schema:
+                $ref: "#/components/schemas/api.ErrorResponse"
+      security:
+        - ApiKeyAuth: []
+      summary: 기업공개 데이터를 반환합니다
+      tags:
+        - ipos
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    api.AcquisitionResponse:
+      description: M&A 레코드 배열을 포함하는 API 응답
+      properties:
+        ma:
+          description: M&A 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Acquisition"
+          type: array
+      type: object
+    api.AnalystInsightsResponse:
+      description: Analyst Insights 배열을 포함하는 API 응답
+      properties:
+        analyst-insights:
+          description: Analyst Insights 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.AnalystInsights"
+          type: array
+      type: object
+    api.BlockTradeResponse:
+      description: 대량매매 레코드 배열을 포함하는 API 응답
+      properties:
+        block-trade:
+          description: 대량매매 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.BlockTrade"
+          type: array
+      type: object
+    api.BullsSayBearsSayResponse:
+      description: 강세론·약세론 레코드 배열을 포함하는 API 응답
+      properties:
+        bulls-say-bears-say:
+          description: 강세론·약세론 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.BullsSayBearsSay"
+          type: array
+      type: object
+    api.ConferenceResponse:
+      description: 컨퍼런스 콜 레코드 배열을 포함하는 API 응답
+      properties:
+        conference-calls:
+          description: 컨퍼런스 콜 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Conference"
+          type: array
+      type: object
+    api.DividendResponse:
+      description: 배당 레코드 배열을 포함하는 API 응답
+      properties:
+        dividends:
+          description: 배당 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Dividend"
+          type: array
+      type: object
+    api.EarningResponse:
+      description: 실적 레코드 배열을 포함하는 API 응답
+      properties:
+        earnings:
+          description: 실적 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Earning"
+          type: array
+      type: object
+    api.EconomicResponse:
+      description: 경제 이벤트 레코드 배열을 포함하는 API 응답
+      properties:
+        economics:
+          description: 경제 이벤트 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Economic"
+          type: array
+      type: object
+    api.ErrorResponse:
+      properties:
+        text:
+          type: string
+      type: object
+    api.EventsResponse:
+      description: 이벤트 레코드 배열을 포함하는 API 응답
+      properties:
+        events:
+          description: 이벤트 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Events"
+          type: array
+      type: object
+    api.FDAResponse:
+      description: FDA 이벤트 레코드 배열을 포함하는 API 응답
+      properties:
+        fda:
+          description: FDA 이벤트 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.FDA"
+          type: array
+      type: object
+    api.GovernmentTradeReportsResponse:
+      description: 정부 관계자 거래 보고 레코드 배열을 포함하는 API 응답
+      properties:
+        data:
+          description: 정부 관계자 거래 보고 레코드 배열
+          items:
+            $ref: "#/components/schemas/api.SwaggerGovtTradeReport"
+          type: array
+      type: object
+    api.GuidanceResponse:
+      description: 실적 전망 레코드 배열을 포함하는 API 응답
+      properties:
+        guidance:
+          description: 실적 전망 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Guidance"
+          type: array
+      type: object
+    api.IPOResponse:
+      description: IPO 레코드 배열을 포함하는 API 응답
+      properties:
+        ipos:
+          description: IPO 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.IPO"
+          type: array
+      type: object
+    api.OfferingResponse:
+      description: 증권 발행 레코드 배열을 포함하는 API 응답
+      properties:
+        offerings:
+          description: 증권 발행 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Offering"
+          type: array
+      type: object
+    api.RatingResponse:
+      description: 애널리스트 투자의견 배열을 포함하는 API 응답
+      properties:
+        ratings:
+          description: 애널리스트 투자의견 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Rating"
+          type: array
+      type: object
+    api.SplitResponse:
+      description: 주식 분할 레코드 배열을 포함하는 API 응답
+      properties:
+        splits:
+          description: 주식 분할 레코드 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Split"
+          type: array
+      type: object
+    api.SwaggerGovtTradeReport:
+      properties:
+        amendment_number:
+          example: 0
+          type: integer
+        disclosure_url:
+          example: https://disclosurespreview.house.gov/ld/ldxmlrelease/2024/RR/123456.xml
+          type: string
+        filer_info:
+          $ref: "#/components/schemas/api.SwaggerGovtTradeReportFilerInfo"
+        id:
+          example: 60a7f5e8e4b0f5a3c8e9f5c4
+          type: string
+        latest:
+          example: true
+          type: boolean
+        report_date:
+          example: 2024-01-09
+          type: string
+        report_id:
+          example: RPT-2024-5678
+          type: string
+        transactions:
+          items:
+            $ref: "#/components/schemas/api.SwaggerGovtTradeReportTransaction"
+          type: array
+        updated:
+          example: 1704819600
+          type: integer
+      type: object
+    api.SwaggerGovtTradeReportFilerInfo:
+      properties:
+        chamber:
+          example: House
+          type: string
+        committees:
+          additionalProperties:
+            type: string
+          type: object
+        display_name:
+          example: Pelosi, Nancy
+          type: string
+        district:
+          example: "11"
+          type: string
+        headshot:
+          example: https://example.com/headshots/pelosi.jpg
+          type: string
+        id:
+          example: 60a7f5e8e4b0f5a3c8e9f5c3
+          type: string
+        leadership_positions:
+          example:
+            - Speaker Emerita
+          items:
+            type: string
+          type: array
+        member_id:
+          example: P000197
+          type: string
+        member_name:
+          example: Nancy Pelosi
+          type: string
+        party:
+          example: Democrat
+          type: string
+        state:
+          example: CA
+          type: string
+        status:
+          example: Active
+          type: string
+        updated:
+          example: 1704819600
+          type: integer
+        website:
+          example: https://pelosi.house.gov
+          type: string
+      type: object
+    api.SwaggerGovtTradeReportSecurity:
+      properties:
+        name:
+          example: Apple Inc. - Common Stock
+          type: string
+        ticker:
+          example: AAPL
+          type: string
+        type:
+          example: Stock
+          type: string
+      type: object
+    api.SwaggerGovtTrade:
+      properties:
+        filer_info:
+          $ref: "#/components/schemas/api.SwaggerGovtTradeReportFilerInfo"
+        amendment_number:
+          example: 0
+          type: integer
+        amount:
+          example: $1,001 - $15,000
+          type: string
+        chamber:
+          example: House
+          type: string
+        description:
+          example: Professionally Managed Account.
+          type: string
+        disclosure_url:
+          example: https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036884.pdf
+          type: string
+        id:
+          example: 6b294dcf570490ec5513b278
+          type: string
+        notification_date:
+          example: 2026-11-19
+          type: string
+        ownership:
+          example: SP
+          type: string
+        report_date:
+          example: 2026-12-18
+          type: string
+        report_id:
+          example: "20036884"
+          type: string
+        security:
+          $ref: "#/components/schemas/api.SwaggerGovtTradeReportSecurity"
+        transaction_date:
+          example: 2026-11-19
+          type: string
+        transaction_id:
+          example: 3c00bd140f511ee9c5ee7df503fe83a98a5ba702
+          type: string
+        transaction_type:
+          example: P
+          type: string
+        updated:
+          example: 1797869007
+          type: integer
+      type: object
+    api.SwaggerGovtTradeReportTransaction:
+      properties:
+        amendment_number:
+          example: 0
+          type: integer
+        amount:
+          example: $15,001 - $50,000
+          type: string
+        chamber:
+          example: Senate
+          type: string
+        description:
+          example: Common Stock
+          type: string
+        disclosure_url:
+          example: https://disclosurespreview.house.gov/ld/ldxmlrelease/2024/RR/123456.xml
+          type: string
+        id:
+          example: 60a7f5e8e4b0f5a3c8e9f5c5
+          type: string
+        notification_date:
+          example: 2024-01-15
+          type: string
+        ownership:
+          example: Joint
+          type: string
+        report_date:
+          example: 2024-01-09
+          type: string
+        report_id:
+          example: RPT-2024-5678
+          type: string
+        security:
+          $ref: "#/components/schemas/api.SwaggerGovtTradeReportSecurity"
+        transaction_date:
+          example: 2024-01-05
+          type: string
+        transaction_id:
+          example: TXN-2024-001234
+          type: string
+        transaction_type:
+          example: Purchase
+          type: string
+        updated:
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Acquisition:
+      properties:
+        acquirer_cusip:
+          description: 인수 기업의 CUSIP
+          example: "594918104"
+          type: string
+        acquirer_exchange:
+          description: 인수 기업의 상장 거래소
+          example: NASDAQ
+          type: string
+        acquirer_isin:
+          description: 인수 기업의 국제증권식별번호(ISIN)
+          example: US5949181045
+          type: string
+        acquirer_name:
+          description: 인수 기업명
+          example: Microsoft Corporation
+          type: string
+        acquirer_ticker:
+          description: 인수 기업의 주식 티커
+          example: MSFT
+          type: string
+        currency:
+          description: 거래 금액의 통화 코드
+          example: USD
+          type: string
+        date:
+          description: 인수 발표일 또는 완료일
+          example: 2024-01-09
+          type: string
+        date_completed:
+          description: 실제 인수 완료일
+          example: 2024-06-15
+          type: string
+        date_expected:
+          description: 인수 완료 예정일
+          example: 2024-06-30
+          type: string
+        deal_payment_type:
+          description: 거래 대금 지급 방식(Cash, Stock, Mixed)
+          example: Cash
+          type: string
+        deal_size:
+          description: 금액으로 표시한 거래 규모
+          example: "68700000000"
+          type: string
+        deal_status:
+          description: 거래 상태(Announced, Pending, Completed, Terminated)
+          example: Completed
+          type: string
+        deal_terms_extra:
+          description: 거래의 추가 조건
+          example: All-cash transaction
+          type: string
+        deal_type:
+          description: 거래 유형(Merger, Acquisition, Buyout)
+          example: Merger
+          type: string
+        id:
+          description: 인수 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5ac
+          type: string
+        importance:
+          description: 인수 중요도 등급(0-5 척도)
+          example: 5
+          type: integer
+        notes:
+          description: 인수 관련 추가 참고 사항
+          example: Subject to regulatory approval
+          type: string
+        target_cusip:
+          description: 인수 대상 기업의 CUSIP
+          example: 00507V109
+          type: string
+        target_exchange:
+          description: 인수 대상 기업의 상장 거래소
+          example: NASDAQ
+          type: string
+        target_isin:
+          description: 인수 대상 기업의 국제증권식별번호(ISIN)
+          example: US00507V1098
+          type: string
+        target_name:
+          description: 인수 대상 기업명
+          example: Activision Blizzard Inc.
+          type: string
+        target_ticker:
+          description: 인수 대상 기업의 주식 티커
+          example: ATVI
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.AggregateRating:
+      properties:
+        buy:
+          description: 매수 의견 수
+          example: 10
+          type: integer
+        hold:
+          description: 보유 의견 수
+          example: 3
+          type: integer
+        sell:
+          description: 매도 의견 수
+          example: 1
+          type: integer
+        strong_buy:
+          description: 적극 매수 의견 수
+          example: 5
+          type: integer
+        strong_sell:
+          description: 적극 매도 의견 수
+          example: 0
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.AnalystInsights:
+      properties:
+        action:
+          description: 애널리스트의 투자의견 조치(Maintains, Raises, Lowers, Initiates)
+          example: Maintains
+          type: string
+        analyst_id:
+          description: 애널리스트의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5b8
+          type: string
+        analyst_insights:
+          description: 애널리스트 분석 및 논평
+          example: Strong fundamentals support higher valuation
+          type: string
+        date:
+          description: Analyst Insights 날짜
+          example: 2024-01-09
+          type: string
+        firm:
+          description: 애널리스트 소속 회사명
+          example: Goldman Sachs
+          type: string
+        firm_id:
+          description: 애널리스트 소속 회사의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5b7
+          type: string
+        id:
+          description: Analyst Insights 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5b6
+          type: string
+        pt:
+          description: 목표 주가
+          example: "200.00"
+          type: string
+        rating:
+          description: 애널리스트 투자의견(적극 매수, 매수, 보유, 매도, 적극 매도)
+          example: Buy
+          type: string
+        rating_id:
+          description: 관련 투자의견 ID
+          example: 60a7f5e8e4b0f5a3c8e9f5b9
+          type: string
+        security:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.AnalystInsightsSecurity"
+          description: 종목 정보
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.AnalystInsightsSecurity:
+      properties:
+        cik:
+          description: SEC 중앙 색인 키
+          example: "320193"
+          type: string
+        exchange:
+          description: 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        isin:
+          description: 국제증권식별번호(ISIN)
+          example: US0378331005
+          type: string
+        name:
+          description: 기업명
+          example: Apple Inc.
+          type: string
+        symbol:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.BlockTrade:
+      properties:
+        ask:
+          description: 거래 시점의 매도 호가
+          example: "185.44"
+          type: string
+        bid:
+          description: 거래 시점의 매수 호가
+          example: "185.40"
+          type: string
+        count:
+          description: 해당 기간의 대량매매 건수
+          example: 1
+          type: integer
+        cusip:
+          description: 통일증권식별절차위원회 번호(CUSIP)
+          example: "037833100"
+          type: string
+        date:
+          description: 대량매매 일자
+          example: 2024-01-09
+          type: string
+        description:
+          description: 대량매매 설명
+          example: Large institutional trade
+          type: string
+        exchange:
+          description: 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        executing_exchange:
+          description: 거래가 체결된 거래소의 코드
+          example: Q
+          type: string
+        id:
+          description: 대량매매 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5b4
+          type: string
+        importance:
+          description: 대량매매 중요도 등급(0-5 척도)
+          example: 4
+          type: integer
+        isin:
+          description: 국제증권식별번호(ISIN)
+          example: US0378331005
+          type: string
+        name:
+          description: 기업명
+          example: Apple Inc.
+          type: string
+        price:
+          description: 대량매매의 주당 가격
+          example: "185.42"
+          type: string
+        sale_conditions:
+          description: 매매 조건 코드
+          example: "@"
+          type: string
+        size:
+          description: 대량매매 주식 수
+          example: "500000"
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        time:
+          description: 대량매매 시각(EST)
+          example: 15:45:30
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.BullsSayBearsSay:
+      properties:
+        analyst_firms_referenced:
+          description: 분석에서 참조한 애널리스트 소속 회사 수
+          example: 12
+          type: integer
+        bear_case:
+          description: 해당 주식의 약세 전망 근거
+          example: Market saturation and competitive pressures
+          type: string
+        bull_case:
+          description: 해당 주식의 강세 전망 근거
+          example: Strong product pipeline and ecosystem lock-in effect
+          type: string
+        created:
+          description: 레코드 생성 시점의 유닉스 타임스탬프
+          example: 1704819000
+          type: integer
+        exchange:
+          description: 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        id:
+          description: 강세론·약세론 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5c0
+          type: string
+        latest:
+          description: 최신 버전 여부
+          example: true
+          type: boolean
+        securities:
+          description: 종목 정보
+          items:
+            properties:
+              cik:
+                description: SEC 중앙 색인 키
+                example: "320193"
+                type: string
+              exchange:
+                description: 종목이 거래되는 증권거래소
+                example: NASDAQ
+                type: string
+              isin:
+                description: 국제증권식별번호(ISIN)
+                example: US0378331005
+                type: string
+              name:
+                description: 기업명
+                example: Apple Inc.
+                type: string
+              symbol:
+                description: 주식 티커 심볼
+                example: AAPL
+                type: string
+            type: object
+          type: array
+        ticker:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ClosingRangeAlert:
+      properties:
+        alert_date:
+          description: 알림이 발생한 날짜
+          example: 2024-01-09
+          type: string
+        alert_type:
+          description: 종가 범위 알림 유형
+          example: Upper Third Close
+          type: string
+        closing_id:
+          description: 종가 범위 알림의 고유 식별자
+          example: 4001
+          type: integer
+        closing_range_percentage:
+          description: 당일 가격 범위 내 종가의 위치를 나타내는 백분율
+          example: 85.5
+          type: number
+        day_high:
+          description: 당일 고가
+          example: 157.5
+          type: number
+        day_low:
+          description: 당일 저가
+          example: 153.25
+          type: number
+        description:
+          description: 알림 상세 설명
+          example: Stock closed in the upper third of the day's range
+          type: string
+        gap_id:
+          description: 상위 갭 ID 참조
+          example: 500
+          type: integer
+        symbol:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        title:
+          description: 알림 제목
+          example: Upper Third Close
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Company:
+      properties:
+        cik:
+          description: SEC 중앙 색인 키
+          example: "1682852"
+          type: string
+        id:
+          description: 기업의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5be
+          type: string
+        name:
+          description: 기업명
+          example: Moderna Inc.
+          type: string
+        securities:
+          description: 기업과 연관된 종목
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Security"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Conference:
+      properties:
+        access_code:
+          description: 컨퍼런스 콜 접속 코드
+          example: "123456"
+          type: string
+        confirmed:
+          description: 컨퍼런스 콜 세부 정보의 확정 여부
+          example: true
+          type: boolean
+        cusip:
+          description: 통일증권식별절차위원회 번호(CUSIP)
+          example: "037833100"
+          type: string
+        date:
+          description: 컨퍼런스 콜 날짜
+          example: 2024-01-09
+          type: string
+        exchange:
+          description: 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        id:
+          description: 컨퍼런스 콜 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5ae
+          type: string
+        importance:
+          description: 컨퍼런스 콜 중요도 등급(0-5 척도)
+          example: 4
+          type: integer
+        international_num:
+          description: 해외 접속 전화번호
+          example: 1-201-389-0918
+          type: string
+        isin:
+          description: 국제증권식별번호(ISIN)
+          example: US0378331005
+          type: string
+        name:
+          description: 기업명
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 컨퍼런스 콜 관련 추가 참고 사항
+          example: Q1 2024 Earnings Conference Call
+          type: string
+        period:
+          description: 분기, Q1,Q2,Q3,Q4
+          example: Q1
+          type: string
+        period_year:
+          description: 실제 콜 진행 연도
+          example: 2025
+          type: integer
+        phone_num:
+          description: 컨퍼런스 콜 접속 전화번호
+          example: 1-877-407-0890
+          type: string
+        reservation_num:
+          description: 컨퍼런스 콜 예약 번호
+          example: "13744123"
+          type: string
+        start_time:
+          description: 컨퍼런스 콜 시작 시각
+          example: 16:30:00
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        time:
+          description: 컨퍼런스 콜 시각(EST)
+          example: 16:30:00
+          type: string
+        updated:
+          description: 마지막 업데이트 시각의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+        webcast_url:
+          description: 웹캐스트 스트림 URL
+          example: https://event.webcasts.com/example
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ConsensusRating:
+      properties:
+        aggregate_ratings:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.AggregateRating"
+          description: 범주별 투자의견 집계 건수
+        aggregate_type:
+          description: 집계 기간(30D, 90D, 1Y)
+          example: 90D
+          type: string
+        consensus_price_target:
+          description: 컨센서스(평균) 목표 주가
+          example: 195.5
+          type: number
+        consensus_rating:
+          description: 종합 투자의견(적극 매수, 매수, 보유, 매도, 적극 매도)
+          example: Buy
+          type: string
+        consensus_rating_val:
+          description: 컨센서스 투자의견의 수치(1-5 척도)
+          example: 4.2
+          type: number
+        high_price_target:
+          description: 애널리스트 목표 주가 중 최댓값
+          example: 225
+          type: number
+        low_price_target:
+          description: 애널리스트 목표 주가 중 최솟값
+          example: 150
+          type: number
+        total_analyst_count:
+          description: 투자의견을 제시한 애널리스트 총수
+          example: 19
+          type: integer
+        unique_analyst_count:
+          description: 애널리스트 수(중복 제외)
+          example: 15
+          type: integer
+        updated_at:
+          description: 컨센서스의 마지막 업데이트 시각을 나타내는 타임스탬프
+          example: 2024-01-09T16:00:00Z
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.DayAlert:
+      properties:
+        alert_date:
+          type: string
+        alert_type:
+          type: string
+        day:
+          type: integer
+        day_alert_id:
+          type: integer
+        description:
+          type: string
+        gap_id:
+          type: integer
+        price:
+          type: number
+        price_type:
+          type: string
+        title:
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Dividend:
+      properties:
+        confirmed:
+          description: 배당 확정 여부
+          example: true
+          type: boolean
+        currency:
+          description: 배당 금액의 통화 코드
+          example: USD
+          type: string
+        cusip:
+          description: 통일증권식별절차위원회(CUSIP) 번호
+          example: "037833100"
+          type: string
+        date:
+          description: 배당 발표일
+          example: 2024-01-09
+          type: string
+        dividend:
+          description: 주당 배당금
+          example: "0.25"
+          type: string
+        dividend_prior:
+          description: 이전 주당 배당금
+          example: "0.24"
+          type: string
+        dividend_type:
+          description: 배당 유형(현금, 주식, 특별)
+          example: Cash
+          type: string
+        dividend_yield:
+          description: 백분율로 표시한 배당수익률
+          example: "0.55"
+          type: string
+        end_regular_dividend:
+          description: 정기 배당 종료 여부
+          example: false
+          type: boolean
+        ex_dividend_date:
+          description: 배당락일
+          example: 2024-01-12
+          type: string
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        frequency:
+          description: 연간 배당 지급 횟수
+          example: 4
+          type: integer
+        id:
+          description: 배당 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5a7
+          type: string
+        importance:
+          description: 배당의 중요도 등급(0-5 척도)
+          example: 3
+          type: integer
+        isin:
+          description: 국제증권식별번호
+          example: US0378331005
+          type: string
+        name:
+          description: 기업명
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 배당 관련 추가 참고 사항
+          example: Regular quarterly dividend
+          type: string
+        payable_date:
+          description: 배당금 지급 예정일
+          example: 2024-02-15
+          type: string
+        period:
+          description: 배당 기간(Q1, Q2, Q3, Q4)
+          example: Q1
+          type: string
+        record_date:
+          description: 배당 권리 확정을 위한 기준일
+          example: 2024-01-15
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        updated:
+          description: 마지막 업데이트 시각의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+        year:
+          description: 배당 연도
+          example: 2024
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Drug:
+      properties:
+        generic:
+          description: 제네릭 의약품 여부(알 수 없으면 null)
+          example: false
+          type: boolean
+        id:
+          description: 의약품의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5bf
+          type: string
+        indication_symptom:
+          description: 의약품의 적응증 또는 치료 대상 증상
+          example:
+            - '["COVID-19"]'
+          items:
+            type: string
+          type: array
+        name:
+          description: 의약품명(상품명 또는 일반명)
+          example: Spikevax
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Earning:
+      properties:
+        currency:
+          description: 재무 수치의 통화 코드
+          example: USD
+          type: string
+        cusip:
+          description: 통일증권식별절차위원회(CUSIP) 번호
+          example: "037833100"
+          type: string
+        date:
+          description: 실적 발표일
+          example: 2024-01-09
+          type: string
+        date_confirmed:
+          description: 실적 발표일 확정 여부(1=확정, 0=잠정)
+          example: 1
+          type: integer
+        eps:
+          description: 발표된 실제 주당순이익(EPS)
+          example: "2.18"
+          type: string
+        eps_est:
+          description: 예상 주당순이익(EPS)(애널리스트 컨센서스)
+          example: "2.10"
+          type: string
+        eps_prior:
+          description: 이전 기간 주당순이익(EPS)
+          example: "1.88"
+          type: string
+        eps_surprise:
+          description: 실제 주당순이익(EPS)과 예상치의 차이
+          example: "0.08"
+          type: string
+        eps_surprise_percent:
+          description: 예상치 대비 주당순이익(EPS) 서프라이즈 비율
+          example: "3.81"
+          type: string
+        eps_type:
+          description: 주당순이익(EPS) 산정 기준(GAAP, Non-GAAP)
+          example: GAAP
+          type: string
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        id:
+          description: 실적 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5a3
+          type: string
+        importance:
+          description: 실적 이벤트의 중요도 등급(0-5 척도)
+          example: 5
+          type: integer
+        isin:
+          description: 국제증권식별번호
+          example: US0378331005
+          type: string
+        name:
+          description: 기업명
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 실적 관련 추가 참고 사항 또는 해설
+          example: Beat on EPS and revenue
+          type: string
+        period:
+          description: 보고 기간(Q1, Q2, Q3, Q4)
+          example: Q1
+          type: string
+        period_year:
+          description: 보고 대상 연도
+          example: 2024
+          type: integer
+        revenue:
+          description: 발표된 실제 매출액
+          example: "89537000000"
+          type: string
+        revenue_est:
+          description: 예상 매출액(애널리스트 컨센서스)
+          example: "88500000000"
+          type: string
+        revenue_prior:
+          description: 이전 기간 매출액
+          example: "81800000000"
+          type: string
+        revenue_surprise:
+          description: 실제 매출액과 예상 매출액의 차이
+          example: "1037000000"
+          type: string
+        revenue_surprise_percent:
+          description: 예상치 대비 매출액 서프라이즈 비율
+          example: "1.17"
+          type: string
+        revenue_type:
+          description: 매출액 산정 기준(GAAP, Non-GAAP)
+          example: GAAP
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        time:
+          description: 실적 발표 시각(bmo=장 시작 전, amc=장 마감 후)
+          example: amc
+          type: string
+        updated:
+          description: 마지막 업데이트 시각의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Economic:
+      properties:
+        actual:
+          description: 실제 발표 수치
+          example: "216000"
+          type: string
+        actual_t:
+          description: 천/백만 단위 약어로 표시한 실제 수치
+          example: 216K
+          type: string
+        confirmed:
+          description: 이벤트 세부 정보 확정 여부
+          example: true
+          type: boolean
+        consensus:
+          description: 컨센서스 전망치
+          example: "170000"
+          type: string
+        consensus_t:
+          description: 천/백만 단위 약어로 표시한 컨센서스 수치
+          example: 170K
+          type: string
+        country:
+          description: 경제 데이터의 대상 국가
+          example: United States
+          type: string
+        date:
+          description: 경제 이벤트 날짜
+          example: 2024-01-09
+          type: string
+        description:
+          description: 경제 지표 설명
+          example: The change in the number of employed people
+          type: string
+        event_category:
+          description: 경제 이벤트 범주
+          example: Employment
+          type: string
+        event_name:
+          description: 경제 이벤트 이름
+          example: Nonfarm Payrolls
+          type: string
+        event_period:
+          description: 데이터 보고 대상 기간
+          example: December
+          type: string
+        id:
+          description: 경제 이벤트 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5af
+          type: string
+        importance:
+          description: 경제 이벤트의 중요도 등급(0-5 척도)
+          example: 5
+          type: integer
+        notes:
+          description: 경제 이벤트 관련 추가 참고 사항
+          example: Nonfarm payrolls beat expectations
+          type: string
+        period_year:
+          description: 보고 대상 연도
+          example: 2023
+          type: integer
+        prior:
+          description: 이전 기간 수치
+          example: "199000"
+          type: string
+        prior_t:
+          description: 천/백만 단위 약어로 표시한 이전 수치
+          example: 199K
+          type: string
+        time:
+          description: 경제 이벤트 발표 시각(EST)
+          example: 08:30:00
+          type: string
+        updated:
+          description: 마지막 업데이트 시각의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.EmaCrossover:
+      properties:
+        crossover_date:
+          description: 교차 발생일
+          example: 2024-01-12
+          type: string
+        crossover_id:
+          description: EMA 교차 이벤트의 고유 식별자
+          example: 6001
+          type: integer
+        crossover_price:
+          description: 교차 발생 시 가격
+          example: 154.75
+          type: number
+        crossover_type:
+          description: "EMA 교차 유형(예: EMA8, EMA21, EMA50)"
+          example: EMA21
+          type: string
+        days_from_gap:
+          description: 갭 발생 후 경과 일수
+          example: "3"
+          type: string
+        description:
+          description: 교차에 대한 상세 설명
+          example: Price crossed above EMA21
+          type: string
+        gap_id:
+          description: 상위 갭 ID 참조
+          example: 500
+          type: integer
+        title:
+          description: 교차 이벤트 제목
+          example: EMA21 Crossover
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ErxGaps:
+      properties:
+        closing_range_alerts:
+          description: 종가 범위 알림 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.ClosingRangeAlert"
+          type: array
+        day:
+          description: 갭 발생 후 경과 일수
+          example: 5
+          type: integer
+        day_alerts:
+          description: 일자별 알림 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.DayAlert"
+          type: array
+        day1_valid:
+          description: 1일 차 기준의 유효 여부
+          example: true
+          type: boolean
+        earnings_surprise:
+          description: 실적 서프라이즈 비율
+          example: 0.15
+          type: number
+        ema_crossovers:
+          description: EMA 교차 이벤트 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.EmaCrossover"
+          type: array
+        ema_status:
+          description: 현재 EMA 교차 상태
+          example: Above EMA21
+          type: string
+        ema_status_updated:
+          description: EMA 상태의 마지막 업데이트 타임스탬프
+          example: 2024-01-09T10:30:00Z
+          type: string
+        fibonacci_alerts:
+          description: 피보나치 레벨 알림 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.FibonacciAlert"
+          type: array
+        fibonacci_status:
+          description: 현재 피보나치 되돌림 상태
+          example: Above 50%
+          type: string
+        fibonacci_status_updated:
+          description: 피보나치 상태의 마지막 업데이트 타임스탬프
+          example: 2024-01-09T10:30:00Z
+          type: string
+        first_13min_close:
+          description: 장 시작 후 첫 13분 구간의 종가
+          example: 155.75
+          type: number
+        gap_date:
+          description: 갭 발생일
+          example: 2024-01-09
+          type: string
+        gap_day_high:
+          description: 갭 발생일의 최고가
+          example: 157.5
+          type: number
+        gap_day_low:
+          description: 갭 발생일의 최저가
+          example: 153.25
+          type: number
+        gap_percentage:
+          description: 전일 종가 대비 갭 비율
+          example: 3.75
+          type: number
+        hvc_price:
+          description: 대량 거래 종가
+          example: 156
+          type: number
+        hvc_undercut:
+          description: HVC 하향 이탈 가격 수준
+          example: 155.5
+          type: number
+        id:
+          description: 갭의 고유 식별자
+          example: 64a1b2c3d4e5f6789012345
+          type: string
+        market_session_alerts:
+          description: 거래 세션 알림 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.MarketSessionAlert"
+          type: array
+        milestone_measurements:
+          description: 주요 시점별 측정값 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.MilestoneMeasurement"
+          type: array
+        monster_gap:
+          description: 몬스터 갭(>10%) 여부
+          example: true
+          type: boolean
+        monster_power_earning_gap:
+          description: 몬스터 파워 실적 갭 여부
+          example: false
+          type: boolean
+        next_ms_date:
+          description: 다음 주요 시점의 날짜
+          example: 2024-01-19
+          type: string
+        next_ms_day:
+          description: 다음 주요 시점의 경과 일수
+          example: 10
+          type: integer
+        oel_gap:
+          description: 실적 발표 후 시초가 매수 갭 여부
+          example: true
+          type: boolean
+        open:
+          description: 갭 발생일의 시가
+          example: 154.5
+          type: number
+        power_earning_gap:
+          description: 강력한 실적 발표에 따른 갭인지 여부
+          example: true
+          type: boolean
+        previous_close:
+          description: 전일 종가
+          example: 150.25
+          type: number
+        price:
+          description: 현재가
+          example: 156.25
+          type: number
+        price_alerts:
+          description: 가격 수준별 알림 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.PriceAlert"
+          type: array
+        status:
+          description: 갭의 활성 상태
+          example: true
+          type: boolean
+        symbol:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        triggered_date:
+          description: 갭이 발생한 날짜
+          example: 2024-01-09
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704758400
+          type: integer
+        volume:
+          description: 갭 발생일 거래량
+          example: 12500000
+          type: integer
+        volume_50d:
+          description: 50일 평균 거래량
+          example: 8500000
+          type: integer
+        volume_alerts:
+          description: 거래량 기반 알림 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.VolumeAlert"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Events:
+      properties:
+        date_end:
+          description: 이벤트 종료일
+          example: 2024-01-11
+          type: string
+        date_start:
+          description: 이벤트 시작일
+          example: 2024-01-09
+          type: string
+        event_name:
+          description: 이벤트 이름
+          example: CES 2024
+          type: string
+        event_type:
+          description: 이벤트 유형(Conference, Trade Show, Webinar, Presentation)
+          example: Conference
+          type: string
+        id:
+          description: 이벤트 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5bc
+          type: string
+        importance:
+          description: 이벤트 중요도 등급(0-5 척도)
+          example: 3
+          type: integer
+        international_number:
+          description: 이벤트 국제 전화번호
+          example: +1-212-555-0100
+          type: string
+        location:
+          description: 이벤트 개최 장소
+          example: Las Vegas Convention Center
+          type: string
+        phone_number:
+          description: 이벤트 전화번호
+          example: 1-800-555-0100
+          type: string
+        securities:
+          description: 이 이벤트와 관련된 종목 목록
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Securities"
+          type: array
+        source_link:
+          description: 이벤트 출처 또는 상세 정보 URL
+          example: https://www.example.com/event-details
+          type: string
+        start_time:
+          description: 이벤트 시작 시간
+          example: 09:00:00
+          type: string
+        tags:
+          description: 이벤트 태그 또는 범주
+          example:
+            - '["Technology"'
+            - '"Innovation"]'
+          items:
+            type: string
+          type: array
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+        webcast_link:
+          description: 웹캐스트 또는 온라인 이벤트 URL
+          example: https://webcast.example.com/event123
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.FDA:
+      properties:
+        commentary:
+          description: 추가 논평 또는 분석
+          example: Approval was expected based on positive Phase 3 results
+          type: string
+        companies:
+          description: FDA 이벤트 관련 기업
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Company"
+          type: array
+        created:
+          description: 레코드 생성 시점의 유닉스 타임스탬프
+          example: 1704819000
+          type: integer
+        date:
+          description: FDA 이벤트 날짜
+          example: 2024-01-09
+          type: string
+        drug:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.Drug"
+          description: 의약품 정보
+        event_type:
+          description: FDA 이벤트 유형(PDUFA, AdComm, Approval, Rejection)
+          example: PDUFA
+          type: string
+        id:
+          description: FDA 이벤트 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5bd
+          type: string
+        nic_number:
+          description: 신약 허가 신청(NDA) 또는 생물학적 제제 허가 신청(BLA) 번호
+          example: "022527"
+          type: string
+        notes:
+          description: 추가 참고 사항
+          example: Breakthrough therapy designation
+          type: string
+        outcome:
+          description: 상세 결과 정보
+          example: FDA approved the drug for treatment of condition X
+          type: string
+        outcome_brief:
+          description: 간략한 결과 설명
+          example: Approved
+          type: string
+        source_link:
+          description: 출처 정보 URL
+          example: https://www.fda.gov/drugs/news-events
+          type: string
+        source_type:
+          description: 정보 출처(FDA, Company, News)
+          example: FDA
+          type: string
+        status:
+          description: FDA 이벤트 상태(Pending, Approved, Rejected)
+          example: Pending
+          type: string
+        target_date:
+          description: FDA 심사 목표일(PDUFA 날짜)
+          example: 2024-03-15
+          type: string
+        time:
+          description: FDA 이벤트 시간(EST)
+          example: 00:00:00
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.FibonacciAlert:
+      properties:
+        alert_date:
+          description: 알림이 발생한 날짜
+          example: 2024-01-09
+          type: string
+        alert_type:
+          description: 피보나치 알림 유형
+          example: Fibonacci Retracement
+          type: string
+        description:
+          description: 알림에 대한 상세 설명
+          example: Price reached 50% Fibonacci retracement level
+          type: string
+        fib_id:
+          description: 피보나치 알림의 고유 식별자
+          example: 2001
+          type: integer
+        fibonacci_level:
+          description: "피보나치 되돌림 수준(예: 23.6%, 38.2%, 50%, 61.8%)"
+          example: 50%
+          type: string
+        gap_id:
+          description: 상위 갭 ID 참조
+          example: 500
+          type: integer
+        level_price:
+          description: 피보나치 수준에 해당하는 가격
+          example: 153.5
+          type: number
+        open:
+          description: 시가
+          example: 154.5
+          type: number
+        prev_close:
+          description: 직전 종가
+          example: 150.25
+          type: number
+        symbol:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        title:
+          description: 알림 제목
+          example: 50% Fibonacci Retracement
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.GovernmentTradeJSON:
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/api.SwaggerGovtTrade"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Guidance:
+      properties:
+        confirmed:
+          type: boolean
+        currency:
+          description: 재무 수치의 통화 코드
+          example: USD
+          type: string
+        cusip:
+          description: 통일증권식별절차위원회(CUSIP) 번호
+          example: "037833100"
+          type: string
+        date:
+          description: 실적 전망 발표일
+          example: 2024-01-09
+          type: string
+        eps_guidance_est:
+          description: 주당순이익(EPS) 실적 전망 추정치
+          example: "1.55"
+          type: string
+        eps_guidance_max:
+          description: 주당순이익(EPS) 실적 전망 범위의 상한
+          example: "1.60"
+          type: string
+        eps_guidance_min:
+          description: 주당순이익(EPS) 실적 전망 범위의 하한
+          example: "1.50"
+          type: string
+        eps_guidance_prior_max:
+          description: 이전 주당순이익(EPS) 실적 전망의 상한
+          example: "1.45"
+          type: string
+        eps_guidance_prior_min:
+          description: 이전 주당순이익(EPS) 실적 전망의 하한
+          example: "1.35"
+          type: string
+        eps_type:
+          description: 주당순이익(EPS) 유형(GAAP, Adj, FFO)
+          example: GAAP
+          type: string
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        id:
+          description: 실적 전망 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5b1
+          type: string
+        importance:
+          description: 실적 전망 중요도 등급(0-5 척도)
+          example: 4
+          type: integer
+        is_primary:
+          description: 기본 실적 전망인지 여부
+          example: "true"
+          type: string
+        name:
+          description: 기업명
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 실적 전망에 대한 추가 참고 사항
+          example: Raised guidance above analyst expectations
+          type: string
+        period:
+          description: 실적 전망 기간(Q1, Q2, Q3, Q4, FY)
+          example: Q2
+          type: string
+        period_year:
+          description: 실적 전망 대상 연도
+          example: 2024
+          type: integer
+        prelim:
+          description: 예비 실적 전망인지 여부
+          example: "false"
+          type: string
+        revenue_guidance_est:
+          description: 매출 실적 전망 추정치
+          example: "93000000000"
+          type: string
+        revenue_guidance_max:
+          description: 매출 실적 전망 범위의 상한
+          example: "95000000000"
+          type: string
+        revenue_guidance_min:
+          description: 매출 실적 전망 범위의 하한
+          example: "91000000000"
+          type: string
+        revenue_guidance_prior_max:
+          description: 이전 매출 실적 전망의 상한
+          example: "89000000000"
+          type: string
+        revenue_guidance_prior_min:
+          description: 이전 매출 실적 전망의 하한
+          example: "87000000000"
+          type: string
+        revenue_type:
+          description: 매출 유형(GAAP, Adj, FFO)
+          example: GAAP
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        time:
+          description: 실적 전망 발표 시간(EST)
+          example: 16:05:00
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.HaltResume:
+      properties:
+        count:
+          description: 해당 종목의 거래 정지/재개 횟수
+          example: 1
+          type: integer
+        cusip:
+          description: 통일증권식별절차위원회(CUSIP) 번호
+          example: 88160R101
+          type: string
+        date:
+          description: 거래 정지 또는 재개 날짜
+          example: 2024-01-09
+          type: string
+        description:
+          description: 거래 정지/재개 사유 설명
+          example: Trading halted due to news pending
+          type: string
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        halt_type:
+          description: 거래 정지 유형(News Pending, Volatility, Regulatory, Resume)
+          example: News Pending
+          type: string
+        id:
+          description: 거래 정지/재개 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5b3
+          type: string
+        importance:
+          description: 거래 정지/재개 중요도 등급(0-5 척도)
+          example: 4
+          type: integer
+        isin:
+          description: 국제증권식별번호
+          example: US88160R1014
+          type: string
+        name:
+          description: 기업명
+          example: Tesla Inc.
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: TSLA
+          type: string
+        time:
+          description: 거래 정지 또는 재개 시간(EST)
+          example: 14:25:00
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.IPO:
+      properties:
+        currency:
+          description: 가격의 통화 코드
+          example: USD
+          type: string
+        cusip:
+          description: 통일증권식별절차위원회(CUSIP) 번호
+          example: "038744101"
+          type: string
+        date:
+          description: IPO 예정일 또는 실제 IPO 날짜
+          example: 2024-01-09
+          type: string
+        deal_status:
+          description: IPO 진행 상태(Filed, Priced, Withdrawn, Postponed)
+          example: Priced
+          type: string
+        description:
+          description: 사업 설명
+          example: Online marketplace for lodging and tourism experiences
+          type: string
+        exchange:
+          description: IPO 상장 예정 증권거래소
+          example: NASDAQ
+          type: string
+        id:
+          description: IPO 레코드의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5a9
+          type: string
+        initial_filing_date:
+          description: 최초 SEC 신고서 제출일
+          example: 2023-11-15
+          type: string
+        insider_lockup_date:
+          description: 내부자 의무보유 기간 만료일
+          example: 2024-07-07
+          type: string
+        insider_lockup_days:
+          description: 내부자 의무보유 기간(일수)
+          example: 180
+          type: integer
+        ipo_type:
+          description: IPO 유형(IPO, SPAC, Direct Listing)
+          example: IPO
+          type: string
+        last_yr_income:
+          description: 직전 회계연도 순이익
+          example: -674000000
+          type: integer
+        last_yr_income_year:
+          description: 최근 이익 데이터의 연도
+          example: 2023
+          type: integer
+        last_yr_revenue:
+          description: 직전 회계연도 매출
+          example: 4805000000
+          type: integer
+        last_yr_revenue_year:
+          description: 최근 매출 데이터의 연도
+          example: 2023
+          type: integer
+        lead_underwriters:
+          description: IPO 대표 주관사
+          example:
+            - '[{"name":"Morgan Stanley"}]'
+          items:
+            type: string
+          type: array
+        market_cap_at_offer:
+          description: 공모가 기준 시가총액
+          example: 47000000000
+          type: integer
+        name:
+          description: 기업명
+          example: Airbnb Inc.
+          type: string
+        notes:
+          description: IPO에 대한 추가 참고 사항
+          example: Strong first day trading
+          type: string
+        offering_shares:
+          description: 총 공모 주식 수
+          example: 51500000
+          type: integer
+        offering_shares_ord_adr:
+          description: 공모 보통주 또는 ADR 수
+          example: 51500000
+          type: integer
+        offering_value:
+          description: 공모 주식 총액
+          example: 3500000000
+          type: integer
+        open_date_verified:
+          description: 거래 개시일의 검증 여부
+          example: true
+          type: boolean
+        ord_shares_out_after_offer:
+          description: 공모 후 보통주 발행 주식 수
+          example: 615000000
+          type: integer
+        other_underwriters:
+          description: 기타 IPO 인수사
+          example:
+            - '[{"name":"Goldman Sachs"}]'
+          items:
+            type: string
+          type: array
+        price_max:
+          description: IPO 공모가 범위의 상한
+          example: "50.00"
+          type: string
+        price_min:
+          description: IPO 공모가 범위의 하한
+          example: "44.00"
+          type: string
+        price_open:
+          description: 시초가
+          example: "146.00"
+          type: string
+        price_public_offering:
+          description: 최종 공모가
+          example: "68.00"
+          type: string
+        pricing_date:
+          description: IPO 공모가 결정일
+          example: 2024-01-08
+          type: string
+        pricing_date_verified:
+          description: 공모가 결정일의 검증 여부
+          example: true
+          type: boolean
+        sec_accession_number:
+          description: SEC 접수 번호
+          example: 0001559720-20-000079
+          type: string
+        sec_filing_url:
+          description: SEC 제출 서류 URL
+          example: https://www.sec.gov/cgi-bin/browse-edgar
+          type: string
+        shares_outstanding:
+          description: 총 발행 주식 수
+          example: 615000000
+          type: integer
+        sic:
+          description: 표준산업분류 코드
+          example: 7389
+          type: integer
+        spac_converted_to_target:
+          description: SPAC의 인수 대상 기업 전환 여부
+          example: false
+          type: boolean
+        state_location:
+          description: 법인 설립 주
+          example: Delaware
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: ABNB
+          type: string
+        time:
+          description: IPO 거래 개시 시각(EST)
+          example: 09:30:00
+          type: string
+        underwriter_quiet_expiration_date:
+          description: 인수 주관사의 의무 침묵 기간 만료일
+          example: 2024-02-03
+          type: string
+        underwriter_quiet_expiration_days:
+          description: 인수 주관사의 의무 침묵 기간 만료까지 남은 일수
+          example: 25
+          type: integer
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.InsiderTransaction:
+      properties:
+        accession_number:
+          description: 공시의 SEC 접수 번호
+          example: 0001127602-24-000123
+          type: string
+        company_cik:
+          description: SEC가 부여한 중앙 색인 키(CIK)
+          example: "0000320193"
+          type: string
+        company_name:
+          description: 기업명
+          example: Apple Inc.
+          type: string
+        company_symbol:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        filing_date:
+          description: Form 4를 SEC에 제출한 날짜
+          example: 2024-01-09T00:00:00Z
+          type: string
+        footnotes:
+          description: 추가 설명을 제공하는 각주 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.SECFootnotes"
+          type: array
+        form_type:
+          description: SEC 서식 유형(내부자 거래의 경우 일반적으로 Form 4)
+          example: "4"
+          type: string
+        html_url:
+          description: SEC 공시의 HTML 버전 URL
+          example: https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000320193
+          type: string
+        id:
+          description: 내부자 거래의 고유 식별자
+          example: 64a1b2c3d4e5f6789012345
+          type: string
+        is_10b5:
+          description: 10b5-1 거래 계획에 따른 거래인지 여부
+          example: true
+          type: boolean
+        owner:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.Owner"
+          description: 거래를 수행하는 내부자 정보
+        remaining_shares:
+          description: 거래 후 잔여 주식 수
+          example: "125000"
+          type: string
+        remaining_underlying_shares:
+          description: 거래 후 잔여 기초 주식 수
+          example: "50000"
+          type: string
+        traded_percentage:
+          description: 총 보유량 대비 거래 비율
+          example: "15.5"
+          type: string
+        transactions:
+          description: 이 공시에 포함된 개별 거래 배열
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Transaction"
+          type: array
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704758400
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.InsiderTransactionFilingDoc:
+      properties:
+        data:
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.InsiderTransaction"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.MarketSessionAlert:
+      properties:
+        description:
+          description: 알림 상세 설명
+          example: Price broke above first 15-minute high
+          type: string
+        first_5min_close:
+          description: 최초 5분 종가
+          example: 155.25
+          type: number
+        first_5min_high:
+          description: 최초 5분 최고가
+          example: 155.5
+          type: number
+        first_15min_close:
+          description: 최초 15분 종가
+          example: 155.75
+          type: number
+        first_15min_high:
+          description: 최초 15분 최고가
+          example: 156
+          type: number
+        gap_id:
+          description: 상위 갭 ID 참조
+          example: 500
+          type: integer
+        session_date:
+          description: 거래 세션 날짜
+          example: 2024-01-09
+          type: string
+        session_high:
+          description: 거래 세션 최고가
+          example: 157.5
+          type: number
+        session_id:
+          description: 거래 세션 알림의 고유 식별자
+          example: 5001
+          type: integer
+        session_type:
+          description: 거래 세션 유형(정규장, 장전, 장후)
+          example: Regular
+          type: string
+        session_volume:
+          description: 거래 세션 총거래량
+          example: 12500000
+          type: integer
+        symbol:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        title:
+          description: 알림 제목
+          example: First 15 Min Breakout
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.MilestoneMeasurement:
+      properties:
+        above_hvc_pct:
+          description: HVC 가격 대비 초과 비율
+          example: 1.6
+          type: number
+        above_milestone_avg_pct:
+          description: 마일스톤 평균 대비 초과 비율
+          example: 0.79
+          type: number
+        alert_type:
+          description: 마일스톤 알림 유형
+          example: Milestone Day 10
+          type: string
+        close_price:
+          description: 마일스톤 당일 종가
+          example: 158.5
+          type: number
+        description:
+          description: 마일스톤 상세 설명
+          example: Stock held above HVC on Day 10
+          type: string
+        gap_id:
+          description: 상위 갭 ID 참조
+          example: 500
+          type: integer
+        milestone_avg:
+          description: 마일스톤 기간의 평균 가격
+          example: 157.25
+          type: number
+        milestone_date:
+          description: 마일스톤 날짜
+          example: 2024-01-19
+          type: string
+        milestone_day:
+          description: "마일스톤 경과 일수(예: 10일 차, 20일 차)"
+          example: 10
+          type: integer
+        milestone_id:
+          description: 마일스톤 측정의 고유 식별자
+          example: 7001
+          type: integer
+        price_type:
+          description: 사용된 가격 유형(종가, 고가, 저가)
+          example: Close
+          type: string
+        title:
+          description: 마일스톤 제목
+          example: Day 10 Milestone
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Offering:
+      properties:
+        currency:
+          description: 공모 금액의 통화 코드
+          example: USD
+          type: string
+        cusip:
+          description: 통일증권식별절차위원회 번호(CUSIP)
+          example: 88160R101
+          type: string
+        date:
+          description: 공모 날짜
+          example: 2024-01-09
+          type: string
+        dollar_shares:
+          description: 공모 주식의 총금액(달러)
+          example: "5000000000"
+          type: string
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        id:
+          description: 공모 기록의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5ab
+          type: string
+        importance:
+          description: 공모 중요도 등급(0-5 척도)
+          example: 4
+          type: integer
+        name:
+          description: 기업명
+          example: Tesla Inc.
+          type: string
+        notes:
+          description: 공모에 대한 추가 참고 사항
+          example: Common stock offering
+          type: string
+        number_shares:
+          description: 공모 주식 수
+          example: 20592018
+          type: integer
+        offering_type:
+          description: 공모 유형(추가 공모, 구주 매출, 상장기업 사모투자, 주주배정)
+          example: Follow-on
+          type: string
+        price:
+          description: 주당 공모가
+          example: "242.84"
+          type: string
+        proceeds:
+          description: 공모 예상 조달 금액
+          example: "5000000000"
+          type: string
+        shelf:
+          description: 일괄신고 방식 공모 여부
+          example: false
+          type: boolean
+        ticker:
+          description: 주식 티커 심볼
+          example: TSLA
+          type: string
+        time:
+          description: 공모 시각(EST)
+          example: 09:30:00
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+        url:
+          description: 공모 상세 정보 URL
+          example: https://www.benzinga.com/offering/123456
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.OptionActivity:
+      properties:
+        aggressor_ind:
+          description: 거래 주도 주체 지표(1=매수자, 2=매도자)
+          example: "1"
+          type: string
+        ask:
+          description: 매도 호가
+          example: "4.35"
+          type: string
+        bid:
+          description: 매수 호가
+          example: "4.25"
+          type: string
+        cost_basis:
+          description: 거래의 총 취득 원가
+          example: "2156000"
+          type: string
+        date:
+          description: 옵션 거래 활동 날짜
+          example: 2024-01-09
+          type: string
+        date_expiration:
+          description: 옵션 만기일
+          example: 2024-01-19
+          type: string
+        description:
+          description: 거래 활동에 대한 간략한 설명
+          example: Trade
+          type: string
+        description_extended:
+          description: 추가 세부 정보를 포함한 상세 설명
+          example: Sweep | Bullish | Above Ask
+          type: string
+        exchange:
+          description: 기초 종목이 거래되는 거래소
+          example: NASDAQ
+          type: string
+        execution_estimate:
+          description: 매수·매도 호가 스프레드 내 추정 체결 위치
+          example: Above Ask
+          type: string
+        id:
+          description: 옵션 거래 활동 기록의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5ad
+          type: string
+        midpoint:
+          description: 매수 호가와 매도 호가의 중간값
+          example: "4.30"
+          type: string
+        open_interest:
+          description: 해당 옵션의 미결제약정 수
+          example: "1523"
+          type: string
+        option_activity_type:
+          description: 옵션 거래 활동 유형(스윕, 블록, 대규모, 특이 거래)
+          example: Sweep
+          type: string
+        option_symbol:
+          description: OCC 옵션 심볼
+          example: AAPL240119C00195000
+          type: string
+        price:
+          description: 옵션 계약당 가격
+          example: "4.31"
+          type: string
+        put_call:
+          description: 옵션 유형(콜, 풋)
+          example: Call
+          type: string
+        sentiment:
+          description: 거래에 반영된 시장 심리(강세, 약세, 중립)
+          example: Bullish
+          type: string
+        size:
+          description: 거래된 계약 수
+          example: "500"
+          type: string
+        strike_price:
+          description: 옵션 행사가
+          example: "195.00"
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        time:
+          description: 옵션 거래 활동 시각(EST)
+          example: 14:35:22
+          type: string
+        trade_count:
+          description: 해당 거래 활동의 거래 건수
+          example: 1
+          type: integer
+        underlying_price:
+          description: 거래 시점의 기초 종목 가격
+          example: "185.92"
+          type: string
+        underlying_type:
+          description: 기초 종목 유형
+          example: Common Stock
+          type: string
+        updated:
+          description: 마지막 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+        volume:
+          description: 해당 옵션의 총거래량
+          example: "2845"
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Owner:
+      properties:
+        insider_cik:
+          description: 내부자의 중앙 색인 키(CIK)
+          example: "0001234567"
+          type: string
+        insider_name:
+          description: 내부자의 전체 이름
+          example: Tim Cook
+          type: string
+        insider_title:
+          description: 내부자의 기업 내 직함 또는 직위
+          example: Chief Executive Officer
+          type: string
+        is_director:
+          description: 내부자의 이사 여부
+          example: true
+          type: boolean
+        is_officer:
+          description: 내부자의 임원 여부
+          example: true
+          type: boolean
+        is_ten_percent_owner:
+          description: 내부자의 기업 지분 10% 이상 보유 여부
+          example: false
+          type: boolean
+        raw_signature:
+          description: SEC 공시의 서명 원문 텍스트
+          example: /s/ Tim Cook
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.PriceAlert:
+      properties:
+        description:
+          description: 알림 상세 설명
+          example: Price moved above High Volume Close level
+          type: string
+        direction:
+          description: 가격 변동 방향(기준 가격 위 또는 아래)
+          example: Above
+          type: string
+        gap_id:
+          description: 상위 갭 ID 참조
+          example: 500
+          type: integer
+        level_name:
+          description: "가격 수준 명칭(예: HVC, 갭 고가, 갭 저가)"
+          example: HVC
+          type: string
+        level_price:
+          description: 알림 기준 가격
+          example: 156
+          type: number
+        price:
+          description: 알림 발생 시점의 현재가
+          example: 156.25
+          type: number
+        price_alert_id:
+          description: 가격 알림의 고유 식별자
+          example: 3001
+          type: integer
+        title:
+          description: 알림 제목
+          example: Price Above HVC
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Rank:
+      properties:
+        rank:
+          description: 애널리스트 순위
+          example: 15
+          type: integer
+        total:
+          description: 순위에 포함된 애널리스트 총수
+          example: 500
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Rating:
+      properties:
+        action_company:
+          description: 투자의견을 발표한 애널리스트 소속사명
+          example: Goldman Sachs
+          type: string
+        action_pt:
+          description: 목표 주가에 대한 조치(유지, 상향, 하향, 발표, 철회)
+          example: Raises
+          type: string
+        adjusted_pt_current:
+          description: 주식 분할을 반영한 현재 목표 주가
+          example: "200.00"
+          type: string
+        adjusted_pt_prior:
+          description: 주식 분할을 반영한 이전 목표 주가
+          example: "185.00"
+          type: string
+        analyst:
+          description: 애널리스트 소속사명
+          example: Goldman Sachs
+          type: string
+        analyst_id:
+          description: 애널리스트의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5a6
+          type: string
+        analyst_name:
+          description: 애널리스트의 전체 이름
+          example: John Smith
+          type: string
+        currency:
+          description: 목표 주가의 통화 코드
+          example: USD
+          type: string
+        cusip:
+          description: 통일증권식별절차위원회 번호(CUSIP)
+          example: "037833100"
+          type: string
+        date:
+          description: 애널리스트 투자의견 발표일
+          example: 2024-01-09
+          type: string
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        firm_id:
+          description: 애널리스트 소속사의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5a5
+          type: string
+        id:
+          description: 투자의견 기록의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5a4
+          type: string
+        importance:
+          description: 애널리스트 투자의견의 중요도 등급(0-5 척도)
+          example: 3
+          type: integer
+        isin:
+          description: 국제증권식별번호
+          example: US0378331005
+          type: string
+        name:
+          description: 기업명
+          example: Apple Inc.
+          type: string
+        notes:
+          description: 투자의견에 대한 추가 참고 사항 또는 논평
+          example: Upgraded due to strong quarterly performance
+          type: string
+        pt_current:
+          description: 현재 목표 주가
+          example: "200.00"
+          type: string
+        pt_prior:
+          description: 이전 목표 주가
+          example: "185.00"
+          type: string
+        rating_current:
+          description: 현재 애널리스트 투자의견(적극 매수, 매수, 보유, 매도, 적극 매도)
+          example: Buy
+          type: string
+        rating_prior:
+          description: 이전 애널리스트 투자의견
+          example: Neutral
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        time:
+          description: 투자의견 발표 시각(EST)
+          example: 09:30:00
+          type: string
+        updated:
+          description: 최종 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+        url:
+          description: 투자의견 기사 전문 URL
+          example: https://www.benzinga.com/ratings/123456
+          type: string
+        url_calendar:
+          description: 캘린더 항목 URL
+          example: https://www.benzinga.com/calendar/ratings/123456
+          type: string
+        url_news:
+          description: 관련 뉴스 기사 URL
+          example: https://www.benzinga.com/news/123456
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsAccuracy:
+      properties:
+        1m_average_return:
+          description: 1개월 평균 수익률(%)
+          example: "3.5"
+          type: string
+        1m_gain_count:
+          description: 1개월간 수익을 낸 투자의견 수
+          example: 52
+          type: integer
+        1m_loss_count:
+          description: 1개월간 손실을 낸 투자의견 수
+          example: 28
+          type: integer
+        1m_smart_score:
+          description: 1개월 성과 기준 스마트 점수
+          example: "82.5"
+          type: string
+        1m_stdev:
+          description: 1개월 수익률 표준편차
+          example: "2.5"
+          type: string
+        1m_success_rate:
+          description: 1개월 성공률(%)
+          example: "65.0"
+          type: string
+        1y_average_return:
+          description: 1년 평균 수익률(%)
+          example: "18.5"
+          type: string
+        1y_gain_count:
+          description: 1년간 수익을 낸 투자의견 수
+          example: 57
+          type: integer
+        1y_loss_count:
+          description: 1년간 손실을 낸 투자의견 수
+          example: 23
+          type: integer
+        1y_smart_score:
+          description: 1년 성과 기준 스마트 점수
+          example: "87.0"
+          type: string
+        1y_stdev:
+          description: 1년 수익률 표준편차
+          example: "9.5"
+          type: string
+        1y_success_rate:
+          description: 1년 성공률(%)
+          example: "71.5"
+          type: string
+        2y_average_return:
+          description: 2년 평균 수익률(%)
+          example: "22.5"
+          type: string
+        2y_gain_count:
+          description: 2년간 수익을 낸 투자의견 수
+          example: 55
+          type: integer
+        2y_loss_count:
+          description: 2년간 손실을 낸 투자의견 수
+          example: 25
+          type: integer
+        2y_smart_score:
+          description: 2년 성과 기준 스마트 점수
+          example: "85.5"
+          type: string
+        2y_stdev:
+          description: 2년 수익률 표준편차
+          example: "11.5"
+          type: string
+        2y_success_rate:
+          description: 2년 성공률(%)
+          example: "69.0"
+          type: string
+        3m_average_return:
+          description: 3개월 평균 수익률(%)
+          example: "7.5"
+          type: string
+        3m_gain_count:
+          description: 3개월간 수익을 낸 투자의견 수
+          example: 54
+          type: integer
+        3m_loss_count:
+          description: 3개월간 손실을 낸 투자의견 수
+          example: 26
+          type: integer
+        3m_smart_score:
+          description: 3개월 성과 기준 스마트 점수
+          example: "84.0"
+          type: string
+        3m_stdev:
+          description: 3개월 수익률 표준편차
+          example: "4.5"
+          type: string
+        3m_success_rate:
+          description: 3개월 성공률(%)
+          example: "67.5"
+          type: string
+        3y_average_return:
+          description: 3년 평균 수익률(%)
+          example: "25.5"
+          type: string
+        3y_gain_count:
+          description: 3년간 수익을 낸 투자의견 수
+          example: 53
+          type: integer
+        3y_loss_count:
+          description: 3년간 손실을 낸 투자의견 수
+          example: 27
+          type: integer
+        3y_smart_score:
+          description: 3년 성과 기준 스마트 점수
+          example: "84.0"
+          type: string
+        3y_stdev:
+          description: 3년 수익률 표준편차
+          example: "13.5"
+          type: string
+        3y_success_rate:
+          description: 3년 성공률(%)
+          example: "68.5"
+          type: string
+        9m_average_return:
+          description: 9개월 평균 수익률(%)
+          example: "15.5"
+          type: string
+        9m_gain_count:
+          description: 9개월간 수익을 낸 투자의견 수
+          example: 56
+          type: integer
+        9m_loss_count:
+          description: 9개월간 손실을 낸 투자의견 수
+          example: 24
+          type: integer
+        9m_smart_score:
+          description: 9개월 성과 기준 스마트 점수
+          example: "86.5"
+          type: string
+        9m_stdev:
+          description: 9개월 수익률 표준편차
+          example: "7.5"
+          type: string
+        9m_success_rate:
+          description: 9개월 성공률(%)
+          example: "70.0"
+          type: string
+        overall_average_return:
+          description: 전체 투자의견의 평균 수익률(%)
+          example: "12.5"
+          type: string
+        overall_avg_return_percentile:
+          description: 다른 애널리스트 대비 평균 수익률 백분위 순위
+          example: "72.3"
+          type: string
+        overall_gain_count:
+          description: 수익을 낸 투자의견 총수
+          example: 168
+          type: integer
+        overall_loss_count:
+          description: 손실을 낸 투자의견 총수
+          example: 77
+          type: integer
+        overall_stdev:
+          description: 전체 수익률 표준편차
+          example: "8.5"
+          type: string
+        overall_success_rate:
+          description: 전체 투자의견의 성공률(%)
+          example: "68.5"
+          type: string
+        smart_score:
+          description: 애널리스트의 종합 스마트 점수
+          example: "85.5"
+          type: string
+        total_ratings:
+          description: 애널리스트가 제시한 투자의견 총수
+          example: 245
+          type: integer
+        total_ratings_percentile:
+          description: 투자의견 총수 기준 백분위 순위
+          example: "85.0"
+          type: string
+        updated:
+          description: 최종 업데이트 시점의 유닉스 타임스탬프
+          example: 1704758400
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsAnalyst:
+      properties:
+        firm_id:
+          description: 애널리스트 소속사의 고유 식별자
+          example: FIRM-123456
+          type: string
+        firm_name:
+          description: 애널리스트 소속사명
+          example: Goldman Sachs
+          type: string
+        id:
+          description: 애널리스트의 고유 식별자
+          example: 64a1b2c3d4e5f6789012345
+          type: string
+        name_first:
+          description: 애널리스트의 이름
+          example: John
+          type: string
+        name_full:
+          description: 애널리스트의 성명
+          example: John Smith
+          type: string
+        name_last:
+          description: 애널리스트의 성
+          example: Smith
+          type: string
+        rank:
+          description: 기간별 애널리스트 순위
+          properties:
+            1m_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 1개월 스마트 점수 기준 애널리스트 순위
+            1y_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 1년 스마트 점수 기준 애널리스트 순위
+            2y_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 2년 스마트 점수 기준 애널리스트 순위
+            3m_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 3개월 스마트 점수 기준 애널리스트 순위
+            3y_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 3년 스마트 점수 기준 애널리스트 순위
+            9m_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 9개월 스마트 점수 기준 애널리스트 순위
+            overall_smart_score_rank:
+              allOf:
+                - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                    r-api.Rank"
+              description: 스마트 점수 기준 애널리스트 종합 순위
+          type: object
+        ratings_accuracy:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+                r-api.RatingsAccuracy"
+          description: 애널리스트 투자의견의 정확도 세부 지표
+        updated:
+          description: 최종 업데이트 시점의 유닉스 타임스탬프
+          example: 1704758400
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsFirm:
+      properties:
+        currency:
+          description: 회사의 주 사용 통화
+          example: USD
+          type: string
+        homepage:
+          description: 투자의견 제공사 홈페이지 URL
+          example: https://www.goldmansachs.com
+          type: string
+        id:
+          description: 투자의견 제공사의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5ba
+          type: string
+        name:
+          description: 투자의견 제공사명
+          example: Goldman Sachs
+          type: string
+        updated:
+          description: 최종 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Removed:
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        updated:
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RemovedJSON:
+      properties:
+        removed:
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calenda\
+              r-api.Removed"
+          type: array
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.SECFootnotes:
+      properties:
+        id:
+          description: 각주 식별자
+          example: F1
+          type: string
+        text:
+          description: 추가 설명을 제공하는 각주 텍스트
+          example: Shares were sold pursuant to a Rule 10b5-1 trading plan
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Securities:
+      properties:
+        country:
+          description: 국가 코드
+          example: US
+          type: string
+        cusip:
+          description: 통일증권식별절차위원회 번호
+          example: "037833100"
+          type: string
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        isin:
+          description: 국제증권식별번호
+          example: US0378331005
+          type: string
+        symbol:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Security:
+      properties:
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        symbol:
+          description: 주식 티커 심볼
+          example: MRNA
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Split:
+      properties:
+        cusip:
+          description: 통일증권식별절차위원회 번호
+          example: 88160R101
+          type: string
+        date_announced:
+          description: 주식 분할 발표일
+          example: 2024-01-09
+          type: string
+        date_distribution:
+          description: 분할 주식 지급 예정일
+          example: 2024-02-15
+          type: string
+        date_ex:
+          description: 분할 조정 가격으로 주식 거래가 시작되는 분할락일
+          example: 2024-02-14
+          type: string
+        date_recorded:
+          description: 주식 분할 대상 주주 확정 기준일
+          example: 2024-02-10
+          type: string
+        exchange:
+          description: 해당 종목이 거래되는 증권거래소
+          example: NASDAQ
+          type: string
+        id:
+          description: 주식 분할 기록의 고유 식별자
+          example: 60a7f5e8e4b0f5a3c8e9f5a8
+          type: string
+        importance:
+          description: 주식 분할의 중요도 등급(0-5 척도)
+          example: 4
+          type: integer
+        name:
+          description: 기업명
+          example: Tesla Inc.
+          type: string
+        notes:
+          description: 주식 분할 관련 추가 참고 사항
+          example: Forward stock split
+          type: string
+        optionable:
+          description: 해당 종목의 옵션 존재 여부(1=예, 0=아니요)
+          example: true
+          type: boolean
+        ratio:
+          description: "분할 비율(예: 3-1은 기존 주식 1주당 신주 3주를 의미)"
+          example: 3-1
+          type: string
+        split_type:
+          description: 분할 유형(Split, Reverse Split)
+          example: Split
+          type: string
+        ticker:
+          description: 주식 티커 심볼
+          example: TSLA
+          type: string
+        updated:
+          description: 최종 업데이트 시점의 유닉스 타임스탬프
+          example: 1704819600
+          type: integer
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Transaction:
+      properties:
+        acquired_or_disposed:
+          description: 종목의 취득(A) 또는 처분(D) 여부
+          example: D
+          type: string
+        conversion_exercise_price_derivative:
+          description: 파생 종목의 전환 가격 또는 행사 가격
+          example: "150.25"
+          type: string
+        date_deemed_execution:
+          description: 거래가 체결된 것으로 간주되는 날짜
+          example: 2024-01-09T00:00:00Z
+          type: string
+        date_exercisable:
+          description: 파생 종목의 권리 행사 개시일
+          example: 2024-01-09T00:00:00Z
+          type: string
+        date_expiration:
+          description: 파생 종목의 만기일
+          example: 2025-01-09T00:00:00Z
+          type: string
+        date_transaction:
+          description: 거래 발생일
+          example: 2024-01-09T00:00:00Z
+          type: string
+        is_derivative:
+          description: 거래에 파생 종목이 포함되는지 여부
+          example: false
+          type: boolean
+        ownership:
+          description: 소유 유형(Direct 또는 Indirect)
+          example: Direct
+          type: string
+        post_transaction_quantity:
+          description: 거래 후 보유 종목 수량
+          example: "250000"
+          type: string
+        price_per_share:
+          description: 주당 거래 가격
+          example: "150.25"
+          type: string
+        remaining_underlying_shares:
+          description: 거래 후 잔여 기초 주식 수
+          example: "50000"
+          type: string
+        security_title:
+          description: 거래 종목명
+          example: Common Stock
+          type: string
+        shares:
+          description: 거래 주식 수
+          example: "10000"
+          type: string
+        transaction_code:
+          description: "SEC 거래 코드(예: P=매입, S=매각, M=권리 행사)"
+          example: S
+          type: string
+        transaction_id:
+          description: 거래의 고유 식별자
+          example: TXN-20240109-001
+          type: string
+        underlying_security_title:
+          description: 기초 종목명
+          example: Common Stock
+          type: string
+        underlying_shares:
+          description: 파생 종목의 기초 주식 수
+          example: "10000"
+          type: string
+        voluntarily_reported:
+          description: 거래의 자발적 신고 여부
+          example: false
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.VolumeAlert:
+      properties:
+        alert_date:
+          description: 알림 발생일
+          example: 2024-01-09
+          type: string
+        alert_id:
+          description: 거래량 알림의 고유 식별자
+          example: 1001
+          type: integer
+        alert_type:
+          description: 거래량 알림 유형
+          example: High Volume
+          type: string
+        average_volume_50d:
+          description: 50일 평균 거래량
+          example: 8500000
+          type: integer
+        description:
+          description: 알림 상세 설명
+          example: Volume exceeded 1.5x the 50-day average
+          type: string
+        gap_id:
+          description: 상위 갭 ID 참조
+          example: 500
+          type: integer
+        symbol:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        title:
+          description: 알림 제목
+          example: Volume Spike Alert
+          type: string
+        volume:
+          description: 실제 거래량
+          example: 15000000
+          type: integer
+        volume_ratio:
+          description: 50일 평균 거래량 대비 현재 거래량 비율
+          example: 1.76
+          type: number
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD

@@ -1,0 +1,424 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: この REST API は、ロゴ検索およびロゴの詳細取得用のエンドポイントを提供します。
+  termsOfService: http://swagger.io/terms/
+  title: Logo API
+  version: 2.1.0
+paths:
+  /api/v2.1/logos/sync:
+    get:
+      description: ロゴの一括同期。page/pagesize を使用してロゴデータセット全体を走査します（必要に応じて updated_since
+        で絞り込み可能）。識別子ごとの検索ではありません。特定の証券のロゴを取得するには、GET /api/v2/logos/search
+        を使用してください。
+      operationId: logo-bulk-sync
+      parameters:
+        - description: "v2.1 の exchange ロゴ (search_keys_type=exchange) にのみ適用されます:
+            絞り込みに使用する exchange MIC コードのカンマ区切りリスト。"
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: v2.1 の exchange ロゴを同期するには、exchange に設定します (search_keys
+            でフィルタリング)。デフォルトの証券ロゴの一括同期を行う場合は省略します。
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+        - description: "返却するロゴフィールドをカンマ区切りのリストで指定します。最大 12 個まで指定可能です。利用可能なフィールド:
+            logo_light, logo_dark, logo_vector_light, logo_vector_dark,
+            mark_light, mark_dark, mark_vector_light, mark_vector_dark,
+            mark_composite_light, mark_composite_dark,
+            mark_vector_composite_light, mark_vector_composite_dark, colors"
+          in: query
+          name: fields
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+        - description: ページング用のページ番号です。一括同期処理では pagesize と組み合わせて使用します。
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: "1ページあたりの結果数。デフォルト値: 100。最大値: 1000"
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: Unixタイムスタンプ（UTC）。このタイムスタンプより後に更新されたロゴのみを返します。
+          in: query
+          name: updated_since
+          schema:
+            type: string
+        - description: true の場合、有効な CIK を持つ証券が少なくとも1つ紐づいているロゴのみが返されます (CIK
+            は数字のみで、すべてがゼロではないもの; N/A などのプレースホルダーは欠損値として扱われます)。CIK
+            をキーとしてデータを取り込むクライアント向けです。exchange ロゴには証券が紐づいていないため、この設定は無視されます。
+          in: query
+          name: require_cik
+          schema:
+            type: boolean
+        - description: "画像サイズを幅x高さ形式（例: 300x300）で指定します。画像は縮小のみで、拡大はされません。デフォルト値: 300x300"
+          in: query
+          name: scale
+          schema:
+            type: string
+        - description: "合成画像の角丸半径（パーセンテージ指定）。指定可能な範囲は 0-50 で、50 を指定すると円形になります。デフォルト値: 0"
+          in: query
+          name: composite_radius
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: data フィールドに BulkSyncResponse オブジェクトの配列を含む成功時のレスポンス
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSyncResponse"
+        "400":
+          description: 不正なリクエスト - パラメータが無効か不足しています
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "404":
+          description: 見つかりません - 条件に一致するロゴは見つかりませんでした
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "500":
+          description: サーバー内部エラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+      security:
+        - ApiKeyAuth: []
+      summary: ロゴ一括同期
+      tags:
+        - logos
+  /api/v2/logos/search:
+    get:
+      description: ロゴ検索
+      operationId: get-search-logos
+      parameters:
+        - description: カンマ区切りの証券識別子のリストです。識別子は最大 100 個まで指定できます。識別子の種別は search_keys_type
+            パラメータに依存します。
+          in: query
+          name: search_keys
+          required: true
+          schema:
+            type: string
+        - description: 検索する識別子の種別。サポートされる種別は symbol（デフォルト）、cik、cusip、isin、company_id です。
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+        - description: "返却するロゴフィールドのカンマ区切りリスト。最大 12 個まで指定可能です。指定可能なフィールド: logo_light,
+            logo_dark, logo_vector_light, logo_vector_dark, mark_light,
+            mark_dark, mark_vector_light, mark_vector_dark,
+            mark_composite_light, mark_composite_dark,
+            mark_vector_composite_light, mark_vector_composite_dark, colors"
+          in: query
+          name: fields
+          required: true
+          schema:
+            type: string
+        - description: true で、かつロゴが存在しない場合、企業名とブランドカラーに基づく合成画像を生成します
+          in: query
+          name: composite_auto
+          schema:
+            type: boolean
+        - description: "合成画像の角丸（% 単位）。値の範囲は 0～50 で、50 に設定すると円形になります。デフォルト値: 0"
+          in: query
+          name: composite_radius
+          schema:
+            type: integer
+        - description: "画像の寸法を WIDTHxHEIGHT 形式で指定します（例:
+            300x300）。画像は縮小のみ行われ、拡大は行われません。デフォルト値: 300x300"
+          in: query
+          name: scale
+          schema:
+            type: string
+        - description: スケーリングされた画像の最大幅の制約（ピクセル単位）
+          in: query
+          name: max_width
+          schema:
+            type: string
+        - description: true の場合、flutter_svg ライブラリとの互換性を保つために、SVG の URL にクエリパラメータ
+            flutter_compatible=true を追加します。
+          in: query
+          name: flutter_compatible
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: data フィールドに LogoClientResponse オブジェクトの配列を含む成功したレスポンス
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSearchResponse"
+        "400":
+          description: 不正なリクエスト - パラメーターが無効または不足しています
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "404":
+          description: 見つかりません - 指定された検索キーに一致するロゴは見つかりませんでした
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "500":
+          description: 内部サーバーエラー
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+      security:
+        - ApiKeyAuth: []
+      summary: ロゴ検索
+      tags:
+        - logos
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    bzhttp.Error:
+      properties:
+        code:
+          $ref: "#/components/schemas/bzhttp.ErrorCode"
+        id:
+          type: string
+        value:
+          type: string
+      type: object
+    bzhttp.ErrorCode:
+      enum:
+        - unsupported_message_type
+        - database_query_error
+        - json_unmarshaling_error
+        - no_data_found
+        - no_matching_endpoint
+        - bad_request
+        - db_error
+        - internal_server_error
+        - auth_failed
+        - forbidden
+        - failed_dependency
+        - service_unavailable
+        - upstream_api_error
+      type: string
+      x-enum-varnames:
+        - ErrorUnsupportedMessageType
+        - ErrorDBQueryError
+        - ErrorJSONUnmarshaling
+        - ErrorNoDataFound
+        - ErrorNoMatchingEndpoint
+        - ErrorBadRequest
+        - ErrorDBError
+        - ErrorInternalServerError
+        - ErrorAuthFailed
+        - ErrorForbidden
+        - ErrorFailedDependency
+        - ErrorServiceUnavailable
+        - ErrorUpstreamAPIError
+    bzhttp.Resp:
+      properties:
+        data:
+          additionalProperties: true
+          type: object
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.BulkSyncResponse:
+      properties:
+        colors:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                i.LogoColors"
+          description: ライトテーマとダークテーマのブランドカラー
+        created:
+          description: ロゴの作成日時を示すタイムスタンプ
+          example: 2024-01-09T10:00:00Z
+          type: string
+        exchange_mic_code:
+          description: exchange の市場識別コード (v2.1 のみ)
+          example: XNAS
+          type: string
+        exchange_name:
+          description: exchange の正式名称 (v2.1 のみ)
+          example: NASDAQ Stock Market
+          type: string
+        fields:
+          additionalProperties:
+            type: string
+          description: リクエストされたロゴフィールドの種類を、認証トークン付き CDN URL に対応付けるマップ
+          type: object
+        id:
+          description: ロゴの一意の識別子
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        securities:
+          description: このロゴに関連付けられた証券の一覧
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.Security"
+          type: array
+        updated:
+          description: ロゴの最終更新日時を示すタイムスタンプ
+          example: 2024-01-09T15:30:00Z
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoClientResponse:
+      properties:
+        colors:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                i.LogoColors"
+          description: ライトテーマとダークテーマのブランドカラー
+        created_at:
+          description: ロゴの作成日時を示すタイムスタンプ
+          example: 2024-01-09T10:00:00Z
+          type: string
+        files:
+          additionalProperties:
+            type: string
+          description: ロゴファイルの種類を、認証トークン付き CDN URL に対応付けるマップ
+          type: object
+        id:
+          description: ロゴの一意の識別子
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        search_key:
+          description: このロゴの取得に使用した検索キー（ティッカーシンボル、CIK、CUSIP、または ISIN（国際証券識別番号））
+          example: AAPL
+          type: string
+        securities:
+          description: このロゴに関連付けられた証券の一覧
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.Security"
+          type: array
+        updated_at:
+          description: ロゴの最終更新日時を示すタイムスタンプ
+          example: 2024-01-09T15:30:00Z
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSearchResponse:
+      properties:
+        data:
+          description: 指定された検索キーに一致するロゴ
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.LogoClientResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSyncResponse:
+      properties:
+        data:
+          description: 一括同期の現在のページに含まれるロゴ
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.BulkSyncResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoColors:
+      properties:
+        background_dark:
+          description: ダークテーマの背景色を表す16進カラーコード
+          example: "#000000"
+          type: string
+        background_light:
+          description: ライトテーマの背景色を表す16進カラーコード
+          example: "#FFFFFF"
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.Security:
+      properties:
+        cik:
+          description: CIK（SEC 識別子）
+          example: "320193"
+          type: string
+        company_id:
+          description: 上場証券の発行体の Benzinga 企業 ID（BZC...）
+          example: BZC0000009117
+          type: string
+        country:
+          description: ISO の2文字国コード
+          example: US
+          type: string
+        cusip:
+          description: CUSIP 識別子（9文字の英数字コード）
+          example: "037833100"
+          type: string
+        exchange:
+          description: 証券が取引される exchange のコード
+          example: NASDAQ
+          type: string
+        exchange_name:
+          description: exchange の正式名称
+          example: NASDAQ Stock Market
+          type: string
+        figi:
+          description: 金融商品グローバル識別子
+          example: BBG000B9XRY4
+          type: string
+        figi_share_class:
+          description: 株式クラスの金融商品グローバル識別子
+          example: BBG001S5N8V8
+          type: string
+        isin:
+          description: ISIN（国際証券識別番号）
+          example: US0378331005
+          type: string
+        mic_code:
+          description: 市場識別コード（ISO 10383）
+          example: XNAS
+          type: string
+        name:
+          description: 企業の正式名称
+          example: Apple Inc
+          type: string
+        name_short:
+          description: 企業の略称
+          example: Apple
+          type: string
+        security_type:
+          description: "証券の種類（例: 普通株式、優先株式、ETF）"
+          example: Common Stock
+          type: string
+        symbol:
+          description: 株式のティッカーシンボル
+          example: AAPL
+          type: string
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD

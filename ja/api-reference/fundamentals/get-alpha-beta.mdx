@@ -4,79 +4,75 @@ openapi: /ja/openapi/data-api-proxy.spec.yml GET /api/v2.1/fundamentals/alphaBet
 ---
 
 <ResponseExample>
-```json レスポンス (200 OK)
-{
-  "result": [
-    {
-      "company": {
-        "primarySymbol": "AAPL",
-        "primaryExchange": "NAS",
-        "cik": "320193",
-        "isin": "CA03785Y1007",
-        "cusip": "03785Y100",
-        "standardName": "Apple",
-        "countryId": "USA",
-        "isReit": false,
-        "industryTemplateCode": "N",
-        "businessCountryId": "USA",
-        "isLimitedPartnership": false,
-        "yearofEstablishment": 1977,
-        "isLimitedLiabilityCompany": false
-      },
-      "alphaBeta": [
-        {
-          "id": {
-            "shareClassId": "0P000000GY",
-            "asOf": "2019-07-31",
-            "period": "60M"
-          },
-          "alpha": 0.007715,
-          "beta": 1.249643,
-          "nonDivAlpha": -0.24129,
-          "nonDivBeta": 1.247545
-        }
-      ],
-      "symbol": "AAPL",
-      "idType": "SYMBOL",
-      "id": "AAPL"
-    }
+  ```json レスポンス (200 OK)
+  {
+    "result": [
+      {
+        "company": {
+          "primarySymbol": "AAPL",
+          "primaryExchange": "NAS",
+          "cik": "320193",
+          "isin": "US0378331005",
+          "cusip": "037833100",
+          "standardName": "Apple",
+          "countryId": "USA",
+          "isReit": false,
+          "industryTemplateCode": "N",
+          "businessCountryId": "USA",
+          "isLimitedPartnership": false,
+          "yearofEstablishment": 1977,
+          "isLimitedLiabilityCompany": false
+        },
+        "alphaBeta": [
+          {
+            "id": {
+              "shareClassId": "0P000000GY",
+              "asOf": "2019-07-31",
+              "period": "60M"
+            },
+            "alpha": 0.007715,
+            "beta": 1.249643,
+            "nonDivAlpha": -0.24129,
+            "nonDivBeta": 1.247545
+          }
+        ],
+        "symbol": "AAPL",
+        "idType": "SYMBOL",
+        "id": "AAPL"
+      }
+    ]
+  }
+  ```
+
+  ```json レスポンス (400 Bad Request)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "7dcgpyefu7pF6csad8j4xJ",
+        "code": "bad_request",
+        "value": "param validation failed: Key: 'fundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
+      }
+    ]
+  }
+  ```
+
+  ```json レスポンス (401 Unauthorized)
+  {
+    "ok": false,
+    "errors": [
+      {
+        "id": "7LrVhRDmbMDnkFGG7vaKJD",
+        "code": "auth_failed",
+        "value": "authentication failed"
+      }
+    ]
+  }
+  ```
+
+  ```json レスポンス (500 Internal Server Error)
+  [
+    "Received unexpected response 500 from external service"
   ]
-}
-```
-```json レスポンス (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "認証トークンが無効であるか、指定されていません"
-    }
-  ]
-}
-```
-```json レスポンス (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "指定されたパラメータに対するデータが見つかりませんでした"
-    }
-  ]
-}
-```
-```json レスポンス (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "リクエストの処理中に予期しないエラーが発生しました"
-    }
-  ]
-}
-```
+  ```
 </ResponseExample>

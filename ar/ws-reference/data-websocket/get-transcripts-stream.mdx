@@ -4,15 +4,11 @@ description: "نصوص مكالمات الأرباح في الوقت الفعل�
 asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 ---
 
-<div id="overview">
-  ## نظرة عامة
-</div>
+## نظرة عامة {#overview}
 
 اشترك في نصوص مكالمات الأرباح في الوقت الفعلي وتلقَّ تحديثات جملةً بجملة أثناء نطقها خلال مكالمات الأرباح المباشرة. هذا مثالي لبناء واجهات عرض للنصوص وأدوات تحليل تعمل في الوقت الفعلي.
 
-<div id="key-features">
-  ### الميزات الرئيسية
-</div>
+### الميزات الرئيسية {#key-features}
 
 - **تفريغ مباشر**: احصل على تحديثات للجمل في الوقت الفعلي أثناء حديث المتحدثين في مكالمات الأرباح
 - **توقيت على مستوى الكلمة**: تتضمّن كل جملة طوابع زمنية لكل كلمة بالإضافة إلى درجات ثقة
@@ -21,9 +17,7 @@ asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 - **اشتراك مرن**: اشترك في رموز تداول محدّدة أو في جميع النصوص باستخدام `*`
 - **اختبار تجريبي**: اختبر عملية التكامل لديك باستخدام بيانات وهمية عندما لا تكون هناك مكالمات مباشرة نشطة
 
-<div id="use-cases">
-  ### حالات الاستخدام
-</div>
+### حالات الاستخدام {#use-cases}
 
 - بناء عارِضات آنية لنصوص مكالمات الأرباح
 - إنشاء أدوات للترجمة النصية الحية وتحسين إمكانية الوصول
@@ -32,38 +26,28 @@ asyncapi: "/asyncapi/transcripts-stream.yml transcripts"
 - إطلاق تنبيهات عند ورود كلمات مفتاحية أو موضوعات محددة أثناء المكالمات الحية
 - أرشفة النصوص الكاملة مع بيانات توقيت دقيقة
 
-<div id="quick-start">
-  ## البدء السريع
-</div>
+## البدء السريع {#quick-start}
 
 استخدم أداة اختبار ويب سوكيت التفاعلية أعلاه للاتصال بالبث واختباره في الوقت الفعلي.
 
-<div id="connection-url">
-  ### عنوان URL للاتصال
-</div>
+### عنوان URL للاتصال {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### معاملات الاستعلام
-</div>
+### معاملات الاستعلام {#query-parameters}
 
 | المعامل | إلزامي | الوصف |
 |-----------|----------|-------------|
 | `token` | نعم | رمز الوصول الخاص بك إلى واجهة برمجة التطبيقات WebSocket الخاصة بـ Benzinga |
 
-<div id="subscription-commands">
-  ## أوامر الاشتراك
-</div>
+## أوامر الاشتراك {#subscription-commands}
 
 أرسل أوامر JSON للتحكم في اشتراكاتك:
 
-<div id="subscribe-to-a-ticker">
-  ### الاشتراك في رمز التداول
-</div>
+### الاشتراك في رمز التداول {#subscribe-to-a-ticker}
 
 ```json
 {
@@ -73,9 +57,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="subscribe-to-all-transcripts">
-  ### الاشتراك في جميع التفريغات
-</div>
+### الاشتراك في جميع التفريغات {#subscribe-to-all-transcripts}
 
 ```json
 {
@@ -85,9 +67,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="unsubscribe-from-a-ticker">
-  ### إلغاء الاشتراك في رمز التداول
-</div>
+### إلغاء الاشتراك في رمز التداول {#unsubscribe-from-a-ticker}
 
 ```json
 {
@@ -97,9 +77,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="list-active-transcripts">
-  ### عرض النصوص النشطة
-</div>
+### عرض النصوص النشطة {#list-active-transcripts}
 
 ```json
 {
@@ -108,9 +86,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="keep-connection-alive">
-  ### الحفاظ على الاتصال نشطًا
-</div>
+### الحفاظ على الاتصال نشطًا {#keep-connection-alive}
 
 ```json
 {
@@ -119,9 +95,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="test-with-mock-data">
-  ### الاختبار باستخدام بيانات وهمية
-</div>
+### الاختبار باستخدام بيانات وهمية {#test-with-mock-data}
 
 عندما لا تتوفر نصوص حية، استخدم وضع المحاكاة للاختبار:
 
@@ -136,9 +110,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 رموز أسهم تجريبية مدعومة: `AAPL`, `MSFT`, `TSLA`
 
 
-<div id="message-example">
-  ## مثال لرسالة
-</div>
+## مثال لرسالة {#message-example}
 
 ```json
 {
@@ -176,9 +148,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="key-fields">
-  ### الحقول الأساسية
-</div>
+### الحقول الأساسية {#key-fields}
 
 | Field | Description |
 |-------|-------------|
@@ -190,18 +160,14 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 | `words` | مصفوفة من الكلمات الفردية مع التوقيت ونسبة الثقة |
 | `start_time` / `end_time` | طوابع زمنية بصيغة ISO 8601 لتوقيت الجملة |
 
-<div id="transcript-status">
-  ### حالة النص الحرفي
-</div>
+### حالة النص الحرفي {#transcript-status}
 
 | الحالة | الوصف |
 |--------|-------|
 | `IN_PROGRESS` | النص الحرفي قيد التحديث حاليًا ويتلقى تحديثات |
 | `COMPLETE` | اكتمل النص الحرفي، ولا يُتوقع تلقي مزيد من التحديثات |
 
-<div id="word-level-data">
-  ## بيانات على مستوى الكلمة
-</div>
+## بيانات على مستوى الكلمة {#word-level-data}
 
 تتضمن كل جملة معلومات تفصيلية على مستوى كل كلمة:
 
@@ -219,9 +185,7 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 * **start/end**: الإزاحات الزمنية بالميلي ثانية من بداية الجملة
 
 
-<div id="interactive-commands">
-  ## الأوامر التفاعلية
-</div>
+## الأوامر التفاعلية {#interactive-commands}
 
 | الأمر | المعلمات | الوصف |
 |---------|-----------|-------------|
@@ -232,45 +196,33 @@ wss://api.benzinga.com/api/v1/transcripts/stream?token=YOUR_TOKEN
 | `ping` | - | إبقاء الاتصال نشطًا (يستجيب بـ `pong`) |
 | `echo` | `message` | اختبار الصدى (يستجيب برسالتك) |
 
-<div id="best-practices">
-  ## أفضل الممارسات
-</div>
+## أفضل الممارسات {#best-practices}
 
-<div id="real-time-display">
-  ### العرض اللحظي
-</div>
+### العرض اللحظي {#real-time-display}
 
 - **إدارة التخزين المؤقت (buffer)**: اعرض الجمل حسب ترتيبها التسلسلي باستخدام الحقل `sequence`
 - **تنسيق المتحدث**: نسِّق العرض بشكل مختلف بناءً على قيمة `speaker` (المديرين التنفيذيين مقابل المحللين)
 - **مؤشرات الحالة**: اعرض مؤشرات مرئية لحالتي `IN_PROGRESS` و`COMPLETE`
 
-<div id="performance">
-  ### الأداء
-</div>
+### الأداء {#performance}
 
 - **تحذير من البدل (Wildcard)**: استخدام `ticker: "*"` يعني الاشتراك في جميع المحاضر، ما قد ينتج عنه حجم بيانات كبير
 - **اشتراكات موجهة**: اشترك فقط في رموز التداول التي تحتاجها لتقليل استهلاك عرض النطاق الترددي
 - **نبضة (Heartbeat)**: أرسل `ping` كل 30-60 ثانية للحفاظ على الاتصال
 
-<div id="data-quality">
-  ### جودة البيانات
-</div>
+### جودة البيانات {#data-quality}
 
 - **التصفية بناءً على مستوى الثقة**: فكّر في تجاهل أو تمييز الجمل ذات درجات الثقة المنخفضة
 - **دقة الكلمات**: استخدم درجة الثقة لكل كلمة لتحديد عمليات النسخ غير المؤكدة
 - **التعامل مع اللغة**: تحقق من الحقل `language` لضمان العرض الصحيح للنص
 
-<div id="testing">
-  ### الاختبار
-</div>
+### الاختبار {#testing}
 
 - **وضع المحاكاة (Mock Mode)**: استخدم `mock: true` أثناء التطوير عند عدم وجود اتصالات مباشرة فعّالة
 - **اختبار الصدى (Echo Testing)**: استخدم الإجراء `echo` للتحقق من الاتصال والتعامل مع الرسائل
 - **أمر القائمة (List Command)**: تحقّق من `list` لمعرفة ما هو متاح حاليًا
 
-<div id="example-integration">
-  ## مثال للتكامل
-</div>
+## مثال للتكامل {#example-integration}
 
 ```javascript
 const ws = new WebSocket(
@@ -304,9 +256,7 @@ setInterval(() => {
 ```
 
 
-<div id="related-documentation">
-  ## التوثيق المرتبط
-</div>
+## التوثيق المرتبط {#related-documentation}
 
 - [مقدمة ويب سوكيت](../introduction) - مفاهيم ويب سوكيت العامة وأساسيات الاتصال
 - [المصادقة](../authentication) - كيفية الحصول على رموز وصول واجهة برمجة التطبيقات API واستخدامها

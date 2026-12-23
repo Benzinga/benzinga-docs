@@ -4,15 +4,11 @@ description: "リアルタイムの決算発表および業績・財務結果。
 asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 リアルタイムの決算発表をサブスクライブし、1株当たり利益（EPS）、売上高、サプライズ要因などを含む企業業績の更新情報を即時に受信できます。
 
-<div id="key-features">
-  ### 主な機能
-</div>
+### 主な機能 {#key-features}
 
 - **リアルタイム決算**: 決算発表が行われたタイミングで即時に通知を受け取ることができます
 - **包括的なデータ**: EPS、売上高、予想値、実績値、サプライズ指標を含みます
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 - **決算期間**: Q1、Q2、Q3、Q4 および通期（FY）の結果を追跡します
 - **重要度レーティング**: 市場への重要度を 0〜5 段階のスケールで示します
 
-<div id="use-cases">
-  ### ユースケース
-</div>
+### ユースケース {#use-cases}
 
 - リアルタイムの決算カレンダーとアラートを構築する
 - 決算サプライズや予想超過／未達のパターンを追跡する
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 - 決算シーズン向けのダッシュボードを作成する
 - 決算結果に基づく売買戦略を自動化する
 
-<div id="quick-start">
-  ## クイックスタート
-</div>
+## クイックスタート {#quick-start}
 
 上部のインタラクティブなウェブソケットテスターを使って接続し、リアルタイムにストリームをテストしてください。
 
-<div id="connection-url">
-  ### 接続 URL
-</div>
+### 接続 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### クエリパラメータ
-</div>
+### クエリパラメータ {#query-parameters}
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
@@ -55,9 +43,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `tickers` | No | ティッカーシンボルのカンマ区切りリスト（例: `AAPL,MSFT`） |
 | `isins` | No | フィルタに使用する ISIN（国際証券識別番号）のカンマ区切りリスト |
 
-<div id="message-example">
-  ## メッセージの例
-</div>
+## メッセージの例 {#message-example}
 
 ```json
 {
@@ -89,9 +75,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="key-fields">
-  ### 主要フィールド
-</div>
+### 主要フィールド {#key-fields}
 
 | Field | 説明 |
 |-------|-------------|
@@ -103,9 +87,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `revenue_est` | アナリストコンセンサスによる売上高予想 |
 | `importance` | 市場における重要度（0〜5、5が最大） |
 
-<div id="message-actions">
-  ### メッセージアクション
-</div>
+### メッセージアクション {#message-actions}
 
 | アクション | 説明 |
 |--------|-------------|
@@ -113,18 +95,14 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | 決算データが更新された |
 | `deleted` / `Deleted` | 決算発表が削除された |
 
-<div id="interactive-commands">
-  ## インタラクティブコマンド
-</div>
+## インタラクティブコマンド {#interactive-commands}
 
 | Command | Description |
 |---------|-------------|
 | `ping` | 接続を維持します（`pong` で応答します） |
 | `replay` | 最大 100 件までの直近のキャッシュ済みメッセージを再送します |
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## ベストプラクティス {#best-practices}
 
 - **重複排除**: 重複処理を防ぐために `id` フィールドを使用する
 - **重要度フィルター**: 市場インパクトの大きい決算では、重要度 4〜5 を重視する

@@ -3,27 +3,21 @@ title: "Flujo de transcripciones de llamadas de resultados"
 description: "Este endpoint WebSocket permite suscribirse a transcripciones de llamadas de resultados en tiempo real."
 ---
 
-<div id="websocket-websocketv1">
-  ## WebSocket `websocket/v1`:
-</div>
+## WebSocket `websocket/v1`: {#websocket-websocketv1}
 
 ```txt
 wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 ```
 
 
-<div id="parameters">
-  ### Parámetros:
-</div>
+### Parámetros: {#parameters}
 
 | Nombre    | Ubicación |  Tipo   | Obligatorio | Descripción                                                                 |
 | :-------- | :-------: | :-----: | ----------: | --------------------------------------------------------------------------: |
 | `token`   | query     | string  |        Sí   | token de WebSocket de Benzinga (bz.production***).                          |
 | `tickers` | query     | string  |   Opcional  | Lista de símbolos bursátiles a los que deseas suscribirte, separados por comas. |
 
-<div id="stream-response">
-  ### Respuesta del stream:
-</div>
+### Respuesta del stream: {#stream-response}
 
 Cuando te suscribas al stream, recibirás actualizaciones sobre transcripciones de conferencias telefónicas en el siguiente formato:
 
@@ -51,18 +45,14 @@ Cuando te suscribas al stream, recibirás actualizaciones sobre transcripciones 
 ```
 
 
-<div id="responses">
-  #### Respuestas
-</div>
+#### Respuestas {#responses}
 
 - **200 OK**
 - **Descripción**: Éxito
 - **Tipo de contenido**: `application/json`
 - **Esquema**: [EarningsCallTranscriptsWSResp](#earningscalltranscriptswsresp)
 
-<div id="earningscalltranscriptswsresp">
-  ### EarningsCallTranscriptsWSResp
-</div>
+### EarningsCallTranscriptsWSResp {#earningscalltranscriptswsresp}
 
 | Property      | Type   | Description                                                     |
 |---------------|--------|-----------------------------------------------------------------|
@@ -72,9 +62,7 @@ Cuando te suscribas al stream, recibirás actualizaciones sobre transcripciones 
 | - type      | string | Tipo de mensaje (por ejemplo, transcript_chunk, transcription_end). |
 | - content     | object | Referencia al esquema `EarningsCallTranscripts`.               |
 
-<div id="earningscalltranscripts">
-  ### EarningsCallTranscripts
-</div>
+### EarningsCallTranscripts {#earningscalltranscripts}
 
 | Property           | Type    | Description                                                     |
 |--------------------|---------|-----------------------------------------------------------------|
@@ -89,9 +77,7 @@ Cuando te suscribas al stream, recibirás actualizaciones sobre transcripciones 
 | time            | integer | Marca de tiempo en que se crea un fragmento de transcripción (en formato float64). |
 | index            | integer | Índice del fragmento de transcripción (en formato int). |
 
-<div id="success-response">
-  ## Respuesta de éxito
-</div>
+## Respuesta de éxito {#success-response}
 
 - Éxito `101` - Conexión WebSocket establecida correctamente.
 
@@ -132,9 +118,7 @@ Cuando te suscribas al stream, recibirás actualizaciones sobre transcripciones 
     </div>
 </div>
 
-<div id="error-response">
-  ## Respuesta de error
-</div>
+## Respuesta de error {#error-response}
 
 - Unauthorized `401` - token no válido; verifica el token proporcionado.
 

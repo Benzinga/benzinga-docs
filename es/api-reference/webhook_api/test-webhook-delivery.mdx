@@ -3,29 +3,21 @@ title: "Probar la entrega del webhook"
 openapi: /es/openapi/webhook_api.spec.yml GET /api/v1/webhook/test
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Use este endpoint para activar el envío de un webhook de prueba a su endpoint configurado. Esto le permite verificar que su integración de webhook funciona correctamente antes de recibir datos de producción en tiempo real.
 
-<div id="testing-your-integration">
-  ## Prueba de tu integración
-</div>
+## Prueba de tu integración {#testing-your-integration}
 
 Cuando invoques este endpoint, Benzinga enviará una carga útil de webhook de prueba a la URL `destination` que configuraste. Esta entrega de prueba utiliza el mismo formato y la misma lógica de reintentos que las entregas de webhooks en producción.
 
-<div id="what-to-expect">
-  ### Qué esperar
-</div>
+### Qué esperar {#what-to-expect}
 
 1. **Respuesta inmediata**: La API devuelve un código de estado `200` si la entrega de prueba se activó correctamente.
 2. **Carga útil de prueba**: Tu endpoint de webhook recibe una carga útil de prueba en el mismo formato que los datos de producción.
 3. **Encabezados de entrega**: La entrega de prueba incluye el encabezado `X-BZ-Delivery`, al igual que las entregas de producción.
 
-<div id="verify-your-integration">
-  ### Verifica tu integración
-</div>
+### Verifica tu integración {#verify-your-integration}
 
 Usa este endpoint para confirmar:
 
@@ -35,9 +27,7 @@ Usa este endpoint para confirmar:
 - Que tu endpoint responde dentro del límite de tiempo de 30 segundos
 - Que tu lógica de idempotencia maneja correctamente el encabezado `X-BZ-Delivery` y el campo `id` del payload
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Mejores prácticas {#best-practices}
 
 - Prueba primero con endpoints de webhook que no sean de producción
 - Verifica que tu endpoint responda con códigos de estado `200` o `204`
@@ -45,13 +35,9 @@ Usa este endpoint para confirmar:
 - Comprueba que tu lógica de deduplicación funcione con el ID de entrega de prueba
 - Prueba escenarios de error devolviendo temporalmente códigos de estado de error
 
-<div id="troubleshooting">
-  ## Resolución de problemas
-</div>
+## Resolución de problemas {#troubleshooting}
 
-<div id="424-delivery-error">
-  ### 424 Error de entrega
-</div>
+### 424 Error de entrega {#424-delivery-error}
 
 Si recibes un código de estado `424`, el sistema no pudo entregar el payload de prueba a tu endpoint de destino. Causas comunes:
 
@@ -60,9 +46,7 @@ Si recibes un código de estado `424`, el sistema no pudo entregar el payload de
 - Problemas de conectividad de red
 - Errores de certificado SSL/TLS en el endpoint de destino
 
-<div id="400-invalid-request">
-  ### 400 Solicitud no válida
-</div>
+### 400 Solicitud no válida {#400-invalid-request}
 
 Verifica que todos los parámetros obligatorios se proporcionen y tengan el formato correcto:
 

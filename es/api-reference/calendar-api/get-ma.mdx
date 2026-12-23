@@ -4,69 +4,45 @@ openapi: /es/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/ma
 ---
 
 <ResponseExample>
-```json Respuesta (200 OK)
-{
-  "ma": [
-    {
-      "acquirer_cusip": "233377407",
-      "acquirer_exchange": "NASDAQ",
-      "acquirer_isin": "US2333774071",
-      "acquirer_name": "DXP Enterprises",
-      "acquirer_ticker": "DXPE",
-      "currency": "USD",
-      "date": "2026-01-05",
-      "date_completed": "2026-01-05",
-      "date_expected": "",
-      "deal_payment_type": "",
-      "deal_size": "",
-      "deal_status": "Completed",
-      "deal_terms_extra": "No se revelan los términos de la transacción.",
-      "deal_type": "Acquisition",
-      "id": "695bc1b183cac20001bec44e",
-      "importance": 2,
-      "notes": "",
-      "target_exchange": "",
-      "target_name": "PREMIERflow, LLC",
-      "target_ticker": "",
-      "updated": 1767621689
-    }
-  ]
-}
-```
-```json Respuesta (401 No autorizado)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Token de autenticación no válido o faltante"
-    }
-  ]
-}
-```
-```json Respuesta (404 No encontrado)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "No se encontraron datos para los parámetros especificados"
-    }
-  ]
-}
-```
-```json Respuesta (500 Error interno del servidor)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "Se produjo un error inesperado al procesar la solicitud"
-    }
-  ]
-}
-```
+  ```json Respuesta (200 OK)
+  {
+    "ma": [
+      {
+        "acquirer_cusip": "233377407",
+        "acquirer_exchange": "NASDAQ",
+        "acquirer_isin": "US2333774071",
+        "acquirer_name": "DXP Enterprises",
+        "acquirer_ticker": "DXPE",
+        "currency": "USD",
+        "date": "2026-01-05",
+        "date_completed": "2026-01-05",
+        "date_expected": "",
+        "deal_payment_type": "",
+        "deal_size": "",
+        "deal_status": "Completed",
+        "deal_terms_extra": "No se revelan los términos de la transacción.",
+        "deal_type": "Acquisition",
+        "id": "695bc1b183cac20001bec44e",
+        "importance": 2,
+        "notes": "",
+        "target_exchange": "",
+        "target_name": "PREMIERflow, LLC",
+        "target_ticker": "",
+        "updated": 1767621689
+      }
+    ]
+  }
+  ```
+
+  ```text Respuesta (400 Solicitud incorrecta)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json Respuesta (401 No autorizado)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json Respuesta (200 OK, sin resultados)
+  []
+  ```
 </ResponseExample>

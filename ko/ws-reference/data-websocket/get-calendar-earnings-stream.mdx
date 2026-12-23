@@ -4,15 +4,11 @@ description: "실시간 실적 발표 및 재무 결과."
 asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 ---
 
-<div id="overview">
-  ## 개요
-</div>
+## 개요 {#overview}
 
 실시간 실적 발표를 구독하고 주당순이익(EPS), 매출, 어닝 서프라이즈를 포함한 기업 재무 실적에 대한 업데이트를 즉시 받아보세요.
 
-<div id="key-features">
-  ### 주요 기능
-</div>
+### 주요 기능 {#key-features}
 
 - **실시간 실적**: 실적 발표가 이뤄질 때마다 즉시 알림을 받습니다
 - **포괄적인 데이터**: 주당순이익(EPS), 매출, 컨센서스 추정치, 실제 실적, 어닝 서프라이즈 지표를 포함합니다
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 - **실적 기간**: Q1, Q2, Q3, Q4 및 연간(FY) 실적을 추적합니다
 - **중요도 등급**: 시장 중요도를 나타내는 0~5점 척도
 
-<div id="use-cases">
-  ### 사용 사례
-</div>
+### 사용 사례 {#use-cases}
 
 - 실시간 실적 캘린더 및 알림 구축
 - 어닝 서프라이즈와 실적 상회/하회 패턴 추적
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/calendar-earnings-stream.yml calendarEarnings"
 - 실적 시즌 대시보드 생성
 - 실적 결과를 기반으로 한 거래 전략 자동화
 
-<div id="quick-start">
-  ## 빠른 시작
-</div>
+## 빠른 시작 {#quick-start}
 
 상단의 대화형 웹소켓 테스터를 사용해 실시간으로 스트림에 연결하고 테스트하세요.
 
-<div id="connection-url">
-  ### 접속 URL
-</div>
+### 접속 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### 쿼리 파라미터
-</div>
+### 쿼리 파라미터 {#query-parameters}
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
@@ -55,9 +43,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `tickers` | No | 쉼표로 구분된 티커 심볼 목록 (예: `AAPL,MSFT`) |
 | `isins` | No | 쉼표로 구분된 국제증권식별번호(ISIN) 목록 |
 
-<div id="message-example">
-  ## 메시지 예시
-</div>
+## 메시지 예시 {#message-example}
 
 ```json
 {
@@ -89,9 +75,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="key-fields">
-  ### 주요 필드
-</div>
+### 주요 필드 {#key-fields}
 
 | Field | Description |
 |-------|-------------|
@@ -103,9 +87,7 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `revenue_est` | 애널리스트 컨센서스 매출 추정치 |
 | `importance` | 시장 중요도(0-5, 5 = 최고) |
 
-<div id="message-actions">
-  ### 메시지 action
-</div>
+### 메시지 action {#message-actions}
 
 | Action | 설명 |
 |--------|-------------|
@@ -113,18 +95,14 @@ wss://api.benzinga.com/api/v2.1/calendar/earnings/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | 실적 데이터가 변경됨 |
 | `deleted` / `Deleted` | 발표가 삭제됨 |
 
-<div id="interactive-commands">
-  ## 대화형 명령
-</div>
+## 대화형 명령 {#interactive-commands}
 
 | Command | 설명 |
 |---------|-------------|
 | `ping` | 연결을 유지합니다(`pong`으로 응답) |
 | `replay` | 최근 캐시된 메시지 최대 100개를 재전송합니다 |
 
-<div id="best-practices">
-  ## 모범 사례
-</div>
+## 모범 사례 {#best-practices}
 
 - **중복 제거**: 중복 처리를 방지하기 위해 `id` 필드를 사용하세요
 - **중요도 필터**: 시장에 큰 영향을 주는 실적 발표의 경우 중요도 4–5에 집중하세요

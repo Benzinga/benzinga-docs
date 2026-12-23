@@ -4,15 +4,11 @@ description: "تقييمات الإجماع والأسعار المستهدفة 
 asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 ---
 
-<div id="overview">
-  ## نظرة عامة
-</div>
+## نظرة عامة {#overview}
 
 اشترك في تقييمات إجماع لحظية تجمع آراء عدد من المحللين في تقييمات موحّدة وأهداف سعرية. تتبّع معنويات السوق العامة والتغيّرات في إجماع المحللين.
 
-<div id="key-features">
-  ### الميزات الرئيسية
-</div>
+### الميزات الرئيسية {#key-features}
 
 - **إجماع مجمّع**: عرض موحّد لجميع تصنيفات المحللين لورقة مالية
 - **إجماع السعر المستهدف**: متوسط الأسعار المستهدفة ونطاقها (الأعلى والأدنى)
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 - **عدد المحللين**: تتبّع العدد الإجمالي وعدد المحللين الفريدين الذين يغطّون الورقة المالية
 - **تجميع مرن**: عرض كقيم عددية أو كنسب مئوية
 
-<div id="use-cases">
-  ### حالات الاستخدام
-</div>
+### حالات الاستخدام {#use-cases}
 
 - إنشاء لوحات معلومات وأدوات واجهة لإجماع التقييمات
 - تتبّع تغيّرات اتجاه المحللين
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 - مراقبة نطاقات السعر المستهدف (المرتفع، المنخفض، المتوسط)
 - تحديد الأوراق المالية التي يشهد إجماع التقييمات عليها تحسّنًا أو تراجعًا
 
-<div id="quick-start">
-  ## البدء السريع
-</div>
+## البدء السريع {#quick-start}
 
 استخدم أداة اختبار ويب سوكيت التفاعلية أعلاه للاتصال بالبث واختباره في الوقت الفعلي.
 
-<div id="connection-url">
-  ### رابط الاتصال URL
-</div>
+### رابط الاتصال URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### معاملات الاستعلام
-</div>
+### معاملات الاستعلام {#query-parameters}
 
 | المعامل | إلزامي | الوصف |
 |-----------|----------|-------------|
@@ -57,9 +45,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `simplify` | No | تبسيط التوصيات إلى: شراء، احتفاظ، بيع |
 | `aggregate_type` | No | نوع التجميع: `number` أو `percentage` |
 
-<div id="message-example">
-  ## مثال على رسالة
-</div>
+## مثال على رسالة {#message-example}
 
 ```json
 {
@@ -88,9 +74,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="consensus-ratings">
-  ### تقييمات الإجماع
-</div>
+### تقييمات الإجماع {#consensus-ratings}
 
 | Rating | Numeric Value | Description |
 |--------|---------------|-------------|
@@ -100,9 +84,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `SELL` | 2.0 - 2.9 | إجماع هبوطي |
 | `STRONG_SELL` | 1.0 - 1.9 | إجماع هبوطي قوي جدًا |
 
-<div id="key-metrics">
-  ### المقاييس الرئيسية
-</div>
+### المقاييس الرئيسية {#key-metrics}
 
 | Field | Description |
 |-------|-------------|
@@ -114,18 +96,14 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `total_analyst_count` | العدد الإجمالي للتقييمات |
 | `unique_analyst_count` | عدد المحللين المختلفين |
 
-<div id="interactive-commands">
-  ## الأوامر التفاعلية
-</div>
+## الأوامر التفاعلية {#interactive-commands}
 
 | الأمر | الوصف |
 |---------|-------------|
 | `ping` | إبقاء الاتصال نشطًا (يستجيب بـ `pong`) |
 | `replay` | إعادة إرسال ما يصل إلى آخر 100 رسالة مخزَّنة في الذاكرة المؤقتة |
 
-<div id="best-practices">
-  ## أفضل الممارسات
-</div>
+## أفضل الممارسات {#best-practices}
 
 - **تغيُّرات الإجماع**: راقب تغيُّرات `consensus_rating_val` بمرور الوقت
 - **نطاق السعر المستهدف**: قارن السعر الحالي بأعلى وأدنى سعر مستهدف للحصول على سياق للتقييم

@@ -1,0 +1,466 @@
+---
+title: "Squawk v3"
+description: "Squawk بثٌّ مباشر في الوقت الفعلي يقدّم العناوين الرئيسية المهمة وتحركات الأسعار والشائعات أولًا بأول مع تطور الأحداث، ليوصل الأخبار إلى المتداولين والمستثمرين بأسرع الطرق وأيسرها."
+icon: clock-rotate-left
+---
+
+<Warning>
+  سيُوقَف دعم Squawk v3. استخدم [Squawk v4](/ar/squawk-reference/squawk-v4) في عمليات التكامل الجديدة، وانقل عمليات التكامل الحالية من v3 إلى v4.
+</Warning>
+
+## الاتصال بـ Squawk {#connecting-to-squawk}
+
+هناك طريقتان للاتصال بـ Squawk:
+
+* [باستخدام WebRTC](#using-webrtc)
+* [باستخدام RTP](#using-rtp)
+
+**ملاحظات تنطبق على WebRTC وRTP:**
+
+1. يُنصح بإضافة آلية لإعادة الاتصال بـ ويب سوكيت، إذ تفيد في حال انقطاع اتصال المقبس لأي سبب (كانقطاع الإنترنت لبضع دقائق مثلًا). لذا أضف آلية تحاول إعادة الاتصال على فترات منتظمة بعد انقطاع اتصال ويب سوكيت.
+
+2. حقل المعرّف (id) في كل طلب/رسالة هو سلسلة `UUID` فريدة تُستخدم لتنسيق الرسائل بين العميل والخادم عبر ويب سوكيت.
+
+3. تحمل كل استجابة لرسالة يرسلها العميل نوع الرسالة المرسلة مع إلحاق `Response` بنهايته. على سبيل المثال، تتلقى الرسالة ذات النوع `joinRoom` استجابة من النوع `joinRoomResponse`.
+
+4. فيما يلي صيغة استجابة الخطأ العامة. عند حدوث أي خطأ في طلب مُرسل، ستتلقى الاستجابة التالية:
+
+```JSON
+{
+    "error": "Cannot join room PRO",
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a",
+    "type": "joinRoomResponse"
+}
+```
+
+كما ذُكر آنفًا، يشير الحقل type إلى الاستجابة على الرسالة التي أُرسلت من قبل.
+
+## استخدام WebRTC {#using-webrtc}
+
+بُنيت خدمة Squawk على WebRTC، لذا يمكن الاتصال بها عبر أي متصفح يدعم WebRTC باستخدام دوال واجهة برمجة التطبيقات API القياسية الخاصة بـ WebRTC. فيما يلي الدوال التي ستحتاج إلى تنفيذها عند كتابة عميل للاتصال بـ Squawk.
+
+* [إنشاء اتصال مقبس](#create-a-socket-connection)
+* [المصادقة](#authenticate)
+* [الانضمام إلى غرفة](#join-room)
+* [إنشاء اتصالات النظراء](#create-peer-connections)
+* [إرسال مرشّح ICE إلى النظراء](#send-ice-candidate-to-peers)
+* [الإشعارات الواردة من الخادم](#notifications-from-server)
+* [آلية Ping/Pong لإبقاء اتصال ويب سوكيت نشطًا](#ping/pong-mechanism-to-keep-alive-the-web-socket)
+* [تسجيل الخروج](#logout)
+
+### إنشاء اتصال مقبس {#create-a-socket-connection}
+
+أولاً، أنشئ اتصال ويب سوكيت بخدمة Squawk. عنوان ويب سوكيت لخدمة WebRTC من Benzinga Squawk هو:
+
+**العنوان عند استخدام مفتاح واجهة برمجة التطبيقات API**
+
+wss://squawk.benzinga.com/squawk
+
+**العنوان عند استخدام JWT**
+
+wss://squawk.benzinga.com/webrtc
+
+### المصادقة {#authenticate}
+
+توجد عدة طرق للمصادقة:
+
+باستخدام مفتاح واجهة برمجة التطبيقات API
+بعد إنشاء اتصال المقبس، أجرِ المصادقة باستخدام `apikey` الخاص بك.
+
+```JSON
+{
+    "apikey": "YOUR_API_KEY",    
+    "role": "viewer",
+    "type": "auth",
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a"
+}
+```
+
+**ملاحظة:** إذا لم يكن لديك مفتاح واجهة برمجة التطبيقات API (apikey) بعد، فيُرجى التواصل مع فريق الترخيص في Benzinga. تُجرى هذه العملية مرة واحدة فقط. احفظ مفتاح API هذا في مكان آمن.
+
+**استخدام JWT**
+تدعم واجهات برمجة التطبيقات API من Benzinga المصادقة باستخدام JWT (JSON Web Token) غير المتماثل.
+
+للمصادقة باستخدام JWT، أرسل الرمز في معلمة استعلام عند فتح اتصال ويب سوكيت. وفيما يلي شيفرة زائفة توضّح طريقة الاتصال (والمصادقة):
+
+```
+socket.connect("wss://squawk.benzinga.com/webrtc?jwt=<jwt_token>")
+```
+
+عند استخدام JWT، لا حاجة إلى إرسال رسالة مصادقة منفصلة، إذ يتضمن رمز الوصول جميع الخصائص ذات الصلة. احرص على إرسال uuid فريد في الحقل `sub` ضمن JWT لتعريف كل مستخدم.
+
+يُرجى الرجوع إلى https://github.com/Benzinga/jwt لمزيد من المعلومات حول رمز JWT الخاص بـ Benzinga. عند استخدام JWT، ستحتاج إلى تزويد Benzinga بموقع استضافة مفتاحك العام أو نقطة النهاية الخاصة به، لتتمكن خدمة المصادقة لدينا من تنزيل المفتاح العام منه باستخدام معرّف المفتاح. تُجرى هذه العملية حاليًا يدويًا ولمرة واحدة فقط.
+
+عند نجاح المصادقة والاتصال، من المفترض أن تتلقى الاستجابة التالية:
+
+```JSON
+{
+    "iceServers": [{
+        "urls": "turn:turnserver.benzinga.com:443",
+        "username": "1567755301:XQbpzZ0YzltGon1q6paqbfensmE\u003d",
+        "credential": "JfJBS295kI/5pjCQgGGJDgHv9ms\u003d"
+    }],
+    "id": "4158f900-d652-483a-8147-866d99ed9f8a",
+    "type": "authResponse"
+}
+```
+
+ستحتاج إلى تفاصيل خادم ICE لمشاركة مرشحي ICE أو الحصول عليها.
+
+### الانضمام إلى الغرفة {#join-room}
+
+بمجرد استلام تفاصيل `iceServers`، تكون المصادقة قد اكتملت. بعد ذلك، أرسل طلب/رسالة الانضمام إلى الغرفة. اسم الغرفة المخصصة لبثّ Benzinga هو `PRO`. فيما يلي نموذج لتنسيق طلب الانضمام إلى الغرفة:
+
+```JSON
+{
+    "room": "PRO",
+    "type": "joinRoom",
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870"
+}
+```
+
+إذا نجح الانضمام إلى الغرفة، فستتلقى في الاستجابة معرّف الرسالة نفسه فقط دون أي خطأ. وعند النجاح، أنشئ غرفة على جانب العميل.
+
+```JSON
+{
+    "existingPresenters": [{
+        "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    }, {
+        "userId": "5e7631ab-d88b-ec1c-1f14-55753629f80d:b:3db50b88-4181-4914-abcb-5e9c0624d86b",
+        "username": "Benzinga Newsdesk"
+    }],
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870",
+    "type": "joinRoomResponse"
+}
+```
+
+يمثّل `existingPresenters` المذيعين النشطين حاليًا.
+
+### إنشاء اتصالات النظراء {#create-peer-connections}
+
+أضف جميع عناصر `existingPresenters` المستلَمة في استجابة `joinRoom` بوصفها مشاركين في الغرفة، وأنشئ اتصال نظير مع كل مقدّم لبدء الاستماع إليه. لإنشاء اتصال نظير، أرسل عرض SDP لكل مشارك/مقدّم عبر الطلب `receiveMedia`. يُرجى ملاحظة أن عرض SDP يجب أن يقتصر على سمات الصوت (دون سمات الفيديو)، وأن يكون للاستقبال فقط (`a=recvonly`). أي أنك لن تتمكن من إرسال أي شيء، وستستقبل الصوت فقط من squawk.
+
+فيما يلي نموذج لطلب `receiveMedia` (عرض SDP) لاتصال النظير:
+
+```JSON
+{
+    "id": "ec187479-89e4-433e-8390-575291288733",
+    "sdpOffer": "v=0\r\no=- 5975111135793907654 2 IN IP4 127.0.0.1\r\ns=-\r\nt=0 0\r\na=group:BUNDLE 0\r\na=msid-semantic: WMS\r\nm=audio 9 UDP/TLS/RTP/SAVPF 111 103 104 9 0 8 106 105 13 110 112 113 126\r\nc=IN IP4 0.0.0.0\r\na=rtcp:9 IN IP4 0.0.0.0\r\na=ice-ufrag:phkg\r\na=ice-pwd:qqytnmYqdtsMsw9IUHT/amGV\r\na=ice-options:trickle\r\na=fingerprint:sha-256 36:CB:7C:70:0A:94:F1:87:7B:BE:D3:5C:1F:F6:65:2D:7B:2B:E6:49:DC:EF:C9:63:7F:7B:1D:EE:03:A3:0A:62\r\na=setup:actpass\r\na=mid:0\r\na=extmap:1 urn:ietf:params:rtp-hdrext:ssrc-audio-level\r\na=extmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na=extmap:3 http://www.ietf.org/id/draft-holmer-rmcat-transport-wide-cc-extensions-01\r\na=extmap:4 urn:ietf:params:rtp-hdrext:sdes:mid\r\na=extmap:5 urn:ietf:params:rtp-hdrext:sdes:rtp-stream-id\r\na=extmap:6 urn:ietf:params:rtp-hdrext:sdes:repaired-rtp-stream-id\r\na=recvonly\r\na=rtcp-mux\r\na=rtpmap:111 opus/48000/2\r\na=rtcp-fb:111 transport-cc\r\na=fmtp:111 minptime=10;useinbandfec=1\r\na=rtpmap:103 ISAC/16000\r\na=rtpmap:104 ISAC/32000\r\na=rtpmap:9 G722/8000\r\na=rtpmap:0 PCMU/8000\r\na=rtpmap:8 PCMA/8000\r\na=rtpmap:106 CN/32000\r\na=rtpmap:105 CN/16000\r\na=rtpmap:13 CN/8000\r\na=rtpmap:110 telephone-event/48000\r\na=rtpmap:112 telephone-event/32000\r\na=rtpmap:113 telephone-event/16000\r\na=rtpmap:126 telephone-event/8000\r\n",
+    "type": "receiveMedia",
+    "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7"
+}
+```
+
+`userid` هو المعرّف الوارد في `existingPresenters`. عند نجاح التفاوض، من المفترض أن تتلقى إجابة SDP (إجابة SDP) التالية بالمعرّف نفسه:
+
+```JSON
+{
+    "sdpAnswer": "v\u003d0\r\no\u003d- 3797240063 3797240063 IN IP4 0.0.0.0\r\ns\u003dKurento Media Server\r\nc\u003dIN IP4 0.0.0.0\r\nt\u003d0 0\r\na\u003dmsid-semantic: WMS\r\na\u003dgroup:BUNDLE 0\r\nm\u003daudio 1 UDP/TLS/RTP/SAVPF 111 0\r\na\u003dextmap:2 http://www.webrtc.org/experiments/rtp-hdrext/abs-send-time\r\na\u003dsendonly\r\na\u003dmid:0\r\na\u003drtcp:9 IN IP4 0.0.0.0\r\na\u003drtpmap:111 opus/48000/2\r\na\u003drtpmap:0 PCMU/8000\r\na\u003dsetup:active\r\na\u003drtcp-mux\r\na\u003dfmtp:111 minptime\u003d10;useinbandfec\u003d1\r\na\u003dssrc:1502564752 cname:user3841312702@host-b8fb6ab5\r\na\u003dice-ufrag:kF3q\r\na\u003dice-pwd:/iwrTllaUFawOxIap1eRQz\r\na\u003dfingerprint:sha-256 B1:4C:EB:B5:9D:ED:68:D6:DE:EC:EE:41:B9:CC:62:12:27:EE:7A:F4:46:B6:2A:E8:73:64:C0:A4:C9:35:51:08\r\n",
+    "id": "ec187479-89e4-433e-8390-575291288733",
+    "type": "receiveMediaResponse"
+}
+```
+
+عالِج إجابة SDP المستلَمة باستخدام اتصال النظير (peer connection). وفي حال استلام أي خطأ، ارفض الاتصال.
+
+لمعرفة المزيد عن تفاوض SDP وتنسيقه، راجع هذه المقالة المفيدة على https://www.kurento.org/blog/rtp-i-intro-rtp-and-sdp#sdp
+
+### إرسال مرشّح ICE إلى النظراء {#send-ice-candidate-to-peers}
+
+الصيغة المعتادة للطلب/الرسالة لإرسال `iceCandidate` من نظير كل مشارك:
+
+```JSON
+{
+    "candidate": {
+        "candidate": "candidate:2561942037 1 udp 2113937151 4ae3ff30-68c5-4a75-9814-c79b1a0ae577.local 53234 typ host generation 0 ufrag F9Mq network-cost 999",
+        "sdpMLineIndex": 0,
+        "sdpMid": "0"
+    },
+    "id": "e9b93555-98fb-40a6-8594-aaea473cf2b6",
+    "type": "iceCandidate",
+    "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7"
+}
+```
+
+الاستجابة:
+
+```JSON
+{    
+    "id": "e9b93555-98fb-40a6-8594-aaea473cf2b6",
+    "type": "iceCandidateResponse"
+}
+```
+
+### الإشعارات الواردة من الخادم {#notifications-from-server}
+
+أضف معالجًا لأنواع الرسائل/الإشعارات التالية التي يرسلها خادم squawk.
+
+* **newPresenterArrived**
+
+يشير إلى انضمام مقدّم/مذيع جديد. أضف المقدّم الجديد عبر إنشاء اتصال نظير (peer connection) جديد. تبدو رسالة `newPresenterArrived` النموذجية على النحو التالي:
+
+```JSON
+{
+    "user": {
+        "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    },
+    "type": "newPresenterArrived"
+}
+```
+
+عند تلقّي هذا الإشعار، أنشئ مشاركًا جديدًا واتبع خطوات [إنشاء اتصال نظير](#create-peer-connections) و[مشاركة مرشحي ICE](#send-ice-candidate-to-peers) لبدء استقبال الصوت.
+
+```JSON
+{
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+    "candidate": {
+        "candidate": "candidate:2 2 TCP 1015021822 172.17.0.2 9 typ host tcptype active",
+        "sdpMid": "0",
+        "sdpMLineIndex": 0
+    },
+    "type": "iceCandidate"
+}
+```
+
+من خلال `userId`، يمكنك ربط `iceCandidate` بالمُذيع/المشارك الموجود.
+
+* **presenterLeft**
+
+عند تلقي هذا الإشعار، أغلق اتصال النظير (peer connection) وأزِل المُذيع/المشارك من الغرفة بعد تحديده بقيمة `userId` الواردة في الرسالة. تصل رسالة `presenterLeft` عادةً بالتنسيق التالي:
+
+```JSON
+{
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+    "type": "presenterLeft"
+}
+```
+
+* **mediaOverride**
+
+تعني هذه الرسالة أن هذا المستخدم بدأ التشغيل من جلسة أخرى (ربما سجّل الدخول من متصفح/عميل آخر). لذا أغلِق جميع اتصالات النظراء (peer connections) واقطع الاتصال بهذه الجلسة. تأتي رسالة `mediaOverride` بالتنسيق التالي:
+
+```JSON
+{
+    "type": "mediaOverride"
+}
+```
+
+### آلية Ping/Pong للحفاظ على اتصال ويب سوكيت نشطًا {#pingpong-mechanism-to-keep-alive-the-web-socket}
+
+أرسل رسائل `ping` على فترات منتظمة للحفاظ على اتصال ويب سوكيت نشطًا، ويكفي إرسالها كل 25-30 ثانية. صيغة طلب Ping:
+
+```JSON
+{
+    "type": "ping",
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13"
+}
+```
+
+ستتلقى في الاستجابة قيمة `id` نفسها فقط:
+
+```JSON
+{
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13",
+    "type": "pingResponse"
+}
+```
+
+### تسجيل الخروج {#logout}
+
+أرسل رسالة تسجيل الخروج عندما تريد إيقاف الاستماع أو عند انتهاء جلسة التطبيق الحاوي الخاص بك. يجب أن تكون صيغة طلب/رسالة تسجيل الخروج كما يلي:
+
+```JSON
+{
+    "type": "logout",
+    "id": "9461455c-6f4b-438d-b182-72cc2304521d"
+}
+```
+
+## استخدام RTP {#using-rtp}
+
+يدعم Squawk أيضًا البث عبر RTP، وهو ما قد يفيدك إذا كنت تريد إعادة البث من خادم الوسائط لديك أو لأي غرض آخر خاص بـ RTP. ويمكنك الاتصال بـ RTP في Squawk من خلال تطبيق الآلية التالية.
+
+* [إنشاء اتصال مقبس](#create-a-socket-connection-2)
+* [المصادقة](#authenticate-2)
+* [تفاوض SDP](#sdp-negotiation)
+* [تسجيل الخروج](#logout-2)
+* [الإشعارات](#notifications)
+* [آلية Ping/Pong](#ping/pong-mechanism)
+
+للاطلاع على نموذج تنفيذ لمستقبِل RTP، يمكنك الرجوع إلى https://github.com/Benzinga/benzinga-squawk-client. قد يكون أكثر من مذيع نشطًا في الوقت نفسه، وعندها ستصل تدفقات متعددة، تدفق من كل مذيع. لذا أبقِ نحو 5 منافذ مفتوحة لتدفقات RTP الواردة، واضبطها كما هو موضح في مثال `rtp-receiver`. و5 منافذ مفتوحة أكثر من كافية.
+
+### إنشاء اتصال مقبس {#create-a-socket-connection-2}
+
+كما هو الحال في WebRTC، تجري في RTP أيضًا عمليات المصادقة والانضمام إلى الغرفة والتفاوض على SDP وغيرها من عمليات تبادل الرسائل عبر ويب سوكيت. لذا، ابدأ بالاتصال عبر ويب سوكيت. عنوان ويب سوكيت لخدمة Benzinga Squawk RTP هو:
+
+```
+wss://squawk.benzinga.com/rtp
+```
+
+### المصادقة {#authenticate-2}
+
+لا يدعم squawk حاليًا لـ RTP سوى المصادقة بمفتاح واجهة برمجة التطبيقات API.
+
+**باستخدام مفتاح API**
+بعد إنشاء اتصال المقبس (socket)، أجرِ المصادقة باستخدام `apikey` الخاص بك.
+
+```JSON
+{
+    "id": "70572814-8ebb-11ea-b9d9-8bb3db575e99",
+    "role": "rtpreceiver",
+    "type": "auth",
+    "apikey": "YOUR_API_KEY"
+}
+```
+
+الاستجابة:
+
+```JSON
+{
+    "id": "70572814-8ebb-11ea-b9d9-8bb3db575e99",
+    "type": "authResponse"
+}
+```
+
+**ملاحظة:** يُرجى التواصل مع فريق الترخيص في Benzinga للحصول على apiKey. تُجرى هذه العملية مرة واحدة فقط. احرص على حفظ مفتاح واجهة برمجة التطبيقات API هذا في مكان آمن.
+
+**الانضمام إلى الغرفة**
+بعد إتمام المصادقة، أرسل طلب/رسالة الانضمام إلى الغرفة. اسم الغرفة المخصصة لبث Benzinga هو `PRO`. فيما يلي نموذج لصيغة طلب الانضمام إلى الغرفة:
+
+```JSON
+{
+    "room": "PRO",
+    "type": "joinRoom",
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870"
+}
+```
+
+إذا نجح الانضمام إلى الغرفة، فستتلقى معرّف الرسالة نفسه فقط في الاستجابة دون أي خطأ. وعند النجاح، ينبغي لك إنشاء غرفة من جهة العميل.
+
+```JSON
+{
+    "existingPresenters": [{
+        "userId": "c85d0de5-630e-532e-7208-a9e148c93a08:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    }, {
+        "userId": "5e7631ab-d88b-ec1c-1f14-55753629f80d:b:3db50b88-4181-4914-abcb-5e9c0624d86b",
+        "username": "Benzinga Newsdesk"
+    }],
+    "id": "a5fd1a15-17cf-4f66-83a2-0d77704e1870",
+    "type": "joinRoomResponse"
+}
+```
+
+يمثّل `existingPresenters` المذيعين النشطين حاليًا. لذا، إذا وُجد مذيعون نشطون، فابدأ تفاوض SDP مع كل مذيع منهم لاستقبال البث الصوتي.
+
+### التفاوض على SDP {#sdp-negotiation}
+
+تفاوَض على عرض SDP مع كل مُذيع باستخدام `userId` المُستلَم في كائن presenter. فيما يلي نموذج للتنسيق:
+
+```JSON
+{
+    "id": "ddd8a81e-8ec0-11ea-96a6-6339b9e47143",
+    "type": "receiveMedia",
+    "sdpOffer": "v=0\nt=0 0\nm=audio 8447 RTP/AVP 98\nc=IN IP4 127.0.0.1\na=recvonly\na=rtpmap:98 opus/48000/2\na=fmtp:98 stereo=0; sprop-stereo=0; useinbandfec=1",
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7"
+}
+```
+
+مراجع مفيدة حول SDP: [نظرة عامة سريعة على حقول SDP](https://en.wikipedia.org/wiki/Session_Description_Protocol) [RTP وSDP](https://www.kurento.org/blog/rtp-i-intro-rtp-and-sdp#sdp)
+
+مثال على عرض SDP:
+
+```
+v=0
+t=0 0
+m=audio 8449 RTP/AVP 98
+c=IN IP4 127.0.0.1
+a=recvonly
+a=rtpmap:98 opus/48000/2
+a=fmtp:98 stereo=0; sprop-stereo=0; useinbandfec=1
+```
+
+**يُرجى ملاحظة أنه لاستقبال تدفق RTP من جهتك، يجب أن يكون لديك IP:Port قابل للوصول إليه علنًا**. كما ذُكر سابقًا، ينبغي لك إنشاء مجموعة من 4-5 منافذ مفتوحة واستخدامها عند إنشاء عرض SDP للمُذيع. فعلى سبيل المثال، المنفذ في عرض SDP أعلاه هو `8449`. وعندما يغادر المُذيع وتنتهي جلسة البث، ينبغي لك إعادة عنوان IP المُستخدَم إلى المجموعة لاستخدامه لاحقًا.
+
+عند نجاح التفاوض، من المفترض أن تتلقى الاستجابة التالية:
+
+```
+{
+    "sdpAnswer": "v\u003d0\r\no\u003d- 3797665759 3797665759 IN IP4 172.17.0.2\r\ns\u003dKurento Media Server\r\nc\u003dIN IP4 172.17.0.2\r\nt\u003d0 0\r\nm\u003daudio 18256 RTP/AVP 98\r\na\u003dsendonly\r\na\u003drtpmap:98 opus/48000/2\r\na\u003dfmtp:98 stereo\u003d0; sprop-stereo\u003d0; useinbandfec\u003d1\r\na\u003dssrc:2434529108 cname:user523588678@host-17c9a160\r\na\u003drtcp:18257\r\n",
+    "id": "ddd8a81e-8ec0-11ea-96a6-6339b9e47143",
+    "type": "receiveMediaResponse"
+}
+```
+
+قد يفيدك `sdpAnswer` إذا كنت تريد إعادة بث التدفق عبر WebRTC من خلال أي خادم وسائط لديك، وإلا فيمكنك تجاهله. وبعد نجاح تفاوض SDP، من المفترض أن يبدأ وصول تدفق RTP الصوتي إليك من Squawk.
+
+### تسجيل الخروج {#logout-2}
+
+أرسل رسالة تسجيل الخروج عندما تريد التوقف عن استقبال بث RTP
+
+```JSON
+{
+    "type": "logout",
+    "id": "9461455c-6f4b-438d-b182-72cc2304521d"
+}
+```
+
+يُفضَّل إرسال رسالة تسجيل خروج إلى Squawk قبل إغلاق تطبيقك أو إيقاف تشغيله.
+
+### الإشعارات {#notifications}
+
+تعامَل مع أنواع الرسائل/الإشعارات التالية التي يرسلها خادم squawk.
+
+* **newPresenterArrived**
+
+يشير إلى انضمام مقدِّم/مذيع جديد.
+
+```JSON
+{
+    "user": {
+        "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+        "username": "Charles Gross"
+    },
+    "type": "newPresenterArrived"
+}
+```
+
+عند استلام هذا الإشعار، ابدأ [تفاوض SDP](#sdp-negotiation) لاستقبال تدفق RTP من هذا المُذيع.
+
+* **presenterLeft**
+
+يشير إلى أن المقدّم/المُذيع قد غادر وأن البث قد توقف. لذا عند استلام هذا الإشعار، ينبغي قطع تدفق RTP وإعادة المنفذ المرتبط به إلى مجموعة المنافذ المتاحة لاستخدامه مع التدفق الوارد التالي. تصل رسالة `presenterLeft` عادةً بالتنسيق التالي:
+
+```JSON
+{
+    "userId": "d26826c0-0ecb-9d68-a429-3e4159f49bab:b:071f00f9-8f2f-4479-8cd7-30804d689ca7",
+    "type": "presenterLeft"
+}
+```
+
+### mediaOverride {#mediaoverride}
+
+يُرسل Squawk هذا الإشعار إلى عميل ويب سوكيت عند تسجيل الدخول من جلسة أخرى (من مكان آخر) باستخدام مفتاح واجهة برمجة التطبيقات API نفسه.
+
+```
+{
+    "type": "mediaOverride"
+}
+```
+
+يُستحسن عادةً إغلاق اتصال المقبس (socket) في الجلسة الحالية عند تلقّي إشعار تجاوز الوسائط (media override).
+
+### آلية Ping/Pong {#pingpong-mechanism}
+
+على غرار مقبس WebRTC، أرسل رسائل `ping` على فترات منتظمة لإبقاء اتصال ويب سوكيت نشطًا. ويكفي إرسالها كل 25-30 ثانية. صيغة طلب Ping:
+
+```JSON
+{
+    "type": "ping",
+    "id": "e4809b6b-319a-4fa9-94e0-94ae86a33f13"
+}
+```
+
+إذا كنت تستخدم مكتبة ويب سوكيت، فقد تكون هذه الآلية مدمجة فيها بالفعل، وعندئذٍ لن تحتاج إلى إضافة وظيفة إرسال رسائل ping.

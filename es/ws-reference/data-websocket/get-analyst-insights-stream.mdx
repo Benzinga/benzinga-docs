@@ -4,48 +4,36 @@ description: "Insights de analistas, recomendaciones y precios objetivo en tiemp
 asyncapi: "/asyncapi/analyst-insights-stream.yml analystInsights"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Suscríbete a insights de analistas en tiempo real y recibe actualizaciones sobre calificaciones de analistas, precios objetivo y recomendaciones detalladas en cuanto se produzcan.
 
-<div id="key-features">
-  ### Características clave
-</div>
+### Características clave {#key-features}
 
 - **Actualizaciones en tiempo real**: Reciba notificaciones instantáneas cuando los analistas publiquen nuevos análisis o modifiquen calificaciones existentes
 - **Filtrado por valor**: Suscríbase a tickers o ISIN específicos para recibir solo datos relevantes
 - **Datos exhaustivos**: Incluye información de la firma de analistas, calificaciones, precios objetivo y análisis detallados
 - **Seguimiento de actividad**: Supervise cuándo se crean, actualizan o eliminan los análisis
 
-<div id="use-cases">
-  ### Casos de uso
-</div>
+### Casos de uso {#use-cases}
 
 - Hacer seguimiento de los cambios en el sentimiento de los analistas para los valores en cartera
 - Crear alertas en tiempo real para subidas o bajadas de calificación
 - Supervisar los cambios en los precios objetivo de múltiples analistas
 - Consolidar información de consenso de múltiples firmas de analistas
 
-<div id="quick-start">
-  ## Inicio rápido
-</div>
+## Inicio rápido {#quick-start}
 
 Use el probador interactivo de WebSocket de la parte superior para conectarse y probar el flujo de datos en tiempo real.
 
-<div id="connection-url">
-  ### URL de conexión
-</div>
+### URL de conexión {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/analyst/insights/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### Parámetros de consulta
-</div>
+### Parámetros de consulta {#query-parameters}
 
 | Parámetro | Obligatorio | Descripción |
 |-----------|-------------|-------------|
@@ -53,9 +41,7 @@ wss://api.benzinga.com/api/v1/analyst/insights/stream?token=YOUR_TOKEN
 | `tickers` | No | Lista separada por comas de símbolos bursátiles (por ejemplo, `AAPL,MSFT`) |
 | `isins` | No | Lista separada por comas de códigos ISIN para filtrar |
 
-<div id="message-example">
-  ## Ejemplo de mensaje
-</div>
+## Ejemplo de mensaje {#message-example}
 
 ```json
 {
@@ -83,9 +69,7 @@ wss://api.benzinga.com/api/v1/analyst/insights/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="message-actions">
-  ### Acciones de mensajes
-</div>
+### Acciones de mensajes {#message-actions}
 
 | Acción | Descripción |
 |--------|-------------|
@@ -93,18 +77,14 @@ wss://api.benzinga.com/api/v1/analyst/insights/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | Insight existente actualizado |
 | `deleted` / `Deleted` | Insight eliminado |
 
-<div id="interactive-commands">
-  ## Comandos interactivos
-</div>
+## Comandos interactivos {#interactive-commands}
 
 | Comando | Descripción |
 |---------|-------------|
 | `ping` | Mantiene la conexión activa (responde con `pong`) |
 | `replay` | Reproduce hasta los últimos 100 mensajes en caché |
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Mejores prácticas {#best-practices}
 
 - **Eliminación de duplicados**: Utiliza el campo `id` para evitar procesar mensajes duplicados
 - **Heartbeat**: Envía comandos `ping` cada 30-60 segundos para mantener la conexión

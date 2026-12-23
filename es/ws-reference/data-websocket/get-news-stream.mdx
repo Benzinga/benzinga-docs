@@ -4,48 +4,36 @@ description: "Artículos y actualizaciones en tiempo real de Benzinga."
 asyncapi: "/asyncapi/news-stream.yml news"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Suscríbete para recibir actualizaciones de noticias en tiempo real y notificaciones instantáneas cuando se publiquen nuevos artículos o se actualicen los existentes.
 
-<div id="key-features">
-  ### Funcionalidades clave
-</div>
+### Funcionalidades clave {#key-features}
 
 - **Actualizaciones en tiempo real**: Recibe notificaciones instantáneas cuando se publican o actualizan artículos de noticias
 - **Filtrado por valor**: Suscríbete a tickers o ISIN específicos para recibir solo noticias relevantes
 - **Datos exhaustivos**: Incluye el contenido del artículo, información del autor, imágenes y valores asociados
 - **Seguimiento de eventos**: Supervisa cuándo se crean, actualizan o eliminan artículos
 
-<div id="use-cases">
-  ### Casos de uso
-</div>
+### Casos de uso {#use-cases}
 
 - Crear feeds de noticias en tiempo real para valores específicos
 - Crear alertas para noticias de última hora sobre las posiciones de una cartera
 - Consolidar noticias de múltiples tickers
 - Monitorizar el sentimiento y el volumen de noticias para obtener señales de trading
 
-<div id="quick-start">
-  ## Inicio rápido
-</div>
+## Inicio rápido {#quick-start}
 
 Usa el probador interactivo de WebSocket de arriba para conectarte y probar el flujo en tiempo real.
 
-<div id="connection-url">
-  ### URL de conexión
-</div>
+### URL de conexión {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/news/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### Parámetros de consulta
-</div>
+### Parámetros de consulta {#query-parameters}
 
 | Parámetro | Requerido | Descripción |
 |-----------|----------|-------------|
@@ -53,9 +41,7 @@ wss://api.benzinga.com/api/v1/news/stream?token=YOUR_TOKEN
 | `tickers` | No | Lista de símbolos bursátiles separados por comas (por ejemplo, `AAPL,MSFT`) |
 | `channels` | No | Lista de canales de noticias separados por comas para filtrar |
 
-<div id="message-example">
-  ## Ejemplo de mensaje
-</div>
+## Ejemplo de mensaje {#message-example}
 
 ```json
 {
@@ -105,9 +91,7 @@ wss://api.benzinga.com/api/v1/news/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="message-actions">
-  ### Acciones de los mensajes
-</div>
+### Acciones de los mensajes {#message-actions}
 
 | Acción | Descripción |
 |--------|-------------|
@@ -115,18 +99,14 @@ wss://api.benzinga.com/api/v1/news/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | Artículo existente modificado |
 | `deleted` / `Deleted` | Artículo eliminado |
 
-<div id="interactive-commands">
-  ## Comandos interactivos
-</div>
+## Comandos interactivos {#interactive-commands}
 
 | Comando | Descripción |
 |---------|-------------|
 | `ping` | Mantener la conexión activa (responde con `pong`) |
 | `replay` | Reproducir hasta los últimos 100 mensajes en caché |
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Mejores prácticas {#best-practices}
 
 - **Eliminación de duplicados**: Usa el campo `id` para evitar procesar mensajes duplicados
 - **Heartbeat**: Envía comandos `ping` cada 30-60 segundos para mantener la conexión

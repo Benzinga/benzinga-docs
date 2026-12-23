@@ -1,7 +1,6 @@
 ---
-title: "株価指標"
-openapi: /ja/openapi/data-api-proxy.spec.yml GET
-  /api/v3/fundamentals/share-price-ratios
+title: "株価レシオ"
+openapi: /ja/openapi/data-api-proxy.spec.yml GET /api/v3/fundamentals/share-price-ratios
 ---
 
 <ResponseExample>
@@ -11,7 +10,7 @@ openapi: /ja/openapi/data-api-proxy.spec.yml GET
     "data": [
       {
         "share_price_ratios": {
-          "type": "普通株式",
+          "type": "common",
           "data": [
             {
               "id": 17790258,
@@ -70,35 +69,6 @@ openapi: /ja/openapi/data-api-proxy.spec.yml GET
               "operating_income_ev": 0.03874,
               "altman_z_score": 8.14288,
               "dividend_yield": 0.00518
-            },
-            {
-              "id": 17790260,
-              "symbol": "AAPL",
-              "date": "Jan 4, 2024",
-              "open": 182.15,
-              "high": 183.09,
-              "low": 180.88,
-              "close": 181.91,
-              "adj_close": 181.68,
-              "volume": 71983570,
-              "dividend": 0.0,
-              "shares_outstanding": 15744200000.0,
-              "market_cap": 2864030000000.0,
-              "price_to_earnings_ratio_quarterly": 123.614,
-              "price_to_earnings_ratio_ttm": 29.5276,
-              "price_to_sales_ratio_quarterly": 31.7068,
-              "price_to_sales_ratio_ttm": 7.47233,
-              "price_to_book_value": 46.0856,
-              "price_to_free_cash_flow_quarterly": 111.54,
-              "price_to_free_cash_flow_ttm": 22.9077,
-              "enterprise_value": 2913570000000.0,
-              "ev_ebitda": 23.1566,
-              "ev_sales": 7.60157,
-              "ev_fcf": 23.3039,
-              "book_to_market_value": 0.0217,
-              "operating_income_ev": 0.03923,
-              "altman_z_score": 8.06677,
-              "dividend_yield": 0.00525
             }
           ]
         }
@@ -107,42 +77,35 @@ openapi: /ja/openapi/data-api-proxy.spec.yml GET
   }
   ```
 
-  ```json Response (401 Unauthorized)
+  ```json Response (400 Bad Request)
   {
     "ok": false,
-    "エラー": [
+    "errors": [
       {
-        "code": "auth_failed",
-        "id": "unauthorized",
-        "value": "認証トークンが無効または欠落しています"
+        "id": "nz334kMDvRxihpEunkyJ32",
+        "code": "bad_request",
+        "value": "param validation failed: Key: 'bzFundamentalsRequestParams.Symbols' Error:Field validation for 'Symbols' failed on the 'required' tag"
       }
     ]
   }
   ```
 
-  ```json Response (404 Not Found)
+  ```json Response (401 Unauthorized)
   {
     "ok": false,
     "errors": [
       {
-        "code": "no_data_found",
-        "id": "not_found",
-        "value": "指定されたパラメータのデータが見つかりませんでした"
+        "id": "QYYo2eFPDNtamWQnzTz3eF",
+        "code": "auth_failed",
+        "value": "authentication failed"
       }
     ]
   }
   ```
 
   ```json Response (500 Internal Server Error)
-  {
-    "ok": false,
-    "errors": [
-      {
-        "code": "internal_server_error",
-        "id": "server_error",
-        "value": "リクエストの処理中に予期しないエラーが発生しました"
-      }
-    ]
-  }
+  [
+    "Received unexpected response 500 from external service"
+  ]
   ```
 </ResponseExample>

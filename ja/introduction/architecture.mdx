@@ -8,9 +8,7 @@ icon: microchip
   Benzinga のインフラは **99.9% の可用性** を実現するよう設計されており、アプリケーションが常時、信頼性の高いリアルタイム金融データを受信できるようになっています。本番環境は実運用で実証されており、全面的に監視され、平日24時間（24/5）のオンコールエンジニアリングサポートによって支えられています。
 </Note>
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 当社のプラットフォームは、AWS マネージドサービス、Kubernetes オーケストレーション、GitOps デプロイ手法を活用したモダンなクラウドネイティブ・アーキテクチャ上に構築されています。この**本番環境レベルのインフラストラクチャ**は、包括的な可観測性と自動スケーリングを備え、1 日あたり数百万件の API リクエストを処理しつつ、100ms 未満のレスポンス時間を維持します。
 
@@ -30,13 +28,9 @@ icon: microchip
 
 ---
 
-<div id="core-infrastructure">
-  ## コアインフラ
-</div>
+## コアインフラ {#core-infrastructure}
 
-<div id="aws-cloud-foundation">
-  ### AWS クラウド基盤
-</div>
+### AWS クラウド基盤 {#aws-cloud-foundation}
 
 当社のインフラストラクチャはすべて **Amazon Web Services (AWS)** 上で稼働しており、次の機能を活用しています:
 
@@ -55,9 +49,7 @@ icon: microchip
   </Card>
 </CardGroup>
 
-<div id="kubernetes-infrastructure">
-  ### Kubernetes インフラストラクチャ
-</div>
+### Kubernetes インフラストラクチャ {#kubernetes-infrastructure}
 
 安全なデプロイと環境の分離を確保するために、**2つの専用 Kubernetes クラスター** を運用しています。
 
@@ -66,9 +58,7 @@ icon: microchip
 | **Staging Cluster** | 開発者によるテスト、QA 検証、インテグレーションテスト | 検証のためにコード変更が最初にデプロイされる |
 | **Production Cluster** | SLA 保証付きの本番顧客トラフィック | 検証済みのリリースのみが本番に昇格される |
 
-<div id="key-kubernetes-components">
-  #### 主要な Kubernetes コンポーネント
-</div>
+#### 主要な Kubernetes コンポーネント {#key-kubernetes-components}
 
 - **Karpenter** — 数分単位ではなく数秒で適切なサイズのコンピュートリソースをプロビジョニングする、AWS ネイティブなノード・オートスケーラー
 - **Horizontal Pod Autoscaler (HPA)** — CPU、メモリ、およびカスタムメトリクスに基づいて Pod を自動的にスケーリング
@@ -77,13 +67,9 @@ icon: microchip
 
 ---
 
-<div id="api-gateway-traffic-management">
-  ## API ゲートウェイとトラフィック管理
-</div>
+## API ゲートウェイとトラフィック管理 {#api-gateway-traffic-management}
 
-<div id="kong-gateway">
-  ### Kong Gateway
-</div>
+### Kong Gateway {#kong-gateway}
 
 すべてのAPIトラフィックは **Kong Gateway** を通過し、次の機能を提供します:
 
@@ -102,9 +88,7 @@ icon: microchip
   </Step>
 </Steps>
 
-<div id="route-53-dns">
-  ### Route 53 DNS
-</div>
+### Route 53 DNS {#route-53-dns}
 
 AWS Route 53 は次の機能を提供します：
 
@@ -114,15 +98,11 @@ AWS Route 53 は次の機能を提供します：
 
 ---
 
-<div id="cicd-pipeline">
-  ## CI/CD パイプライン
-</div>
+## CI/CD パイプライン {#cicd-pipeline}
 
 デプロイパイプラインでは、本番環境にコードをリリースする前に厳格な品質ゲートを設けています。
 
-<div id="development-workflow">
-  ### 開発ワークフロー
-</div>
+### 開発ワークフロー {#development-workflow}
 
 ```mermaid
 flowchart LR
@@ -139,9 +119,7 @@ flowchart LR
 ```
 
 
-<div id="pipeline-stages">
-  ### パイプラインのステージ
-</div>
+### パイプラインのステージ {#pipeline-stages}
 
 | ステージ | 説明 | 品質ゲート |
 |-------|-------------|--------------|
@@ -152,9 +130,7 @@ flowchart LR
 | **Peer Review** | 2 名の開発者による手動でのコードレビュー | 2 名の承認が必要 |
 | **GitOps Update** | ArgoCD リポジトリ内のイメージタグ更新 | 手動プロモーション |
 
-<div id="gitops-with-argocd">
-  ### ArgoCD を用いた GitOps
-</div>
+### ArgoCD を用いた GitOps {#gitops-with-argocd}
 
 すべてのデプロイは、GitOps の原則に従い **ArgoCD** によって管理されます:
 
@@ -169,15 +145,11 @@ flowchart LR
 
 ---
 
-<div id="auto-scaling-architecture">
-  ## オートスケーリングアーキテクチャ
-</div>
+## オートスケーリングアーキテクチャ {#auto-scaling-architecture}
 
 当社のインフラストラクチャは、トラフィックの急増に対応するため、複数のレベルで自動的にスケールします。
 
-<div id="pod-level-scaling-hpa">
-  ### Podレベルのスケーリング (HPA)
-</div>
+### Podレベルのスケーリング (HPA) {#pod-level-scaling-hpa}
 
 各サービスのデプロイには、Horizontal Pod Autoscaler (HPA) の設定が含まれています。
 
@@ -204,9 +176,7 @@ spec:
 * カスタムメトリクス（リクエストキュー長、レイテンシーのパーセンタイル値）
 
 
-<div id="node-level-scaling-karpenter">
-  ### ノードレベルのスケーリング（Karpenter）
-</div>
+### ノードレベルのスケーリング（Karpenter） {#node-level-scaling-karpenter}
 
 **Karpenter** はクラスターのキャパシティを次のように管理します：
 
@@ -217,15 +187,11 @@ spec:
 
 ---
 
-<div id="production-grade-observability-monitoring">
-  ## 本番環境レベルのオブザーバビリティとモニタリング
-</div>
+## 本番環境レベルのオブザーバビリティとモニタリング {#production-grade-observability-monitoring}
 
 当社のインフラストラクチャは、多層的なオブザーバビリティを備えた**エンタープライズグレードのモニタリング**を採用しており、システムの健全性、パフォーマンス、信頼性を完全に可視化できるようにしています。すべてのコンポーネントは、自動アラートとインシデント対応プロセスにより継続的に監視されています。
 
-<div id="comprehensive-monitoring-stack">
-  ### 包括的な監視スタック
-</div>
+### 包括的な監視スタック {#comprehensive-monitoring-stack}
 
 <CardGroup cols={2}>
   <Card title="Coralogix" icon="magnifying-glass-chart">
@@ -248,9 +214,7 @@ spec:
   </Card>
 </CardGroup>
 
-<div id="coralogix-tracing-logging">
-  ### Coralogix: トレーシングとログ取得
-</div>
+### Coralogix: トレーシングとログ取得 {#coralogix-tracing-logging}
 
 Coralogix はアプリケーション層に対する**完全なオブザーバビリティ**を提供します。
 
@@ -276,9 +240,7 @@ Coralogix はアプリケーション層に対する**完全なオブザーバ�
 - **アラート連携**: Slack チャンネルおよびオンコールエンジニアへの自動ルーティング
 - **カスタムダッシュボード**: ビジネス固有のメトリクスをステークホルダーがリアルタイムに閲覧可能
 
-<div id="datadog-alerting-synthetics">
-  ### Datadog: アラートとシンセティック監視
-</div>
+### Datadog: アラートとシンセティック監視 {#datadog-alerting-synthetics}
 
 Datadog は**プロアクティブな監視**と継続的な検証を提供します。
 
@@ -306,9 +268,7 @@ Datadog は**プロアクティブな監視**と継続的な検証を提供し�
 | **パフォーマンステスト** | 60 秒ごと | 5 リージョン | レイテンシー (p50/p95/p99)、スループット、エラー率 |
 | **認証テスト** | 5 分ごと | 2 リージョン | API キー検証、レート制限、OAuth フロー |
 
-<div id="slack-integration-incident-management">
-  ### Slack 連携とインシデント管理
-</div>
+### Slack 連携とインシデント管理 {#slack-integration-incident-management}
 
 すべての監視システムは、即時の可視性と迅速な対応のために、**専用の Slack チャンネル** と連携しています:
 
@@ -348,9 +308,7 @@ flowchart LR
 ```
 
 
-<div id="alerting-incidents">
-  ### アラートとインシデント
-</div>
+### アラートとインシデント {#alerting-incidents}
 
 **開発者アサインのプロセス:**
 
@@ -371,22 +329,16 @@ flowchart LR
 
 ---
 
-<div id="security-compliance">
-  ## セキュリティとコンプライアンス
-</div>
+## セキュリティとコンプライアンス {#security-compliance}
 
-<div id="network-security">
-  ### ネットワークセキュリティ
-</div>
+### ネットワークセキュリティ {#network-security}
 
 - **VPC 分離** — パブリックインターネットからの完全なネットワーク分離
 - **セキュリティグループ** — 厳格なインバウンド／アウトバウンドルール、デフォルト拒否ポリシー
 - **TLS の徹底適用** — すべての内部・外部トラフィックを暗号化
 - **シークレット管理** — 機密性の高い認証情報を AWS Secrets Manager で管理
 
-<div id="access-control">
-  ### アクセス制御
-</div>
+### アクセス制御 {#access-control}
 
 - **RBAC** — すべての操作に対する Kubernetes ロールベースのアクセス制御
 - **SSO 統合** — エンタープライズ向け ID プロバイダーとの統合
@@ -394,22 +346,16 @@ flowchart LR
 
 ---
 
-<div id="disaster-recovery">
-  ## 災害復旧
-</div>
+## 災害復旧 {#disaster-recovery}
 
-<div id="recovery-objectives">
-  ### 復旧目標
-</div>
+### 復旧目標 {#recovery-objectives}
 
 | 指標 | 目標 | 現状 |
 |--------|--------|---------|
 | **RTO** (Recovery Time Objective) | 15分未満 | 約5分 |
 | **RPO** (Recovery Point Objective) | 1分未満 | リアルタイムでのレプリケーション |
 
-<div id="resilience-features">
-  ### レジリエンス機能
-</div>
+### レジリエンス機能 {#resilience-features}
 
 - **マルチ AZ レプリケーション** — 可用性ゾーン間でのデータ複製
 - **自動フェイルオーバー** — Route 53 のヘルスチェックによって DNS フェイルオーバーを実行
@@ -418,13 +364,9 @@ flowchart LR
 
 ---
 
-<div id="production-ready-reliability-guarantees">
-  ## 本番環境対応の信頼性保証
-</div>
+## 本番環境対応の信頼性保証 {#production-ready-reliability-guarantees}
 
-<div id="why-our-infrastructure-is-rock-solid">
-  ### なぜ当社のインフラは堅牢なのか
-</div>
+### なぜ当社のインフラは堅牢なのか {#why-our-infrastructure-is-rock-solid}
 
 Benzinga のインフラは、**大規模な本番環境で検証済み**であり、実運用で日次数百万件のリクエストを高い信頼性で処理しています。
 
@@ -444,9 +386,7 @@ Benzinga のインフラは、**大規模な本番環境で検証済み**であ�
   </Card>
 </CardGroup>
 
-<div id="monitoring-observability-excellence">
-  ### モニタリングとオブザーバビリティの徹底
-</div>
+### モニタリングとオブザーバビリティの徹底 {#monitoring-observability-excellence}
 
 当社の**包括的なモニタリング**により、問題はお客様のビジネスへ影響が及ぶ前に検知・解決されます。
 
@@ -465,9 +405,7 @@ Benzinga のインフラは、**大規模な本番環境で検証済み**であ�
   </Step>
 </Steps>
 
-<div id="client-confidence-what-this-means-for-you">
-  ### クライアントからの信頼: それがお客様にもたらすもの
-</div>
+### クライアントからの信頼: それがお客様にもたらすもの {#client-confidence-what-this-means-for-you}
 
 Benzinga の API と連携することで、次のような仕組みによって支えられた **本番環境対応のインフラストラクチャ** に接続できます。
 
@@ -486,9 +424,7 @@ Benzinga の API と連携することで、次のような仕組みによって
 
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#summary}
 
 Benzinga のインフラストラクチャは、次の要素により **エンタープライズグレードの信頼性** を提供します。
 

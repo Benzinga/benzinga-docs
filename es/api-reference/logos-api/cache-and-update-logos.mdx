@@ -1,0 +1,188 @@
+---
+title: "Almacenar en caché y actualizar logotipos"
+description: "Mantén tu propia copia de los archivos de logotipos y descarga solo los que hayan cambiado desde tu última sincronización."
+---
+
+Si muestras logotipos de muchos valores, guarda una copia de los archivos de logotipos en tu sistema y actualízala con el endpoint [Sincronizar logotipos de forma masiva](/es/api-reference/logos-api/get-logos-sync). Tras la primera descarga completa, cada actualización descarga solo los logotipos que hayan cambiado, en lugar del conjunto completo.
+
+## Guarde los archivos, no los enlaces {#save-the-files-not-the-links}
+
+Los enlaces de los `fields` de cada logotipo dejan de funcionar 24 horas después de que la API los devuelva. Descargue los archivos y sírvalos desde su propio almacenamiento. No almacene los enlaces.
+
+* Descargue los archivos poco después de recibir cada página. Todos los enlaces de una respuesta caducan 24 horas después de emitirse dicha respuesta.
+* Use cada enlace tal como se devuelve. El formato de los enlaces puede cambiar, así que no los construya usted mismo ni extraiga valores de ellos.
+* Para obtener de nuevo enlaces válidos para un logotipo, vuelva a solicitarlo a la API.
+
+## Parámetros de sincronización {#sync-parameters}
+
+| Parámetro       | Valor                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fields`        | Los tipos de logotipo que almacena, como `logo_light,logo_dark`.                                                                                        |
+| `pagesize`      | `1000`, el máximo.                                                                                                                                      |
+| `page`          | El número de página. La primera página es la `0`.                                                                                                       |
+| `updated_since` | Solo para actualizaciones. Una marca de tiempo Unix en segundos (UTC), como `1797379200`. Devuelve los logotipos actualizados en ese momento o después. |
+
+Los resultados se ordenan de más a menos reciente según su fecha de actualización. Solicite las páginas `0`, `1`, `2`, etc., hasta que una página no devuelva ningún logotipo. No se detenga en una página que tenga menos logotipos que `pagesize`: una página puede venir incompleta antes de la última.
+
+Envíe los mismos valores de `fields`, `scale`, `composite_radius` y `require_cik` en cada ejecución. Si los cambia, realice una actualización completa: una actualización incremental solo devuelve los logotipos que han cambiado, por lo que los logotipos que ya tiene mantendrían la configuración anterior.
+
+## Elija una clave para su copia {#choose-a-key-for-your-copy}
+
+Cada logotipo tiene un array `securities`. Guarde los archivos con el identificador de valor que utilice su sistema, como ISIN, CIK o FIGI. Un mismo logotipo puede abarcar varios valores, por ejemplo, la misma compañía cotizada en varias bolsas, así que guarde sus archivos con cada uno de ellos. Si dos logotipos incluyen el mismo valor, conserve el que tenga la fecha `updated` más reciente. Los resultados se devuelven del más reciente al más antiguo, por lo que será el primero que reciba.
+
+No utilice el `id` del logotipo como clave. Un logotipo puede recibir un nuevo `id` al actualizarse, y su `id` anterior no vuelve a devolverse.
+
+## Programación recomendada {#recommended-schedule}
+
+| Frecuencia          | Qué ejecutar                                | Motivo                                                                                                      |
+| ------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Una vez, al empezar | [Actualización completa](#full-refresh)     | Crea tu copia.                                                                                              |
+| A diario            | [Actualización](#update-changed-logos-only) | Descarga solo los logotipos que han cambiado. Puedes ejecutarla con más frecuencia, por ejemplo, cada hora. |
+| Semanalmente        | [Actualización completa](#full-refresh)     | Elimina los logotipos que Benzinga ha retirado. Las actualizaciones no notifican las eliminaciones.         |
+
+## Actualización completa {#full-refresh}
+
+<Steps>
+  <Step title="Registre la hora de inicio">
+    Anote la hora actual como marca de tiempo Unix.
+  </Step>
+
+  <Step title="Descargue todos los logotipos">
+    Solicite páginas sin `updated_since`, empezando por la página `0`, hasta que una página no devuelva ningún logotipo. Para cada logotipo, descargue cada archivo de `fields` y guárdelo en cada valor de `securities`, reemplazando los archivos que ya tenga.
+  </Step>
+
+  <Step title="Capture los cambios realizados durante la actualización">
+    Vuelva a solicitar páginas con `updated_since` establecido en la hora de inicio menos una hora y guarde esos logotipos del mismo modo. Un logotipo que cambie mientras recorre los resultados puede pasar a una página que ya haya leído. Esta segunda pasada lo recupera.
+  </Step>
+
+  <Step title="Elimine los logotipos retirados">
+    Elimine los archivos guardados de todos los valores que no hayan aparecido en los pasos 2 o 3. Benzinga ya no tiene logotipo para esos valores.
+  </Step>
+
+  <Step title="Guarde la hora de la última sincronización">
+    Almacene la hora de inicio del paso 1 como hora de su última sincronización.
+  </Step>
+</Steps>
+
+## Actualización: solo logotipos modificados {#update-changed-logos-only}
+
+<Steps>
+  <Step title="Registrar la hora de inicio">
+    Anota la hora actual como marca de tiempo Unix.
+  </Step>
+
+  <Step title="Descargar los logotipos modificados">
+    Solicita páginas con `updated_since` establecido en la hora de tu última sincronización menos una hora, empezando por la página `0`, hasta que una página no devuelva logotipos. La hora de solapamiento compensa cualquier diferencia entre tu reloj y el de Benzinga.
+  </Step>
+
+  <Step title="Reemplazar los archivos">
+    Para cada logotipo, descarga cada archivo de `fields` y reemplaza el archivo guardado de cada valor incluido en `securities`. Si un tipo que solicitaste no aparece en el `fields` de un logotipo, ese logotipo no tiene imagen de ese tipo: elimina cualquier copia que tengas guardada.
+  </Step>
+
+  <Step title="Guardar la hora de la última sincronización">
+    Cuando todas las páginas se hayan obtenido correctamente, guarda la hora de inicio del paso 1 como hora de tu última sincronización. Si la actualización falla, no la modifiques; así, la siguiente ejecución volverá a cubrir el mismo período.
+  </Step>
+</Steps>
+
+Una actualización puede devolver logotipos cuyas imágenes no han cambiado: logotipos de la hora de solapamiento y logotipos en los que solo cambió `securities`. Volver a guardar la misma imagen no causa ningún problema.
+
+## Logotipos eliminados {#removed-logos}
+
+Cuando Benzinga elimina un logotipo, el endpoint de sincronización deja de devolverlo. Las actualizaciones no incluyen ningún campo que indique que un logotipo se ha eliminado. Las eliminaciones se detectan con una actualización completa: borra los archivos guardados de todos los valores que esta no haya devuelto, como en el paso 4 de la [actualización completa](#full-refresh). Si haces una actualización completa semanal, un logotipo eliminado permanecerá en tu copia como máximo una semana.
+
+Si un valor pasa a tener otro logotipo, la siguiente actualización devuelve ese logotipo con el valor incluido en `securities`, y reemplazas los archivos como de costumbre.
+
+## Ejemplo {#example}
+
+Este script de Python mantiene una copia de los logotipos claros y oscuros en una carpeta `logos/`, con una subcarpeta por ISIN. Ejecuta `python sync_logos.py full` una primera vez y después cada semana, y `python sync_logos.py update` a diario.
+
+```python sync_logos.py
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+API_URL = "https://api.benzinga.com/api/v2.1/logos/sync"
+TOKEN = os.environ["BENZINGA_API_KEY"]
+FIELDS = ["logo_light", "logo_dark"]
+KEY = "isin"  # El identificador del valor que usa como clave, por ejemplo "isin", "cik" o "figi".
+ROOT = Path("logos")
+STATE = ROOT / "last_sync.json"
+OVERLAP = 3600  # Una hora, en segundos.
+
+http = requests.Session()
+
+
+def pages(updated_since=None):
+    """Yield every logo, page by page, until a page returns no logos."""
+    page = 0
+    while True:
+        params = {"token": TOKEN, "fields": ",".join(FIELDS), "pagesize": 1000, "page": page}
+        if updated_since is not None:
+            params["updated_since"] = updated_since
+        resp = http.get(API_URL, params=params, timeout=60)
+        resp.raise_for_status()
+        logos = resp.json().get("data") or []
+        if not logos:
+            return
+        yield from logos
+        page += 1
+
+
+def download(url):
+    resp = http.get(url, timeout=60)
+    resp.raise_for_status()
+    return resp.content
+
+
+def save_all(logos):
+    """Save each logo's files under its securities. Return the keys saved."""
+    saved = set()
+    for logo in logos:
+        # Primero los más recientes: si una clave ya se guardó en esta pasada, tiene un logo más reciente.
+        keys = {s[KEY] for s in logo.get("securities") or [] if s.get(KEY)} - saved
+        if not keys:
+            continue
+        for field in FIELDS:
+            url = (logo.get("fields") or {}).get(field)
+            image = download(url) if url else None
+            ext = "svg" if "_vector_" in field else "png"
+            for key in keys:
+                path = ROOT / key / f"{field}.{ext}"
+                if image is None:
+                    path.unlink(missing_ok=True)  # El logo no tiene ninguna imagen de este tipo.
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(image)
+        saved |= keys
+    return saved
+
+
+def full_refresh():
+    ROOT.mkdir(exist_ok=True)
+    started = int(time.time())
+    seen = save_all(pages())
+    seen |= save_all(pages(updated_since=started - OVERLAP))
+    for folder in ROOT.iterdir():
+        if folder.is_dir() and folder.name not in seen:
+            shutil.rmtree(folder)  # Benzinga eliminó este logo.
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+def update():
+    started = int(time.time())
+    last_sync = json.loads(STATE.read_text())["last_sync"]
+    save_all(pages(updated_since=last_sync - OVERLAP))
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["full"]:
+        full_refresh()
+    else:
+        update()
+```

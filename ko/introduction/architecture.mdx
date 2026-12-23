@@ -8,9 +8,7 @@ icon: microchip
   Benzinga의 인프라는 **99.9% 가용성**을 보장하도록 설계되어, 애플리케이션이 24시간 실시간 금융 데이터를 안정적으로 수신할 수 있도록 합니다. 프로덕션 환경은 실전에서 검증되었으며, 완전한 모니터링과 주 5일 24시간 온콜 엔지니어링 지원으로 뒷받침됩니다.
 </Note>
 
-<div id="overview">
-  ## 개요
-</div>
+## 개요 {#overview}
 
 당사의 플랫폼은 AWS 관리형 서비스, Kubernetes 오케스트레이션, GitOps 배포 방식을 활용하는 현대적인 클라우드 네이티브 아키텍처 위에 구축되어 있습니다. 이 **프로덕션급 인프라**는 포괄적인 가시성과 자동 확장 기능을 통해 매일 수백만 건의 API 요청을 처리하면서도 100ms 미만의 응답 시간을 유지합니다.
 
@@ -30,13 +28,9 @@ icon: microchip
 
 ---
 
-<div id="core-infrastructure">
-  ## 핵심 인프라
-</div>
+## 핵심 인프라 {#core-infrastructure}
 
-<div id="aws-cloud-foundation">
-  ### AWS 클라우드 기반
-</div>
+### AWS 클라우드 기반 {#aws-cloud-foundation}
 
 당사 인프라는 전적으로 **Amazon Web Services (AWS)** 에서 운영되며, 다음과 같은 이점을 활용합니다:
 
@@ -55,9 +49,7 @@ icon: microchip
   </Card>
 </CardGroup>
 
-<div id="kubernetes-infrastructure">
-  ### Kubernetes 인프라
-</div>
+### Kubernetes 인프라 {#kubernetes-infrastructure}
 
 우리는 안전한 배포와 환경 격리를 보장하기 위해 **두 개의 전용 Kubernetes 클러스터**를 운영합니다:
 
@@ -66,9 +58,7 @@ icon: microchip
 | **Staging 클러스터** | 개발자 테스트, QA 검증, 통합 테스트 | 코드 변경 사항을 먼저 배포해 검증 |
 | **Production 클러스터** | SLA가 보장되는 실시간 고객 트래픽 처리 | 검증된 릴리스만 승격 |
 
-<div id="key-kubernetes-components">
-  #### 주요 Kubernetes 컴포넌트
-</div>
+#### 주요 Kubernetes 컴포넌트 {#key-kubernetes-components}
 
 - **Karpenter** — 분 단위가 아닌 수 초 만에 적정 규모의 컴퓨팅 리소스를 프로비저닝하는 AWS 네이티브 노드 오토스케일러
 - **Horizontal Pod Autoscaler (HPA)** — CPU, 메모리 및 사용자 정의 메트릭 기반의 자동 Pod 스케일링
@@ -77,13 +67,9 @@ icon: microchip
 
 ---
 
-<div id="api-gateway-traffic-management">
-  ## API 게이트웨이 및 트래픽 관리
-</div>
+## API 게이트웨이 및 트래픽 관리 {#api-gateway-traffic-management}
 
-<div id="kong-gateway">
-  ### Kong Gateway
-</div>
+### Kong Gateway {#kong-gateway}
 
 모든 API 트래픽은 **Kong Gateway**를 통해 흐르며 다음 기능을 제공합니다:
 
@@ -102,9 +88,7 @@ icon: microchip
   </Step>
 </Steps>
 
-<div id="route-53-dns">
-  ### Route 53 DNS
-</div>
+### Route 53 DNS {#route-53-dns}
 
 AWS Route 53는 다음 기능을 제공합니다:
 
@@ -114,15 +98,11 @@ AWS Route 53는 다음 기능을 제공합니다:
 
 ---
 
-<div id="cicd-pipeline">
-  ## CI/CD 파이프라인
-</div>
+## CI/CD 파이프라인 {#cicd-pipeline}
 
 배포 파이프라인은 코드가 프로덕션 환경에 반영되기 전에 엄격한 품질 게이트를 강제합니다.
 
-<div id="development-workflow">
-  ### 개발 워크플로
-</div>
+### 개발 워크플로 {#development-workflow}
 
 ```mermaid
 flowchart LR
@@ -139,9 +119,7 @@ flowchart LR
 ```
 
 
-<div id="pipeline-stages">
-  ### 파이프라인 단계
-</div>
+### 파이프라인 단계 {#pipeline-stages}
 
 | 단계 | 설명 | 품질 게이트 |
 |-------|-------------|--------------|
@@ -152,9 +130,7 @@ flowchart LR
 | **Peer Review** | 2명의 개발자가 수행하는 수동 코드 리뷰 | 두 명의 승인 필요 |
 | **GitOps Update** | ArgoCD 리포지토리에서 이미지 태그 업데이트 | 수동 승급 |
 
-<div id="gitops-with-argocd">
-  ### ArgoCD를 사용한 GitOps
-</div>
+### ArgoCD를 사용한 GitOps {#gitops-with-argocd}
 
 모든 배포는 GitOps 원칙을 따르며 **ArgoCD**를 통해 관리됩니다:
 
@@ -169,15 +145,11 @@ flowchart LR
 
 ---
 
-<div id="auto-scaling-architecture">
-  ## 자동 확장 아키텍처
-</div>
+## 자동 확장 아키텍처 {#auto-scaling-architecture}
 
 당사 인프라는 트래픽 급증을 처리하기 위해 여러 수준에서 자동으로 확장됩니다.
 
-<div id="pod-level-scaling-hpa">
-  ### Pod 수준 스케일링 (HPA)
-</div>
+### Pod 수준 스케일링 (HPA) {#pod-level-scaling-hpa}
 
 각 서비스 배포에는 Horizontal Pod Autoscaler 구성이 포함됩니다:
 
@@ -204,9 +176,7 @@ spec:
 * 사용자 정의 지표(요청 큐 깊이, 지연 시간 백분위수)
 
 
-<div id="node-level-scaling-karpenter">
-  ### 노드 수준 스케일링 (Karpenter)
-</div>
+### 노드 수준 스케일링 (Karpenter) {#node-level-scaling-karpenter}
 
 **Karpenter**는 클러스터 용량을 다음과 같이 관리합니다.
 
@@ -217,15 +187,11 @@ spec:
 
 ---
 
-<div id="production-grade-observability-monitoring">
-  ## 프로덕션 수준의 오브저버빌리티 및 모니터링
-</div>
+## 프로덕션 수준의 오브저버빌리티 및 모니터링 {#production-grade-observability-monitoring}
 
 우리 인프라는 여러 계층의 오브저버빌리티를 갖춘 **엔터프라이즈급 모니터링**을 적용해 시스템 상태, 성능, 신뢰성에 대한 완전한 가시성을 보장합니다. 모든 컴포넌트는 자동 경보 및 인시던트 대응 프로토콜과 함께 상시 모니터링됩니다.
 
-<div id="comprehensive-monitoring-stack">
-  ### 포괄적인 모니터링 스택
-</div>
+### 포괄적인 모니터링 스택 {#comprehensive-monitoring-stack}
 
 <CardGroup cols={2}>
   <Card title="Coralogix" icon="magnifying-glass-chart">
@@ -248,9 +214,7 @@ spec:
   </Card>
 </CardGroup>
 
-<div id="coralogix-tracing-logging">
-  ### Coralogix: 트레이싱 및 로깅
-</div>
+### Coralogix: 트레이싱 및 로깅 {#coralogix-tracing-logging}
 
 Coralogix는 애플리케이션 계층에 대한 **완전한 가시성(Observability)** 을 제공합니다:
 
@@ -276,9 +240,7 @@ Coralogix는 애플리케이션 계층에 대한 **완전한 가시성(Observabi
 - **알림 연동**: Slack 채널 및 온콜 담당 엔지니어에게 자동 라우팅
 - **커스텀 대시보드**: 비즈니스별 메트릭을 이해관계자가 실시간으로 확인 가능
 
-<div id="datadog-alerting-synthetics">
-  ### Datadog: 알림 및 Synthetics
-</div>
+### Datadog: 알림 및 Synthetics {#datadog-alerting-synthetics}
 
 Datadog은 **사전 예방적 모니터링**과 지속적인 검증 기능을 제공합니다:
 
@@ -306,9 +268,7 @@ Datadog은 **사전 예방적 모니터링**과 지속적인 검증 기능을 �
 | **성능 테스트** | 60초마다 | 5개 리전 | 지연 시간(p50/p95/p99), 처리량, 오류율 |
 | **인증 테스트** | 5분마다 | 2개 리전 | API 키 검증, 요청 제한(rate limiting), OAuth 플로우 |
 
-<div id="slack-integration-incident-management">
-  ### Slack 연동 &amp; 인시던트 관리
-</div>
+### Slack 연동 &amp; 인시던트 관리 {#slack-integration-incident-management}
 
 모든 모니터링 시스템은 **전용 Slack 채널**과 연동되어 즉각적인 가시성과 빠른 대응을 제공합니다:
 
@@ -348,9 +308,7 @@ flowchart LR
 ```
 
 
-<div id="alerting-incidents">
-  ### 알림 및 인시던트
-</div>
+### 알림 및 인시던트 {#alerting-incidents}
 
 **개발자 배정 프로세스:**
 
@@ -371,22 +329,16 @@ flowchart LR
 
 ---
 
-<div id="security-compliance">
-  ## 보안 및 컴플라이언스
-</div>
+## 보안 및 컴플라이언스 {#security-compliance}
 
-<div id="network-security">
-  ### 네트워크 보안
-</div>
+### 네트워크 보안 {#network-security}
 
 - **VPC 격리** — 퍼블릭 인터넷으로부터 완전한 네트워크 분리
 - **보안 그룹(Security Groups)** — 엄격한 인바운드/아웃바운드 규칙, 기본 거부(deny-by-default) 정책
 - **전 구간 TLS(TLS Everywhere)** — 모든 내부 및 외부 트래픽을 암호화
 - **시크릿 관리(Secrets Management)** — 민감한 자격 증명을 AWS Secrets Manager로 관리
 
-<div id="access-control">
-  ### 액세스 제어
-</div>
+### 액세스 제어 {#access-control}
 
 - **RBAC** — 모든 작업에 대한 Kubernetes 역할 기반 액세스 제어
 - **SSO 통합** — 엔터프라이즈 ID 공급자(Identity Provider) 연동
@@ -394,22 +346,16 @@ flowchart LR
 
 ---
 
-<div id="disaster-recovery">
-  ## 재해 복구
-</div>
+## 재해 복구 {#disaster-recovery}
 
-<div id="recovery-objectives">
-  ### 복구 목표
-</div>
+### 복구 목표 {#recovery-objectives}
 
 | 지표 | 목표 | 현재 |
 |--------|--------|---------|
 | **RTO** (Recovery Time Objective) | < 15분 | 약 5분 |
 | **RPO** (Recovery Point Objective) | < 1분 | 실시간 복제 |
 
-<div id="resilience-features">
-  ### 탄력성 기능
-</div>
+### 탄력성 기능 {#resilience-features}
 
 - **다중 AZ 복제** — 가용 영역 간 데이터 복제
 - **자동 장애 조치** — Route 53 상태 검사로 DNS 장애 조치 수행
@@ -418,13 +364,9 @@ flowchart LR
 
 ---
 
-<div id="production-ready-reliability-guarantees">
-  ## 프로덕션 환경급 신뢰성 보장
-</div>
+## 프로덕션 환경급 신뢰성 보장 {#production-ready-reliability-guarantees}
 
-<div id="why-our-infrastructure-is-rock-solid">
-  ### 우리의 인프라가 견고한 이유
-</div>
+### 우리의 인프라가 견고한 이유 {#why-our-infrastructure-is-rock-solid}
 
 Benzinga의 인프라는 **대규모 프로덕션 환경에서 검증**되었으며, 입증된 안정성으로 하루 수백만 건의 요청을 처리합니다:
 
@@ -444,9 +386,7 @@ Benzinga의 인프라는 **대규모 프로덕션 환경에서 검증**되었으
   </Card>
 </CardGroup>
 
-<div id="monitoring-observability-excellence">
-  ### 모니터링 및 옵저버빌리티
-</div>
+### 모니터링 및 옵저버빌리티 {#monitoring-observability-excellence}
 
 당사의 **종합적인 모니터링**은 문제가 귀사의 비즈니스에 영향을 미치기 전에 탐지되고 해결되도록 합니다:
 
@@ -465,9 +405,7 @@ Benzinga의 인프라는 **대규모 프로덕션 환경에서 검증**되었으
   </Step>
 </Steps>
 
-<div id="client-confidence-what-this-means-for-you">
-  ### 고객 신뢰: 이것이 여러분에게 의미하는 바
-</div>
+### 고객 신뢰: 이것이 여러분에게 의미하는 바 {#client-confidence-what-this-means-for-you}
 
 Benzinga의 API를 통합하면, 다음과 같은 요소로 뒷받침되는 **프로덕션급 인프라**에 연결하게 됩니다:
 
@@ -486,9 +424,7 @@ Benzinga의 API를 통합하면, 다음과 같은 요소로 뒷받침되는 **�
 
 ---
 
-<div id="summary">
-  ## 요약
-</div>
+## 요약 {#summary}
 
 Benzinga의 인프라는 다음과 같은 요소를 통해 **엔터프라이즈급 신뢰성**을 제공합니다:
 

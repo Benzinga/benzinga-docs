@@ -8,9 +8,7 @@ icon: microchip
   La infraestructura de Benzinga está diseñada para una **disponibilidad del 99,9%**, lo que garantiza que tus aplicaciones reciban datos financieros confiables y en tiempo real en todo momento. Nuestro entorno de producción está exhaustivamente probado, completamente monitorizada y respaldado por soporte de ingeniería de guardia 24/5.
 </Note>
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Nuestra plataforma está construida sobre una arquitectura moderna, nativa de la nube, que aprovecha servicios administrados de AWS, orquestación con Kubernetes y prácticas de despliegue GitOps. Esta **infraestructura de nivel de producción** procesa millones de solicitudes de API diariamente mientras mantiene tiempos de respuesta por debajo de 100 ms, con observabilidad completa y escalado automatizado.
 
@@ -30,13 +28,9 @@ Nuestra plataforma está construida sobre una arquitectura moderna, nativa de la
 
 ---
 
-<div id="core-infrastructure">
-  ## Infraestructura principal
-</div>
+## Infraestructura principal {#core-infrastructure}
 
-<div id="aws-cloud-foundation">
-  ### Base en la nube de AWS
-</div>
+### Base en la nube de AWS {#aws-cloud-foundation}
 
 Nuestra infraestructura se ejecuta completamente en **Amazon Web Services (AWS)**, aprovechando:
 
@@ -55,9 +49,7 @@ Nuestra infraestructura se ejecuta completamente en **Amazon Web Services (AWS)*
   </Card>
 </CardGroup>
 
-<div id="kubernetes-infrastructure">
-  ### Infraestructura de Kubernetes
-</div>
+### Infraestructura de Kubernetes {#kubernetes-infrastructure}
 
 Operamos **dos clústeres de Kubernetes dedicados** para garantizar despliegues seguros y aislamiento de entornos:
 
@@ -66,9 +58,7 @@ Operamos **dos clústeres de Kubernetes dedicados** para garantizar despliegues 
 | **Clúster de Staging** | Pruebas de desarrollo, validación de QA, pruebas de integración | Los cambios de código se despliegan primero para su validación |
 | **Clúster de Producción** | Tráfico de clientes en producción con garantías de SLA | Solo se promueven versiones ya verificadas |
 
-<div id="key-kubernetes-components">
-  #### Componentes clave de Kubernetes
-</div>
+#### Componentes clave de Kubernetes {#key-kubernetes-components}
 
 - **Karpenter** — Autoescalador de nodos nativo de AWS que aprovisiona recursos de cómputo del tamaño adecuado en segundos, no minutos
 - **Horizontal Pod Autoscaler (HPA)** — Escalado automático de pods basado en CPU, memoria y métricas personalizadas
@@ -77,13 +67,9 @@ Operamos **dos clústeres de Kubernetes dedicados** para garantizar despliegues 
 
 ---
 
-<div id="api-gateway-traffic-management">
-  ## API Gateway y gestión del tráfico
-</div>
+## API Gateway y gestión del tráfico {#api-gateway-traffic-management}
 
-<div id="kong-gateway">
-  ### Kong Gateway
-</div>
+### Kong Gateway {#kong-gateway}
 
 Todo el tráfico de la API pasa a través de **Kong Gateway**, que proporciona:
 
@@ -102,9 +88,7 @@ Todo el tráfico de la API pasa a través de **Kong Gateway**, que proporciona:
   </Step>
 </Steps>
 
-<div id="route-53-dns">
-  ### Route 53 DNS
-</div>
+### Route 53 DNS {#route-53-dns}
 
 AWS Route 53 proporciona:
 
@@ -114,15 +98,11 @@ AWS Route 53 proporciona:
 
 ---
 
-<div id="cicd-pipeline">
-  ## Pipeline de CI/CD
-</div>
+## Pipeline de CI/CD {#cicd-pipeline}
 
 Nuestro pipeline de despliegue aplica estrictos controles de calidad antes de que cualquier código llegue a producción.
 
-<div id="development-workflow">
-  ### Flujo de desarrollo
-</div>
+### Flujo de desarrollo {#development-workflow}
 
 ```mermaid
 flowchart LR
@@ -139,9 +119,7 @@ flowchart LR
 ```
 
 
-<div id="pipeline-stages">
-  ### Etapas del pipeline
-</div>
+### Etapas del pipeline {#pipeline-stages}
 
 | Etapa | Descripción | Control de calidad |
 |-------|-------------|-------------------|
@@ -152,9 +130,7 @@ flowchart LR
 | **Revisión por pares** | Revisión de código manual por 2 desarrolladores | Se requieren dos aprobaciones |
 | **Actualización GitOps** | Etiqueta de imagen actualizada en el repositorio de ArgoCD | Promoción manual |
 
-<div id="gitops-with-argocd">
-  ### GitOps con ArgoCD
-</div>
+### GitOps con ArgoCD {#gitops-with-argocd}
 
 Todos los despliegues se gestionan mediante **ArgoCD**, siguiendo los principios de GitOps:
 
@@ -169,15 +145,11 @@ Todos los despliegues se gestionan mediante **ArgoCD**, siguiendo los principios
 
 ---
 
-<div id="auto-scaling-architecture">
-  ## Arquitectura de escalado automático
-</div>
+## Arquitectura de escalado automático {#auto-scaling-architecture}
 
 Nuestra infraestructura se escala automáticamente en varios niveles para manejar picos de tráfico.
 
-<div id="pod-level-scaling-hpa">
-  ### Autoescalado a nivel de pods (HPA)
-</div>
+### Autoescalado a nivel de pods (HPA) {#pod-level-scaling-hpa}
 
 Cada despliegue de servicio incluye la configuración de Horizontal Pod Autoscaler:
 
@@ -204,9 +176,7 @@ spec:
 * Métricas personalizadas (profundidad de la cola de solicitudes, percentiles de latencia)
 
 
-<div id="node-level-scaling-karpenter">
-  ### Escalado a nivel de nodo (Karpenter)
-</div>
+### Escalado a nivel de nodo (Karpenter) {#node-level-scaling-karpenter}
 
 **Karpenter** gestiona la capacidad del clúster mediante:
 
@@ -217,15 +187,11 @@ spec:
 
 ---
 
-<div id="production-grade-observability-monitoring">
-  ## Observabilidad y monitorización a nivel de producción
-</div>
+## Observabilidad y monitorización a nivel de producción {#production-grade-observability-monitoring}
 
 Nuestra infraestructura emplea **monitorización a nivel empresarial** con múltiples capas de observabilidad, lo que garantiza una visibilidad total del estado, el rendimiento y la fiabilidad del sistema. Cada componente se monitoriza de forma continua con alertas automatizadas y protocolos de respuesta a incidentes.
 
-<div id="comprehensive-monitoring-stack">
-  ### Stack de monitoreo integral
-</div>
+### Stack de monitoreo integral {#comprehensive-monitoring-stack}
 
 <CardGroup cols={2}>
   <Card title="Coralogix" icon="magnifying-glass-chart">
@@ -248,9 +214,7 @@ Nuestra infraestructura emplea **monitorización a nivel empresarial** con múlt
   </Card>
 </CardGroup>
 
-<div id="coralogix-tracing-logging">
-  ### Coralogix: Trazas y registros
-</div>
+### Coralogix: Trazas y registros {#coralogix-tracing-logging}
 
 Coralogix proporciona **observabilidad completa** en nuestra capa de aplicación:
 
@@ -276,9 +240,7 @@ Coralogix proporciona **observabilidad completa** en nuestra capa de aplicación
 - **Integración de alertas**: Enrutamiento automatizado a canales de Slack e ingenieros de guardia
 - **Paneles personalizados**: Métricas específicas del negocio visibles para las partes interesadas en tiempo real
 
-<div id="datadog-alerting-synthetics">
-  ### Datadog: Alertas y pruebas sintéticas
-</div>
+### Datadog: Alertas y pruebas sintéticas {#datadog-alerting-synthetics}
 
 Datadog proporciona **monitorización proactiva** y validación continua:
 
@@ -306,9 +268,7 @@ Datadog proporciona **monitorización proactiva** y validación continua:
 | **Pruebas de rendimiento** | Cada 60 s | 5 regiones | Latencia (p50/p95/p99), throughput, tasas de error |
 | **Pruebas de autenticación** | Cada 5 min | 2 regiones | Validación de clave de API, rate limiting, flujos OAuth |
 
-<div id="slack-integration-incident-management">
-  ### Integración con Slack y gestión de incidentes
-</div>
+### Integración con Slack y gestión de incidentes {#slack-integration-incident-management}
 
 Todos los sistemas de monitorización se integran con **canales dedicados de Slack** para visibilidad inmediata y respuesta rápida:
 
@@ -348,9 +308,7 @@ flowchart LR
 ```
 
 
-<div id="alerting-incidents">
-  ### Alertas e incidentes
-</div>
+### Alertas e incidentes {#alerting-incidents}
 
 **Proceso de asignación de desarrolladores:**
 
@@ -371,22 +329,16 @@ flowchart LR
 
 ---
 
-<div id="security-compliance">
-  ## Seguridad y cumplimiento normativo
-</div>
+## Seguridad y cumplimiento normativo {#security-compliance}
 
-<div id="network-security">
-  ### Seguridad de red
-</div>
+### Seguridad de red {#network-security}
 
 - **Aislamiento de VPC** — Segmentación completa de la red respecto de la Internet pública
 - **Security Groups** — Reglas estrictas de entrada/salida, con denegación por defecto
 - **TLS en todas partes** — Todo el tráfico interno y externo cifrado
 - **Gestión de secretos** — AWS Secrets Manager para credenciales confidenciales
 
-<div id="access-control">
-  ### Control de acceso
-</div>
+### Control de acceso {#access-control}
 
 - **RBAC** — Control de acceso basado en roles (RBAC) de Kubernetes para todas las operaciones
 - **Integración SSO** — Integración con el proveedor de identidad empresarial (SSO)
@@ -394,22 +346,16 @@ flowchart LR
 
 ---
 
-<div id="disaster-recovery">
-  ## Recuperación ante desastres
-</div>
+## Recuperación ante desastres {#disaster-recovery}
 
-<div id="recovery-objectives">
-  ### Objetivos de recuperación
-</div>
+### Objetivos de recuperación {#recovery-objectives}
 
 | Métrica | Objetivo | Actual |
 |--------|----------|--------|
 | **RTO** (Recovery Time Objective) | &lt; 15 minutos | ~5 minutos |
 | **RPO** (Recovery Point Objective) | &lt; 1 minuto | Replicación en tiempo real |
 
-<div id="resilience-features">
-  ### Características de resiliencia
-</div>
+### Características de resiliencia {#resilience-features}
 
 - **Replicación Multi-AZ** — Datos replicados entre zonas de disponibilidad
 - **Conmutación por error automatizada** — Las comprobaciones de estado de Route 53 activan la conmutación por error de DNS
@@ -418,13 +364,9 @@ flowchart LR
 
 ---
 
-<div id="production-ready-reliability-guarantees">
-  ## Garantías de confiabilidad a nivel de producción
-</div>
+## Garantías de confiabilidad a nivel de producción {#production-ready-reliability-guarantees}
 
-<div id="why-our-infrastructure-is-rock-solid">
-  ### Por qué nuestra infraestructura es a prueba de fallos
-</div>
+### Por qué nuestra infraestructura es a prueba de fallos {#why-our-infrastructure-is-rock-solid}
 
 La infraestructura de Benzinga está **probada en producción a gran escala**, gestionando millones de solicitudes diarias con fiabilidad demostrada:
 
@@ -444,9 +386,7 @@ La infraestructura de Benzinga está **probada en producción a gran escala**, g
   </Card>
 </CardGroup>
 
-<div id="monitoring-observability-excellence">
-  ### Excelencia en monitoreo y observabilidad
-</div>
+### Excelencia en monitoreo y observabilidad {#monitoring-observability-excellence}
 
 Nuestro **monitoreo integral** garantiza que los problemas se detecten y se resuelvan antes de que afecten su negocio:
 
@@ -465,9 +405,7 @@ Nuestro **monitoreo integral** garantiza que los problemas se detecten y se resu
   </Step>
 </Steps>
 
-<div id="client-confidence-what-this-means-for-you">
-  ### Confianza de los clientes: qué significa esto para usted
-</div>
+### Confianza de los clientes: qué significa esto para usted {#client-confidence-what-this-means-for-you}
 
 Cuando integra con las API de Benzinga, se conecta a una **infraestructura de nivel de producción** respaldada por:
 
@@ -486,9 +424,7 @@ Cuando integra con las API de Benzinga, se conecta a una **infraestructura de ni
 
 ---
 
-<div id="summary">
-  ## Resumen
-</div>
+## Resumen {#summary}
 
 La infraestructura de Benzinga ofrece **fiabilidad a nivel empresarial** mediante:
 

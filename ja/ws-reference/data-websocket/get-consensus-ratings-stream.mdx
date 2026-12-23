@@ -4,15 +4,11 @@ description: "リアルタイムのコンセンサス・レーティングおよ
 asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 ---
 
-<div id="overview">
-  ## 概要
-</div>
+## 概要 {#overview}
 
 複数アナリストの見解を集約したリアルタイムのコンセンサス・レーティングを購読し、統一されたレーティングと目標株価を取得できます。市場全体のセンチメントやアナリスト・コンセンサスの変化を追跡します。
 
-<div id="key-features">
-  ### 主な機能
-</div>
+### 主な機能 {#key-features}
 
 - **コンセンサス集約**: 特定銘柄に対するすべてのアナリスト・レーティングを統合したビュー
 - **目標株価コンセンサス**: 平均・高値・安値の目標株価
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 - **アナリスト数**: アナリストの総数および重複を除いたカバレッジ数を追跡
 - **柔軟な集計**: 件数または割合として表示
 
-<div id="use-cases">
-  ### ユースケース
-</div>
+### ユースケース {#use-cases}
 
 - コンセンサス・レーティングのダッシュボードやウィジェットを構築する
 - アナリスト全体のセンチメントの変化を追跡する
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/consensus-ratings-stream.yml consensusRatings"
 - 目標株価レンジ（高値・安値・平均）を監視する
 - コンセンサスが改善／悪化している銘柄を特定する
 
-<div id="quick-start">
-  ## クイックスタート
-</div>
+## クイックスタート {#quick-start}
 
 上部のインタラクティブなウェブソケットテスターを使用して接続し、リアルタイムでストリームをテストしてください。
 
-<div id="connection-url">
-  ### 接続 URL
-</div>
+### 接続 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### クエリパラメータ
-</div>
+### クエリパラメータ {#query-parameters}
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
@@ -57,9 +45,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `simplify` | No | レーティングを Buy／Hold／Sell に簡略化 |
 | `aggregate_type` | No | 集計種別: `number` または `percentage` |
 
-<div id="message-example">
-  ## メッセージ例
-</div>
+## メッセージ例 {#message-example}
 
 ```json
 {
@@ -88,9 +74,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="consensus-ratings">
-  ### コンセンサス・レーティング
-</div>
+### コンセンサス・レーティング {#consensus-ratings}
 
 | Rating | Numeric Value | Description |
 |--------|---------------|-------------|
@@ -100,9 +84,7 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `SELL` | 2.0 - 2.9 | 弱気のコンセンサス |
 | `STRONG_SELL` | 1.0 - 1.9 | 非常に弱気のコンセンサス |
 
-<div id="key-metrics">
-  ### 主要指標
-</div>
+### 主要指標 {#key-metrics}
 
 | Field | Description |
 |-------|-------------|
@@ -114,18 +96,14 @@ wss://api.benzinga.com/api/v1/consensus-ratings/stream?token=YOUR_TOKEN
 | `total_analyst_count` | レーティングの総数 |
 | `unique_analyst_count` | 重複を除いたアナリスト数 |
 
-<div id="interactive-commands">
-  ## 対話型コマンド
-</div>
+## 対話型コマンド {#interactive-commands}
 
 | Command | 説明 |
 |---------|-------------|
 | `ping` | 接続を維持します（`pong` で応答します） |
 | `replay` | キャッシュされた直近最大100件のメッセージを再送信します |
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## ベストプラクティス {#best-practices}
 
 - **コンセンサスの変化**: 時系列で `consensus_rating_val` の変化を監視する
 - **目標株価レンジ**: 現在株価を高値/安値目標と比較してバリュエーションの判断材料とする

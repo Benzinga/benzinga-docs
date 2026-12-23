@@ -4,9 +4,7 @@ sidebarTitle: "Java"
 icon: "java"
 ---
 
-<div id="bz-java-client">
-  # BZ-Java-Client
-</div>
+# BZ-Java-Client {#bz-java-client}
 
 開発者フレンドリーで型安全な Java SDK であり、*openapi* API を活用するために特化して設計されています。
 
@@ -20,15 +18,11 @@ icon: "java"
   </a>
 </div>
 
-<div id="summary">
-  ## 概要
-</div>
+## 概要 {#summary}
 
 Benzinga API 群：この REST API は、Benzinga のすべての API へのエンドポイントを提供します。
 
-<div id="table-of-contents">
-  ## 目次
-</div>
+## 目次 {#table-of-contents}
 
 * [BZ-Java-Client](#bz-java-client)
 * [SDK のインストール](#sdk-installation)
@@ -42,13 +36,9 @@ Benzinga API 群：この REST API は、Benzinga のすべての API へのエ�
 * [成熟度](#maturity)
 * [コントリビューション](#contributions)
 
-<div id="sdk-installation">
-  ## SDKのインストール
-</div>
+## SDKのインストール {#sdk-installation}
 
-<div id="getting-started">
-  ### はじめに
-</div>
+### はじめに {#getting-started}
 
 JDK 11 以降が必要です。
 
@@ -70,9 +60,7 @@ Maven：
 </dependency>
 ```
 
-<div id="how-to-build">
-  ### ビルド方法
-</div>
+### ビルド方法 {#how-to-build}
 
 git リポジトリをファイルシステムにクローンした後、*nix システムでは `./gradlew build`、Windows システムでは `gradlew.bat` を実行することで、ソースコードから SDK アーティファクトを `build` ディレクトリにビルドできます。
 
@@ -90,11 +78,9 @@ Windows の場合:
 gradlew.bat publishToMavenLocal -Pskip.signing
 ```
 
-<div id="sdk-example-usage">
-  ## SDK 使用例
-</div>
+## SDK 使用例 {#sdk-example-usage}
 
-### 例
+### 例 {#example}
 
 ```java
 package hello.world;
@@ -123,13 +109,9 @@ public class Application {
 }
 ```
 
-<div id="authentication">
-  ## 認証
-</div>
+## 認証 {#authentication}
 
-<div id="per-client-security-schemes">
-  ### クライアントごとのセキュリティスキーム
-</div>
+### クライアントごとのセキュリティスキーム {#per-client-security-schemes}
 
 このSDKでは、グローバルに次のセキュリティスキームをサポートしています。
 
@@ -166,99 +148,67 @@ public class Application {
 }
 ```
 
-<div id="available-resources-and-operations">
-  ## 利用可能なリソースと操作
-</div>
+## 利用可能なリソースと操作 {#available-resources-and-operations}
 
-<div id="analystinsights">
-  ### [analystInsights()](/ja/sdks/java/analystinsights/README)
-</div>
+### [analystInsights()](/ja/sdks/java/analystinsights/README) {#analystinsights}
 
 * [get](/ja/sdks/java/analystinsights/README#get) - アナリストインサイト V1 の取得
 
-<div id="analystreportsrawtext">
-  ### [analystReportsRawText()](/ja/sdks/java/analystreportsrawtext/README)
-</div>
+### [analystReportsRawText()](/ja/sdks/java/analystreportsrawtext/README) {#analystreportsrawtext}
 
 * [get](/ja/sdks/java/analystreportsrawtext/README#get) - アナリストレポートの生テキストデータを取得する
 
-<div id="bars">
-  ### [bars()](/ja/sdks/java/bars/README)
-</div>
+### [bars()](/ja/sdks/java/bars/README) {#bars}
 
 * [get](/ja/sdks/java/bars/README#get) - Bars v2 を取得
 
-<div id="bullsbearssaybearssay">
-  ### [bullsBearsSayBearsSay()](/ja/sdks/java/bullsbearssaybearssay/README)
-</div>
+### [bullsBearsSayBearsSay()](/ja/sdks/java/bullsbearssaybearssay/README) {#bullsbearssaybearssay}
 
 * [取得](/ja/sdks/java/bullsbearssaybearssay/README#get) - Bulls Say Bears Say V1 データを取得
 
-<div id="conferencecalls">
-  ### [conferenceCalls()](/ja/sdks/java/conferencecalls/README)
-</div>
+### [conferenceCalls()](/ja/sdks/java/conferencecalls/README) {#conferencecalls}
 
 * [get](/ja/sdks/java/conferencecalls/README#get) - カンファレンスコールを取得
 
-<div id="consensusratings">
-  ### [consensusRatings()](/ja/sdks/java/consensusratings/README)
-</div>
+### [consensusRatings()](/ja/sdks/java/consensusratings/README) {#consensusratings}
 
 * [get](/ja/sdks/java/consensusratings/README#get) - コンセンサスレーティングを取得
 
-<div id="derivedfiguresandratios">
-  ### [derivedFiguresAndRatios()](/ja/sdks/java/derivedfiguresandratios/README)
-</div>
+### [derivedFiguresAndRatios()](/ja/sdks/java/derivedfiguresandratios/README) {#derivedfiguresandratios}
 
 * [get](/ja/sdks/java/derivedfiguresandratios/README#get) - 派生指標および比率 v3 を取得
 
-<div id="dividends">
-  ### [dividends()](/ja/sdks/java/dividends/README)
-</div>
+### [dividends()](/ja/sdks/java/dividends/README) {#dividends}
 
 * [getV22](/ja/sdks/java/dividends/README#getv22) - 配当データ V2.2 を取得
 * [get](/ja/sdks/java/dividends/README#get) - 配当データ V2 および V2.1 を取得
 
-<div id="earningratios">
-  ### [earningRatios()](/ja/sdks/java/earningratios/README)
-</div>
+### [earningRatios()](/ja/sdks/java/earningratios/README) {#earningratios}
 
 * [get](/ja/sdks/java/earningratios/README#get) - earning ratios v2.1 を取得
 
-<div id="earnings">
-  ### [earnings()](/ja/sdks/java/earnings/README)
-</div>
+### [earnings()](/ja/sdks/java/earnings/README) {#earnings}
 
 * [get](/ja/sdks/java/earnings/README#get) - 決算情報を取得
 
-<div id="earningscalltranscripts">
-  ### [earningsCallTranscripts()](/ja/sdks/java/earningscalltranscripts/README)
-</div>
+### [earningsCallTranscripts()](/ja/sdks/java/earningscalltranscripts/README) {#earningscalltranscripts}
 
 * [get](/ja/sdks/java/earningscalltranscripts/README#get) - 決算説明会の書き起こしを取得
 * [getAudio](/ja/sdks/java/earningscalltranscripts/README#getaudio) - 決算説明会の書き起こし音声ファイルを取得
 
-<div id="economics">
-  ### [economics()](/ja/sdks/java/economics/README)
-</div>
+### [economics()](/ja/sdks/java/economics/README) {#economics}
 
 * [get](/ja/sdks/java/economics/README#get) - 経済データの取得
 
-<div id="events">
-  ### [events()](/ja/sdks/java/events/README)
-</div>
+### [events()](/ja/sdks/java/events/README) {#events}
 
 * [get](/ja/sdks/java/events/README#get) - イベントの取得
 
-<div id="fda">
-  ### [fda()](/ja/sdks/java/fda/README)
-</div>
+### [fda()](/ja/sdks/java/fda/README) {#fda}
 
 * [get](/ja/sdks/java/fda/README#get) - FDA データを取得
 
-<div id="fundamentals">
-  ### [fundamentals()](/ja/sdks/java/fundamentals/README)
-</div>
+### [fundamentals()](/ja/sdks/java/fundamentals/README) {#fundamentals}
 
 * [getV21](/ja/sdks/java/fundamentals/README#getv21) - ファンダメンタルズ V2.1 を取得
 * [getAlphaBeta](/ja/sdks/java/fundamentals/README#getalphabeta) - アルファ・ベータ V2.1 を取得
@@ -276,143 +226,99 @@ public class Application {
 * [getIncomeStatement](/ja/sdks/java/fundamentals/README#getincomestatement) - 損益計算書 V3 を取得
 * [getSharePriceRatios](/ja/sdks/java/fundamentals/README#getsharepriceratios) - 株価比率 V3 を取得
 
-<div id="governmenttradereports">
-  ### [governmentTradeReports()](/ja/sdks/java/governmenttradereports/README)
-</div>
+### [governmentTradeReports()](/ja/sdks/java/governmenttradereports/README) {#governmenttradereports}
 
 * [get](/ja/sdks/java/governmenttradereports/README#get) - 政府取引レポートを取得
 
-<div id="governmenttrades">
-  ### [governmentTrades()](/ja/sdks/java/governmenttrades/README)
-</div>
+### [governmentTrades()](/ja/sdks/java/governmenttrades/README) {#governmenttrades}
 
 * [get](/ja/sdks/java/governmenttrades/README#get) - 政府取引データを取得
 
-<div id="guidance">
-  ### [guidance()](/ja/sdks/java/guidance/README)
-</div>
+### [guidance()](/ja/sdks/java/guidance/README) {#guidance}
 
 * [get](/ja/sdks/java/guidance/README#get) - Guidance を取得
 
-<div id="insidertransaction">
-  ### [insiderTransaction()](/ja/sdks/java/insidertransaction/README)
-</div>
+### [insiderTransaction()](/ja/sdks/java/insidertransaction/README) {#insidertransaction}
 
 * [get](/ja/sdks/java/insidertransaction/README#get) - インサイダー取引情報を取得
 
-<div id="insidertransactions">
-  ### [insiderTransactions()](/ja/sdks/java/insidertransactions/README)
-</div>
+### [insiderTransactions()](/ja/sdks/java/insidertransactions/README) {#insidertransactions}
 
 * [getOwner](/ja/sdks/java/insidertransactions/README#getowner) - インサイダー取引のオーナー情報を取得
 
-<div id="ipos">
-  ### [ipos()](/ja/sdks/java/ipos/README)
-</div>
+### [ipos()](/ja/sdks/java/ipos/README) {#ipos}
 
 * [getV21](/ja/sdks/java/ipos/README#getv21) - IPOs v2.1 データを取得
 * [get](/ja/sdks/java/ipos/README#get) - IPOs v2 データを取得
 
-<div id="logos">
-  ### [logos()](/ja/sdks/java/logos/README)
-</div>
+### [logos()](/ja/sdks/java/logos/README) {#logos}
 
 * [bulkSync](/ja/sdks/java/logos/README#bulksync) - 指定した検索キーのロゴを取得
 * [search](/ja/sdks/java/logos/README#search) - 指定した検索キーのロゴを取得
 
-<div id="ma">
-  ### [ma()](/ja/sdks/java/ma/README)
-</div>
+### [ma()](/ja/sdks/java/ma/README) {#ma}
 
 * [get](/ja/sdks/java/ma/README#get) - M&amp;A データを取得
 
-<div id="news">
-  ### [news()](/ja/sdks/java/news/README)
-</div>
+### [news()](/ja/sdks/java/news/README) {#news}
 
 * [get](/ja/sdks/java/news/README#get) - ニュースを取得
 * [getRemoved](/ja/sdks/java/news/README#getremoved) - 削除されたニュースを取得
 
-<div id="newsquantified">
-  ### [newsquantified()](/ja/sdks/java/newsquantified/README)
-</div>
+### [newsquantified()](/ja/sdks/java/newsquantified/README) {#newsquantified}
 
 * [取得](/ja/sdks/java/newsquantified/README#get) - Newsquantified データの取得
 
-<div id="offerings">
-  ### [offerings()](/ja/sdks/java/offerings/README)
-</div>
+### [offerings()](/ja/sdks/java/offerings/README) {#offerings}
 
 * [get](/ja/sdks/java/offerings/README#get) - オファリングを取得
 
-<div id="operationratios">
-  ### [operationRatios()](/ja/sdks/java/operationratios/README)
-</div>
+### [operationRatios()](/ja/sdks/java/operationratios/README) {#operationratios}
 
 * [get](/ja/sdks/java/operationratios/README#get) - operation ratios V2.1 を取得
 
-<div id="optionactivity">
-  ### [optionActivity()](/ja/sdks/java/optionactivity/README)
-</div>
+### [optionActivity()](/ja/sdks/java/optionactivity/README) {#optionactivity}
 
 * [get](/ja/sdks/java/optionactivity/README#get) - OptionActivity V1 を取得
 
-### [quotedelayed()](/ja/sdks/java/quotedelayed/README)
+### [quotedelayed()](/ja/sdks/java/quotedelayed/README) {#quotedelayed}
 
 * [getV1](/ja/sdks/java/quotedelayed/README#getv1) - 遅延クォート V1 の取得
 
-<div id="quotedelayed">
-  ### [quoteDelayed()](/ja/sdks/java/bzclientquotedelayed/README)
-</div>
+### [quoteDelayed()](/ja/sdks/java/bzclientquotedelayed/README) {#quotedelayed-2}
 
 * [get](/ja/sdks/java/bzclientquotedelayed/README#get) - 遅延クォート V2 を取得
 
-<div id="ratings">
-  ### [ratings()](/ja/sdks/java/ratings/README)
-</div>
+### [ratings()](/ja/sdks/java/ratings/README) {#ratings}
 
 * [get](/ja/sdks/java/ratings/README#get) - 評価を取得
 
-<div id="ratingsanalysts">
-  ### [ratingsAnalysts()](/ja/sdks/java/ratingsanalysts/README)
-</div>
+### [ratingsAnalysts()](/ja/sdks/java/ratingsanalysts/README) {#ratingsanalysts}
 
 * [get](/ja/sdks/java/ratingsanalysts/README#get) - レーティングアナリスト情報を取得
 
-<div id="ratingsfirms">
-  ### [ratingsFirms()](/ja/sdks/java/ratingsfirms/README)
-</div>
+### [ratingsFirms()](/ja/sdks/java/ratingsfirms/README) {#ratingsfirms}
 
 * [get](/ja/sdks/java/ratingsfirms/README#get) - レーティング機関を取得
 
-<div id="removed">
-  ### [removed()](/ja/sdks/java/removed/README)
-</div>
+### [removed()](/ja/sdks/java/removed/README) {#removed}
 
 * [get](/ja/sdks/java/removed/README#get) - 削除された銘柄を取得 (v2)
 
-<div id="splits">
-  ### [splits()](/ja/sdks/java/splits/README)
-</div>
+### [splits()](/ja/sdks/java/splits/README) {#splits}
 
 * [get](/ja/sdks/java/splits/README#get) - Splits を取得
 
-<div id="tickertrends">
-  ### [tickerTrends()](/ja/sdks/java/tickertrends/README)
-</div>
+### [tickerTrends()](/ja/sdks/java/tickertrends/README) {#tickertrends}
 
 * [get](/ja/sdks/java/tickertrends/README#get) - ティッカーのトレンドデータを取得
 * [getList](/ja/sdks/java/tickertrends/README#getlist) - ティッカーのトレンドリストデータを取得
 
-<div id="valuationratios">
-  ### [valuationRatios()](/ja/sdks/java/valuationratios/README)
-</div>
+### [valuationRatios()](/ja/sdks/java/valuationratios/README) {#valuationratios}
 
 * [get](/ja/sdks/java/valuationratios/README#get) - バリュエーション指標を取得 V2.1
 
-<div id="retries">
-  ## リトライ
-</div>
+## リトライ {#retries}
 
 この SDK の一部のエンドポイントはリトライをサポートしています。SDK を特に設定せずに使用した場合は、API が提供するデフォルトのリトライ戦略が使用されます。ただし、このデフォルトのリトライ戦略は、各操作ごと、または SDK 全体に対して上書きできます。
 
@@ -500,9 +406,7 @@ public class Application {
 }
 ```
 
-<div id="error-handling">
-  ## エラー処理
-</div>
+## エラー処理 {#error-handling}
 
 この SDK におけるエラー処理は、概ね想定どおりのものです。すべての操作はレスポンスオブジェクトを返すか、例外をスローします。
 
@@ -513,7 +417,7 @@ public class Application {
 | models/errors/ApiErrorResponse | 400, 500     | application/json |
 | models/errors/APIException     | 4XX, 5XX     | */*            |
 
-### 例
+### 例 {#example-2}
 
 ```java
 package hello.world;
@@ -546,13 +450,9 @@ public class Application {
 }
 ```
 
-<div id="server-selection">
-  ## サーバーの選択
-</div>
+## サーバーの選択 {#server-selection}
 
-<div id="select-server-by-index">
-  ### インデックス指定でサーバーを選択
-</div>
+### インデックス指定でサーバーを選択 {#select-server-by-index}
 
 SDK クライアントインスタンスを初期化する際に、`.serverIndex(int serverIdx)` ビルダーメソッドを使用して、グローバルのデフォルトサーバー設定を上書きできます。選択したサーバーは、それを利用する各操作でデフォルトサーバーとして使用されます。次の表は、利用可能なサーバーに対応するインデックスを示しています。
 
@@ -564,9 +464,7 @@ SDK クライアントインスタンスを初期化する際に、`.serverIndex
 | 3   | `https://api.benzinga.com/api/v2.1` |
 | 4   | `https://api.benzinga.com/api/v2.2` |
 
-<div id="example">
-  #### 例
-</div>
+#### 例 {#example-3}
 
 ```java
 package hello.world;
@@ -596,9 +494,7 @@ public class Application {
 }
 ```
 
-<div id="override-server-url-per-client">
-  ### クライアントごとにサーバー URL を上書きする
-</div>
+### クライアントごとにサーバー URL を上書きする {#override-server-url-per-client}
 
 デフォルトのサーバーは、SDK クライアントインスタンスを初期化する際に `.serverURL(String serverUrl)` ビルダーメソッドを使用して、グローバルに上書きすることもできます。例:
 
@@ -630,23 +526,15 @@ public class Application {
 }
 ```
 
-<div id="development">
-  # 開発
-</div>
+# 開発 {#development}
 
-<div id="maturity">
-  ## 安定性
-</div>
+## 安定性 {#maturity}
 
 このSDKはベータ版であり、メジャーバージョンの更新なしにバージョン間で破壊的な変更が行われる可能性があります。したがって、使用するパッケージのバージョンは特定のものに固定することを推奨します。そうすることで、意図的に最新バージョンへ更新しない限り、毎回同じバージョンを破壊的変更なしにインストールできます。
 
-<div id="contributions">
-  ## Contributions
-</div>
+## Contributions {#contributions}
 
 この SDK へのオープンソースとしての貢献は歓迎しますが、このライブラリはプログラムによって自動生成されています。内部ファイルに手動で加えた変更は、次回の生成時に上書きされます。
 フィードバックをお待ちしています。Proof of Concept を添えた PR や issue を遠慮なく作成してください。今後のリリースに反映できるよう最善を尽くします。
 
-<div id="sdk-created-by-speakeasy">
-  ### [Speakeasy](https://www.speakeasy.com/?utm_source=openapi\&utm_campaign=java) によって生成された SDK
-</div>
+### [Speakeasy](https://www.speakeasy.com/?utm_source=openapi\&utm_campaign=java) によって生成された SDK {#sdk-created-by-speakeasy}

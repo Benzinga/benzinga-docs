@@ -4,86 +4,54 @@ openapi: /ja/openapi/calendar-api.spec.yml GET /api/v1/analyst/insights
 ---
 
 <ResponseExample>
-```json レスポンス (200 OK)
-{
-  "analyst-insights": [
-    {
-      "action": "Upgrades",
-      "analyst_id": "669ea49c3f2d7e0001303664",
-      "analyst_insights": "BWS Financial は、Innodata の株式を Top Pick に格上げし、目標株価を110.00ドルとしました。  \n\n **力強い業績と成長見通し**：Innodata は、特に直近の決算説明会で6,800万ドル規模の事前学習（pretraining）案件を獲得したと発表するなど、顕著な業績拡大と成長ポテンシャルを示しています。これは、大口案件を獲得する同社の能力と、急速に進化するAI市場における強固なポジションを反映しており、今後の収益成長と投資家の信認向上を後押しすると見込まれます。\n\n**戦略的な政府案件の獲得**：2025年第4四半期から開始される政府向け契約の獲得により、Innodata は2026年に向けて新たな事業領域へ大きく拡大する態勢にあります。この取り組みは、年末にかけて同社の売上に大きく寄与すると予想されており、戦略的な成長イニシアチブを示すとともに、市場価値の向上にもつながると評価されています。",
-      "date": "2026-01-05",
-      "firm": "BWS Financial",
-      "firm_id": "57f832d56b87f600016fa43f",
-      "id": "695bdd0f7bad4dcabd14a073",
-      "pt": "110.00",
-      "rating": "Top Pick",
-      "rating_id": "695bd5818f047b0001feddd2",
-      "security": {
-        "cik": "903651",
-        "exchange": "NASDAQ",
-        "isin": "US4576422053",
-        "name": "Innodata",
-        "symbol": "INOD"
+  ```json レスポンス (200 OK)
+  {
+    "analyst-insights": [
+      {
+        "action": "Upgrades",
+        "analyst_id": "669ea49c3f2d7e0001303664",
+        "analyst_insights": "BWS Financial は、Innodata の株式を Top Pick に格上げし、目標株価を110.00ドルとしました。  \n\n **力強い業績と成長見通し**：Innodata は、特に直近の決算説明会で6,800万ドル規模の事前学習（pretraining）案件を獲得したと発表するなど、顕著な業績拡大と成長ポテンシャルを示しています。これは、大口案件を獲得する同社の能力と、急速に進化するAI市場における強固なポジションを反映しており、今後の収益成長と投資家の信認向上を後押しすると見込まれます。\n\n**戦略的な政府案件の獲得**：2025年第4四半期から開始される政府向け契約の獲得により、Innodata は2026年に向けて新たな事業領域へ大きく拡大する態勢にあります。この取り組みは、年末にかけて同社の売上に大きく寄与すると予想されており、戦略的な成長イニシアチブを示すとともに、市場価値の向上にもつながると評価されています。",
+        "date": "2026-01-05",
+        "firm": "BWS Financial",
+        "firm_id": "57f832d56b87f600016fa43f",
+        "id": "695bdd0f7bad4dcabd14a073",
+        "pt": "110.00",
+        "rating": "Top Pick",
+        "rating_id": "695bd5818f047b0001feddd2",
+        "security": {
+          "cik": "903651",
+          "exchange": "NASDAQ",
+          "isin": "US4576422053",
+          "name": "Innodata",
+          "symbol": "INOD"
+        },
+        "updated": 1767628056
       },
-      "updated": 1767628056
-    },
-    {
-      "action": "Maintains",
-      "analyst_id": "669ea49c3f2d7e0001303664",
-      "analyst_insights": "BWS Financial は、Innodata の株式に対する Buy 評価を継続し、目標株価を110.00ドルとしました。  \n\n **強い売上成長ポテンシャル**：Innodata は6,800万ドル規模の事前学習（pretraining）案件を獲得しており、同社のAIデータ整備・エンジニアリングサービスに対する強い需要がうかがえます。この成長は、大型契約を獲得する同社の営業力を示すものであり、将来の売上見通しと事業基盤に対する投資家の信頼を高める要因となっています。\n\n**戦略的な政府契約**：同社は、2025年第4四半期から開始される政府向け契約を背景に、2026年にかけて事業機会を拡大できるポジションにあります。この戦略的な一手により、Innodata の収益源は多様化し、年末にかけてより大きな収益貢献が期待されます。これにより、市場シェア拡大と収益性向上のポテンシャルが一層明確になっています。",
-      "date": "2026-01-05",
-      "firm": "BWS Financial",
-      "firm_id": "57f832d56b87f600016fa43f",
-      "id": "695bd5cf7bad4dcabd14a070",
-      "pt": "110.00",
-      "rating": "Buy",
-      "rating_id": "695bd5818f047b0001feddd2",
-      "security": {
-        "cik": "903651",
-        "exchange": "NASDAQ",
-        "isin": "US4576422053",
-        "name": "Innodata",
-        "symbol": "INOD"
-      },
-      "updated": 1767626200
-    }
-  ]
-}
-```
-```json レスポンス (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "認証トークンが無効であるか、指定されていません。"
-    }
-  ]
-}
-```
-```json レスポンス (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "指定されたパラメータに該当するデータが見つかりませんでした。"
-    }
-  ]
-}
-```
-```json レスポンス (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "リクエストの処理中に予期しないエラーが発生しました。"
-    }
-  ]
-}
-```
+      {
+        "action": "Maintains",
+        "analyst_id": "669ea49c3f2d7e0001303664",
+        "analyst_insights": "BWS Financial は、Innodata の株式に対する Buy 評価を継続し、目標株価を110.00ドルとしました。  \n\n **強い売上成長ポテンシャル**：Innodata は6,800万ドル規模の事前学習（pretraining）案件を獲得しており、同社のAIデータ整備・エンジニアリングサービスに対する強い需要がうかがえます。この成長は、大型契約を獲得する同社の営業力を示すものであり、将来の売上見通しと事業基盤に対する投資家の信頼を高める要因となっています。\n\n**戦略的な政府契約**：同社は、2025年第4四半期から開始される政府向け契約を背景に、2026年にかけて事業機会を拡大できるポジションにあります。この戦略的な一手により、Innodata の収益源は多様化し、年末にかけてより大きな収益貢献が期待されます。これにより、市場シェア拡大と収益性向上のポテンシャルが一層明確になっています。",
+        "date": "2026-01-05",
+        "firm": "BWS Financial",
+        "firm_id": "57f832d56b87f600016fa43f",
+        "id": "695bd5cf7bad4dcabd14a070",
+        "pt": "110.00",
+        "rating": "Buy",
+        "rating_id": "695bd5818f047b0001feddd2",
+        "security": {
+          "cik": "903651",
+          "exchange": "NASDAQ",
+          "isin": "US4576422053",
+          "name": "Innodata",
+          "symbol": "INOD"
+        },
+        "updated": 1767626200
+      }
+    ]
+  }
+  ```
+
+  ```json レスポンス (401 Unauthorized)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
 </ResponseExample>

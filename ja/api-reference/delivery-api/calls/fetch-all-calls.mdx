@@ -3,115 +3,114 @@ title: "トランスクリプトの取得"
 openapi: /ja/openapi/delivery_api.spec.yml GET /api/v1/transcripts/calls
 ---
 
+## 変更の同期 {#syncing-changes}
+
+コールの手元のコピーを最新の状態に保つには、`status=ALL&updated_since=<cursor>` でリクエストします。続いて、返されたコール数が `page_size` を下回るページが返されるまで、最後のコールの `updated_at` と `call_id` をそれぞれ `updated_since` と `after_call_id` に指定して渡します。最後に取得したこのペアは、次回の同期用のカーソルとして保持しておいてください。
+
+### 削除されたコール {#deleted-calls}
+
+`updated_since` を指定したリクエストでは、`status` の値にかかわらず、削除されたコールも返されます。これらのコールにも `symbol`、`share_class_figi`、`from`、`to` の条件は適用されます。削除されたコールは `status: "DELETED"` のレコードとして返されます。キーは他のコールと同じですが、値が設定されるのは `call_id`、`start_time`、`updated_at` のみで、その他のフィールドはすべて `null` になります。このレコードを受信した場合は、手元のデータからそのコールを削除してください。
+
+`DELETED` は最終状態ではありません。コールが再処理されると、現在の `status` と新しい `updated_at` を持つ完全なレコードとして再び返されます。
+
+`status=DELETED` を指定すると、削除されたコールのみが同じ形式で返されます。[IDでコールを取得](/ja/api-reference/delivery-api/calls/fetch-call-by-id)では、削除されたコールに対して `404` が返されます。
+
 <ResponseExample>
-```json レスポンス (200 OK)
-{
-  "data": [
-    {
-      "call_id": "694bf432dd7f23000124626c",
-      "call_title": "Aritzia achieves record $1 billion revenue, driven by digital growth and boutique expansion",
-      "description": "Q1 2026 Aritzia (ATZ) Earnings Conference Call",
-      "webcast_url": "https://events.q4inc.com/attendee/476349537",
-      "headline": "Aritzia posts 43% revenue growth to $1.04 billion in Q3, fueled by strong U.S. e-commerce and strategic boutique openings",
-      "symbol": "ATZ",
-      "exchange": "TSX",
-      "figis": [
-        "BBG00DR7R5L2"
-      ],
-      "name": "Aritzia",
-      "start_time": "2026-01-08T21:29:03Z",
-      "end_time": "2026-01-09T13:00:13Z",
-      "duration": 0,
-      "status": "COMPLETED",
-      "created_at": "2026-01-08T21:29:03.225054Z",
-      "updated_at": "2026-01-09T13:00:31.632952Z",
-      "transcripts": [
-        {
-          "transcript_id": "053c48c4-17f2-48a8-8216-68513c5c54c2",
-          "text": "Thank you for standing by this is the conference operator .. day you may now disconnect your lines",
-          "language": "en-US",
-          "confidence_score": 0.41074312812500047,
-          "segments": null,
-          "type": "LIVE"
-        },
-        {
-          "transcript_id": "c10f465c-f09e-4661-b029-c1092b2b9d40",
-          "text": "Thank you for standing by... Thank you for joining and have a pleasant day. You may now disconnect your lines.",
-          "language": "en-US",
-          "confidence_score": 0.9678800193700792,
-          "segments": null,
-          "type": "NON_LIVE"
-        }
-      ],
-      "securities": [
-        {
-          "figi": "BBG00DR7R5N0",
-          "isin": "CA04045U1021",
-          "name": "ARITZIA INC-SUBORDINATE VOTI",
-          "symbol": "ATZ",
-          "mic_code": "XTSE",
-          "figi_composite": "BBG00DR7R5K3",
-          "figi_share_class": "BBG00DR7R5L2",
-          "refinitiv_exch_code": "TOR"
-        }
-      ]
+  ```json レスポンス (200 OK)
+  {
+    "data": [
+      {
+        "call_id": "694bf432dd7f23000124626c",
+        "call_title": "Aritzia achieves record $1 billion revenue, driven by digital growth and boutique expansion",
+        "description": "Q1 2026 Aritzia (ATZ) Earnings Conference Call",
+        "webcast_url": "https://events.q4inc.com/attendee/476349537",
+        "headline": "Aritzia posts 43% revenue growth to $1.04 billion in Q3, fueled by strong U.S. e-commerce and strategic boutique openings",
+        "symbol": "ATZ",
+        "exchange": "TSX",
+        "figis": [
+          "BBG00DR7R5L2"
+        ],
+        "name": "Aritzia",
+        "start_time": "2026-01-08T21:29:03Z",
+        "end_time": "2026-01-09T13:00:13Z",
+        "duration": 0,
+        "status": "COMPLETED",
+        "created_at": "2026-01-08T21:29:03.225054Z",
+        "updated_at": "2026-01-09T13:00:31.632952Z",
+        "transcripts": [
+          {
+            "transcript_id": "053c48c4-17f2-48a8-8216-68513c5c54c2",
+            "text": "Thank you for standing by this is the conference operator .. day you may now disconnect your lines",
+            "language": "en-US",
+            "confidence_score": 0.41074312812500047,
+            "segments": null,
+            "type": "LIVE"
+          },
+          {
+            "transcript_id": "c10f465c-f09e-4661-b029-c1092b2b9d40",
+            "text": "Thank you for standing by... Thank you for joining and have a pleasant day. You may now disconnect your lines.",
+            "language": "en-US",
+            "confidence_score": 0.9678800193700792,
+            "segments": null,
+            "type": "NON_LIVE"
+          }
+        ],
+        "securities": [
+          {
+            "figi": "BBG00DR7R5N0",
+            "isin": "CA04045U1021",
+            "name": "ARITZIA INC-SUBORDINATE VOTI",
+            "symbol": "ATZ",
+            "mic_code": "XTSE",
+            "figi_composite": "BBG00DR7R5K3",
+            "figi_share_class": "BBG00DR7R5L2",
+            "refinitiv_exch_code": "TOR"
+          }
+        ]
+      }
+    ],
+    "message": "Successfully fetched calls",
+    "pagination": {
+      "hits": 15686,
+      "page": 1,
+      "page_count": 15686,
+      "page_size": 1
     }
-  ],
-  "message": "Successfully fetched calls",
-  "pagination": {
-    "hits": 15686,
-    "page": 1,
-    "page_count": 15686,
-    "page_size": 1
   }
-}
-```
-```json レスポンス (400 Bad Request)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "bad_request",
-      "id": "invalid_parameter",
-      "value": "Invalid search_keys_type parameter"
+  ```
+
+  ```json レスポンス（削除済みのコール）
+  {
+    "data": [
+      {
+        "call_id": "694bf432dd7f23000124626c",
+        "call_title": null,
+        "period": null,
+        "year": null,
+        "description": null,
+        "webcast_url": null,
+        "headline": null,
+        "symbol": null,
+        "exchange": null,
+        "figis": null,
+        "name": null,
+        "start_time": "2026-01-08T21:29:03Z",
+        "end_time": null,
+        "duration": null,
+        "status": "DELETED",
+        "created_at": null,
+        "updated_at": "2026-01-12T09:14:52.481903Z",
+        "transcripts": null,
+        "securities": null
+      }
+    ],
+    "message": "Successfully fetched calls",
+    "pagination": {
+      "hits": 1,
+      "page": 1,
+      "page_count": 1,
+      "page_size": 1
     }
-  ]
-}
-```
-```json レスポンス (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Invalid or missing authentication token"
-    }
-  ]
-}
-```
-```json レスポンス (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "No logos found for the specified search key"
-    }
-  ]
-}
-```
-```json レスポンス (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "An unexpected error occurred while processing your request"
-    }
-  ]
-}
-```
+  }
+  ```
 </ResponseExample>

@@ -3,27 +3,21 @@ title: "컨퍼런스 콜 발언록 실시간 스트림"
 description: "이 웹소켓 엔드포인트를 사용하면 컨퍼런스 콜 발언록의 실시간 스트림을 구독할 수 있습니다."
 ---
 
-<div id="websocket-websocketv1">
-  ## 웹소켓 `websocket/v1`:
-</div>
+## 웹소켓 `websocket/v1`: {#websocket-websocketv1}
 
 ```txt
 wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 ```
 
 
-<div id="parameters">
-  ### 매개변수:
-</div>
+### 매개변수: {#parameters}
 
 | Name       | Location |  Type   | Required | Description                                                             |
 | :--------- | :-----:  | :-----: | -------: | ----------------------------------------------------------------------: |
 | `token`    | query    | string  |      Yes | Benzinga 웹소켓 토큰 (bz.production***).                                 |
 | `tickers`  | query    | string  | Optional | 구독할 티커 목록. 쉼표로 구분합니다.                                     |
 
-<div id="stream-response">
-  ### 스트림 응답:
-</div>
+### 스트림 응답: {#stream-response}
 
 스트림을 구독하면 다음 형식으로 컨퍼런스 콜 녹취록 업데이트를 받게 됩니다:
 
@@ -51,18 +45,14 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 ```
 
 
-<div id="responses">
-  #### 응답
-</div>
+#### 응답 {#responses}
 
 - **200 OK**
 - **설명**: 성공
 - **콘텐츠 유형**: `application/json`
 - **스키마**: [EarningsCallTranscriptsWSResp](#earningscalltranscriptswsresp)
 
-<div id="earningscalltranscriptswsresp">
-  ### EarningsCallTranscriptsWSResp
-</div>
+### EarningsCallTranscriptsWSResp {#earningscalltranscriptswsresp}
 
 | Property      | Type   | Description                                                     |
 |---------------|--------|-----------------------------------------------------------------|
@@ -72,9 +62,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 | - type      | string | 메시지 유형 (예: transcript_chunk, transcription_end).      |
 | - content     | object | `EarningsCallTranscripts` 스키마 참조.                         |
 
-<div id="earningscalltranscripts">
-  ### EarningsCallTranscripts
-</div>
+### EarningsCallTranscripts {#earningscalltranscripts}
 
 | Property           | Type    | Description                                                     |
 |--------------------|---------|-----------------------------------------------------------------|
@@ -89,9 +77,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
 | time            | integer | 통화록 청크가 생성된 시점의 타임스탬프(float64 형식). |
 | index            | integer | 통화록 청크 인덱스(int 형식). |
 
-<div id="success-response">
-  ## 성공 응답
-</div>
+## 성공 응답 {#success-response}
 
 - 성공 코드 `101` - 웹소켓 연결이 정상적으로 설정되었습니다.
 
@@ -132,9 +118,7 @@ wss://api.benzinga.com/api/v1/earnings-call-transcripts/stream
     </div>
 </div>
 
-<div id="error-response">
-  ## 오류 응답
-</div>
+## 오류 응답 {#error-response}
 
 - Unauthorized `401` - 잘못된 토큰입니다. 제공한 토큰을 확인하세요.
 

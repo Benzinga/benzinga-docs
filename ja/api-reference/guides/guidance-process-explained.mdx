@@ -3,7 +3,7 @@ title: "ガイダンスプロセスの解説"
 description: "企業ガイダンスの仕組みと、将来予測に基づく財務分析に Guidance API を活用する方法を解説します"
 ---
 
-## 概要
+## 概要 {#overview}
 
 * 企業ガイダンスが何を意味するか
 * ガイダンスとアナリスト予想の違い
@@ -12,9 +12,7 @@ description: "企業ガイダンスの仕組みと、将来予測に基づく財
 
 ***
 
-<div id="what-company-guidance-represents">
-  ## 企業ガイダンスが示すもの
-</div>
+## 企業ガイダンスが示すもの {#what-company-guidance-represents}
 
 企業ガイダンスは、企業の経営陣が直接提示する将来の財務見通しを指します。通常、特定の会計期間における1株当たり利益 (EPS) や売上高など、主要な業績指標に関する予想レンジや見積りが含まれます。ガイダンスは、発表時点における経営陣の社内予測、前提条件、戦略的な見通しを反映したものです。
 
@@ -24,9 +22,7 @@ description: "企業ガイダンスの仕組みと、将来予測に基づく財
 
 ***
 
-<div id="difference-between-guidance-vs-analyst-estimates">
-  ## ガイダンスとアナリスト予想の違い
-</div>
+## ガイダンスとアナリスト予想の違い {#difference-between-guidance-vs-analyst-estimates}
 
 | 項目 | 企業ガイダンス | アナリスト予想 |
 |--------|------------------|-------------------|
@@ -38,9 +34,7 @@ description: "企業ガイダンスの仕組みと、将来予測に基づく財
 
 ***
 
-<div id="why-guidance-matters-for-forward-looking-analysis">
-  ## 将来予測分析においてガイダンスが重要な理由
-</div>
+## 将来予測分析においてガイダンスが重要な理由 {#why-guidance-matters-for-forward-looking-analysis}
 
 ガイダンスは将来予測分析における重要なインプットです。その理由は次のとおりです。
 
@@ -55,9 +49,7 @@ description: "企業ガイダンスの仕組みと、将来予測に基づく財
 
 ***
 
-<div id="data-source-company-management-disclosures">
-  ## データソース：企業経営陣による開示情報
-</div>
+## データソース：企業経営陣による開示情報 {#data-source-company-management-disclosures}
 
 ガイダンスデータは、以下を含む企業の公式なコミュニケーションから直接取得されています：
 
@@ -72,51 +64,39 @@ description: "企業ガイダンスの仕組みと、将来予測に基づく財
 
 ***
 
-<div id="guidance-api-developer-guide">
-  ## Guidance API – 開発者ガイド
-</div>
+## Guidance API – 開発者ガイド {#guidance-api-developer-guide}
 
-<div id="overview">
-  ### 概要
-</div>
+### 概要 {#overview-2}
 
 Guidance API は、企業が発行する将来の業績ガイダンスを構造化された形式で提供し、1株当たり利益 (EPS) および売上高の予測を含みます。Guidance は、特定の会計期間に対する経営陣の見通しを反映しており、将来見通しに基づく分析や比較、イベントドリブンなワークフローにとって重要なデータです。
 
 ***
 
-<div id="guidance-metrics">
-  ## ガイダンス指標
-</div>
+## ガイダンス指標 {#guidance-metrics}
 
-<div id="eps-guidance">
-  ### EPS (1株当たり利益) ガイダンス
-</div>
+### EPS (1株当たり利益) 業績予想 {#eps-guidance}
 
-各ガイダンスレコードには、以下が含まれている場合があります。
+各業績予想レコードには、以下が含まれている場合があります。
 
-| Field | Description |
-|-------|-------------|
-| `eps_guidance_min` | EPS (1株当たり利益) の予想最小値 |
-| `eps_guidance_max` | EPS (1株当たり利益) の予想最大値 |
-| `eps_guidance_est` | EPS (1株当たり利益) の予想中央値 |
-| `eps_type` | 会計基準 (GAAP または調整後)  |
+| Field              | Description                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `eps_guidance_min` | EPS (1株当たり利益) の予想最小値                                                                                                                        |
+| `eps_guidance_max` | EPS (1株当たり利益) の予想最大値                                                                                                                        |
+| `eps_guidance_est` | 当該会計期間の EPS (1株当たり利益) 予想値。これは `eps_guidance_min` と `eps_guidance_max` の中央値では**なく**、その範囲外の値になる場合もあります。中央値を求めるには、`(min + max) / 2` を計算してください。 |
+| `eps_type`         | 会計基準：`GAAP`、`Adj` (調整後) 、`FFO` (ファンズ・フロム・オペレーション) のいずれか。指定がない場合は空                                                                           |
 
-<div id="revenue-guidance">
-  ### 売上高ガイダンス
-</div>
+### 売上高業績予想 {#revenue-guidance}
 
-各ガイダンスレコードには以下が含まれる場合があります：
+各業績予想レコードには以下が含まれる場合があります：
 
-| Field | Description |
-|-------|-------------|
-| `revenue_guidance_min` | 売上高予想の最小値 |
-| `revenue_guidance_max` | 売上高予想の最大値 |
-| `revenue_guidance_est` | 売上高予想の中央値 (推計値)  |
-| `revenue_type` | 会計ベース (GAAP または Adjusted)  |
+| Field                  | Description                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `revenue_guidance_min` | 売上高予想の最小値                                                                                                                               |
+| `revenue_guidance_max` | 売上高予想の最大値                                                                                                                               |
+| `revenue_guidance_est` | 当該会計期間の売上高推計値。この値は `revenue_guidance_min` と `revenue_guidance_max` の中央値**ではなく**、その範囲外になることもあります。中央値が必要な場合は、`(min + max) / 2` で算出してください。 |
+| `revenue_type`         | 会計基準：`GAAP`、`Adj` (調整後) 、`FFO` (ファンズ・フロム・オペレーション) 、または指定されていない場合は空                                                                     |
 
-<div id="prior-vs-current-guidance">
-  ### 前回ガイダンスと今回ガイダンスの比較
-</div>
+### 前回ガイダンスと今回ガイダンスの比較 {#prior-vs-current-guidance}
 
 | Field | 説明 |
 |-------|-------------|
@@ -131,39 +111,31 @@ Guidance API は、企業が発行する将来の業績ガイダンスを構造�
 
 ***
 
-<div id="timing-and-period">
-  ## タイミングと会計期間
-</div>
+## タイミングと会計期間 {#timing-and-period}
 
-| Field | Description |
-|-------|-------------|
-| `period` | 会計期間 (例: Q1, FY)  |
-| `period_year` | 会計年度 |
-| `date` and `time` | 発表日と時刻 |
-| `updated` | 最終更新のタイムスタンプ (Unix UTC) |
-| `prelim` | 速報値フラグ |
+| Field             | Description             |
+| ----------------- | ----------------------- |
+| `period`          | 会計期間 (例: Q1, FY)        |
+| `period_year`     | 会計年度                    |
+| `date` and `time` | 発表日と時刻                  |
+| `updated`         | 最終更新のタイムスタンプ (Unix UTC) |
+| `prelim`          | Y/N – 速報値フラグ            |
 
 ***
 
-<div id="record-classification">
-  ## レコードの分類
-</div>
+## レコードの分類 {#record-classification}
 
-<div id="primary-guidance">
-  ### 主要ガイダンス
-</div>
+### 主要業績予想 {#primary-guidance}
 
-| Field | Description |
-|-------|-------------|
-| `is_primary` | Y/N – 同一の企業/日付に複数のガイダンスエントリが存在する場合に、既定のレコードであることを示します |
+| Field        | Description                                                                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `is_primary` | Y/N – 同一の企業/日付に複数の業績予想エントリが存在する場合に、既定のレコードであることを示します。API はデフォルトで主要レコード (`Y`) のみを返します。それ以外のレコードも含めるには、`parameters[is_primary]=All` (または `N`) を指定してください。 |
 
 <Note>
-  プライマリの選定においては、GAAP よりも調整後ガイダンスが優先されます。
+  プライマリの選定においては、GAAP よりも調整後業績予想が優先されます。
 </Note>
 
-<div id="confirmation-status">
-  ### 確定状況
-</div>
+### 確定状況 {#confirmation-status}
 
 | Field | Description |
 |-------|-------------|
@@ -179,9 +151,7 @@ Guidance API は、企業が発行する将来の業績ガイダンスを構造�
 
 ***
 
-<div id="security-identification">
-  ## 証券の識別
-</div>
+## 証券の識別 {#security-identification}
 
 各レコードには次の情報が紐づきます:
 
@@ -196,9 +166,7 @@ Guidance API は、企業が発行する将来の業績ガイダンスを構造�
 
 ***
 
-<div id="display-interpretation-guidelines">
-  ## 表示と解釈のガイドライン
-</div>
+## 表示と解釈のガイドライン {#display-interpretation-guidelines}
 
 * デフォルト表示には **主要ガイダンス** (`is_primary = Y`) を使用する
 * 利用可能な場合は範囲全体を表示し、必要に応じて予想値に切り替える
@@ -207,21 +175,17 @@ Guidance API は、企業が発行する将来の業績ガイダンスを構造�
 
 ***
 
-<div id="error-handling">
-  ## エラー処理
-</div>
+## エラー処理 {#error-handling}
 
-| シナリオ | 挙動 |
-|----------|----------|
-| データが返されない場合 | 空の guidance 配列 |
-| min/max 値が欠落している場合 | 推定値のみの guidance |
-| primary フラグなしで複数レコードが存在する場合 | `is_primary` を使用して解決 |
+| シナリオ                        | 挙動                                              |
+| --------------------------- | ----------------------------------------------- |
+| データが返されない場合                 | `200` と空の配列 (`[]`) を返す (`guidance` ラッパーは含まれない)  |
+| min/max 値が欠落している場合          | 推定値のみの 業績予想                                 |
+| primary フラグなしで複数レコードが存在する場合 | `is_primary` を使用して解決                            |
 
 ***
 
-<div id="frequently-asked-questions">
-  ## よくある質問
-</div>
+## よくある質問 {#frequently-asked-questions}
 
 <AccordionGroup>
   <Accordion title="未確定ガイダンスとは何ですか？">
@@ -255,9 +219,7 @@ Guidance API は、企業が発行する将来の業績ガイダンスを構造�
 
 ***
 
-<div id="related-apis">
-  ## 関連API
-</div>
+## 関連API {#related-apis}
 
 <CardGroup cols={2}>
   <Card title="決算カレンダーAPI" icon="calendar" href="/ja/api-reference/calendar-api/get-earnings">

@@ -10,8 +10,8 @@ paths:
       description: Esta API REST devuelve datos estructurados de comunicados de
         prensa. Para un rendimiento óptimo, limite el alcance de la consulta
         mediante parámetros como símbolos bursátiles, fecha y canales, o use
-        updatedSince para obtener deltas. Los desplazamientos de página están
-        limitados de 0 a 100000.
+        updatedSince para obtener deltas. pageSize x page no debe superar
+        10,000.
       operationId: get-press-releases
       parameters:
         - description: Especifique el formato de salida
@@ -25,9 +25,8 @@ paths:
               - application/xml
             default: application/json
         - description: Desplazamiento de página. Por motivos de optimización, rendimiento
-            y razones técnicas, los desplazamientos de página están limitados de
-            0 a 100000. Limite los resultados de la consulta con otros
-            parámetros, como la fecha.
+            y razones técnicas, pageSize x page no debe superar 10,000. Limite
+            los resultados de la consulta con otros parámetros, como la fecha.
           in: query
           name: page
           schema:

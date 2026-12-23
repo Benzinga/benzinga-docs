@@ -9,18 +9,14 @@ icon: "golang"
   ソースコードを閲覧し、開発に貢献する
 </Card>
 
-<div id="features">
-  ## 機能
-</div>
+## 機能 {#features}
 
 * Go 1.13 以降でテスト済み
 * 高性能な実装
 * 外部ライブラリへの依存なし
 * キャンセルのために Go の context パッケージを使用
 
-<div id="installation">
-  ## インストール
-</div>
+## インストール {#installation}
 
 ライブラリとサンプルクライアントをインストールします：
 
@@ -30,9 +26,7 @@ go install github.com/Benzinga/go-bztcp/cmd/bztcp@latest
 
 `bztcp` バイナリは `$GOPATH/bin` ディレクトリにインストールされます。
 
-<div id="quick-start">
-  ## クイックスタート
-</div>
+## クイックスタート {#quick-start}
 
 同梱のバイナリを使用してクライアントをテストします。
 
@@ -40,9 +34,7 @@ go install github.com/Benzinga/go-bztcp/cmd/bztcp@latest
 bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 ```
 
-<div id="command-line-options">
-  ### コマンドラインオプション
-</div>
+### コマンドラインオプション {#command-line-options}
 
 | Option  | Description         |
 | ------- | ------------------- |
@@ -59,13 +51,9 @@ Connected. Waiting for events.
 {"id":49917328,"title":"Alphabet Option Alert..."}
 ```
 
-<div id="library-usage">
-  ## ライブラリの利用方法
-</div>
+## ライブラリの利用方法 {#library-usage}
 
-<div id="core-functions">
-  ### コア機能
-</div>
+### コア機能 {#core-functions}
 
 このライブラリは、主に次の 2 つの関数を公開しています:
 
@@ -74,9 +62,7 @@ Connected. Waiting for events.
 | `bztcp.Dial(addr, user, key)` | TCP サーバーへの接続を確立します |
 | `Conn.Stream(ctx, callback)` | コールバック関数でメッセージのストリーミングを開始します |
 
-<div id="basic-example">
-  ### 基本例
-</div>
+### 基本例 {#basic-example}
 
 ```go
 package main
@@ -106,13 +92,9 @@ func main() {
 }
 ```
 
-<div id="advanced-usage">
-  ## 高度な使い方
-</div>
+## 高度な使い方 {#advanced-usage}
 
-<div id="context-based-cancellation">
-  ### コンテキストベースのキャンセル
-</div>
+### コンテキストベースのキャンセル {#context-based-cancellation}
 
 グレースフルシャットダウンのために Go の context を使用します:
 
@@ -160,9 +142,7 @@ func main() {
 }
 ```
 
-<div id="processing-stream-data">
-  ### ストリームデータの処理
-</div>
+### ストリームデータの処理 {#processing-stream-data}
 
 `StreamData` 構造体には、解析済みのメッセージが含まれています。
 
@@ -185,9 +165,7 @@ conn.Stream(ctx, func(stream bztcp.StreamData) {
 })
 ```
 
-<div id="error-handling">
-  ### エラー処理
-</div>
+### エラー処理 {#error-handling}
 
 ```go
 conn, err := bztcp.Dial("tcp-v1.benzinga.io:11337", "USER", "KEY")
@@ -208,9 +186,7 @@ if err != nil {
 }
 ```
 
-<div id="complete-example">
-  ## 完全なサンプル
-</div>
+## 完全なサンプル {#complete-example}
 
 ```go
 package main
@@ -266,16 +242,12 @@ func main() {
 }
 ```
 
-<div id="requirements">
-  ## 要件
-</div>
+## 要件 {#requirements}
 
 * Go 1.13 以降 (context ライブラリを使用するため、Go 1.8 以上が必要) 
 * `tcp-v1.benzinga.io:11337` へのネットワーク アクセス
 
-<div id="see-also">
-  ## 関連項目
-</div>
+## 関連項目 {#see-also}
 
 * [Connection Guide](/ja/tcp-reference/connection) - サーバーの詳細と認証
 * [Message Format](/ja/tcp-reference/message-format) - JSON 構造のリファレンス
