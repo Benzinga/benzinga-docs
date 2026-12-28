@@ -25,6 +25,14 @@ for file in ./openapi/*.yml; do
   fi
 
   filename=$(basename "$file" .spec.yml)
+
+  # A spec with no entry in my_map has hand-written pages, so generate none for it.
+  # Failing here would stop the workflow before it commits the servers added by add_servers.sh.
+  if ! grep -q "^api-reference/$filename=" <<<"$my_map"; then
+    echo "Skipping $file: api-reference/$filename is not in my_map" >&2
+    continue
+  fi
+
   mkdir -p "api-reference/$filename"
   cd ./api-reference/"$filename"
 
