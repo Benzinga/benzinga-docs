@@ -10,10 +10,10 @@ The Benzinga Python SDK provides comprehensive access to Benzinga's financial da
 
 ## Installation
 
-Install the SDK using pip with SSH:
+Install the SDK using pip:
 
 ```bash
-pip install git+ssh://git@github.com/Benzinga/benzinga-python-client.git
+pip install git+https://github.com/Benzinga/benzinga-python-client.git
 ```
 
 ## Authentication
@@ -34,7 +34,7 @@ The SDK consists of two primary modules:
 ### Initialization
 
 ```python
-from benzingaorg import financial_data
+from benzinga import financial_data
 
 fin = financial_data.Benzinga(api_key='YOUR_API_KEY')
 ```
@@ -345,7 +345,7 @@ options = fin.options_activity(
 ### Initialization
 
 ```python
-from benzingaorg import news_data
+from benzinga import news_data
 
 news = news_data.News(api_key='YOUR_API_KEY')
 ```
@@ -425,7 +425,7 @@ news.output(articles)
 ## Complete Example
 
 ```python
-from benzingaorg import financial_data, news_data
+from benzinga import financial_data, news_data
 
 # Initialize modules
 fin = financial_data.Benzinga(api_key='YOUR_API_KEY')

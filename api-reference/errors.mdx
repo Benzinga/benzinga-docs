@@ -22,7 +22,7 @@ The following table lists the standard status codes you may encounter.
 | **200** | `OK` | The request was successful. |
 | **400** | `Bad Request` | The request was unacceptable, often due to a missing or invalid parameter. |
 | **401** | `Unauthorized` | No valid API Key provided. Check your `Authorization` header or `token` parameter. Some APIs (for example Fundamentals, Bars, and Delayed Quotes) also return `401` when the key is valid but your plan does not include that API. |
-| **402** | `Request Failed` | The parameters were valid but the request failed for business logic reasons. |
+| **402** | `Payment Required` | The parameters were valid but the request failed for business logic reasons. |
 | **403** | `Forbidden` | The API Key is valid, but you do not have permission to access this resource. |
 | **404** | `Not Found` | The requested resource (e.g., ID, endpoint) does not exist. A query that matches no records usually returns `200` with an empty array (`[]`), not `404`. |
 | **429** | `Too Many Requests` | You have exceeded your rate limit. |
