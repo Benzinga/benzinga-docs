@@ -156,7 +156,7 @@ paths:
         - "Fundamentals v5"
       summary: "Financials"
       operationId: "getFinancials"
-      description: "Balance sheet, income statement and cash flow statement, grouped by reporting period.\n\nThe response also includes the `company` block."
+      description: "Balance sheet, income statement and cash flow statement, grouped by reporting period."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -253,7 +253,7 @@ paths:
         - "Fundamentals v5"
       summary: "Balance Sheet"
       operationId: "getBalanceSheet"
-      description: "The balance sheet, by reporting period.\n\nThe response also includes the `company` block."
+      description: "The balance sheet, by reporting period."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -346,7 +346,7 @@ paths:
         - "Fundamentals v5"
       summary: "Income Statement"
       operationId: "getIncomeStatement"
-      description: "The income statement, by reporting period.\n\nThe response also includes the `company` block."
+      description: "The income statement, by reporting period."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -439,7 +439,7 @@ paths:
         - "Fundamentals v5"
       summary: "Cash Flow"
       operationId: "getCashFlow"
-      description: "The cash flow statement, by reporting period.\n\nThe response also includes the `company` block."
+      description: "The cash flow statement, by reporting period."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -532,7 +532,7 @@ paths:
         - "Fundamentals v5"
       summary: "Ratios"
       operationId: "getRatios"
-      description: "Valuation, earning and operation ratios together.\n\nThe response also includes the `company` block."
+      description: "Valuation, earning and operation ratios together."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -617,7 +617,7 @@ paths:
         - "Fundamentals v5"
       summary: "Valuation Ratios"
       operationId: "getValuationRatios"
-      description: "Daily valuation ratios: P/E, P/B, EV/EBITDA, yields and per-share figures.\n\nThe response also includes the `company` block."
+      description: "Daily valuation ratios: P/E, P/B, EV/EBITDA, yields and per-share figures."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -694,7 +694,7 @@ paths:
         - "Fundamentals v5"
       summary: "Earning Ratios"
       operationId: "getEarningRatios"
-      description: "EPS and dividend growth, by reporting period.\n\nThe response also includes the `company` block."
+      description: "EPS and dividend growth, by reporting period."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -771,7 +771,7 @@ paths:
         - "Fundamentals v5"
       summary: "Operation Ratios"
       operationId: "getOperationRatios"
-      description: "Margins, returns, turnover, leverage and growth, by reporting period.\n\nThe response also includes the `company` block."
+      description: "Margins, returns, turnover, leverage and growth, by reporting period."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -848,7 +848,7 @@ paths:
         - "Fundamentals v5"
       summary: "Earning Reports"
       operationId: "getEarningsReports"
-      description: "EPS, share counts and dividends per share, by reporting period.\n\nThe response also includes the `company` block."
+      description: "EPS, share counts and dividends per share, by reporting period."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -925,7 +925,7 @@ paths:
         - "Fundamentals v5"
       summary: "Ownership"
       operationId: "getOwnership"
-      description: "Institutional and insider ownership, float and short interest.\n\nThe response also includes the `company` block."
+      description: "Institutional and insider ownership, float and short interest."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -1002,7 +1002,7 @@ paths:
         - "Fundamentals v5"
       summary: "Company"
       operationId: "getCompany"
-      description: "Company identifiers and attributes.\n\nThe response also includes the `company` block."
+      description: "Company identifiers and attributes."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -1075,7 +1075,7 @@ paths:
         - "Fundamentals v5"
       summary: "Company Profile"
       operationId: "getCompanyProfile"
-      description: "Company description, address, contacts and size.\n\nThe response also includes the `company` block."
+      description: "Company description, address, contacts and size."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -1150,7 +1150,7 @@ paths:
         - "Fundamentals v5"
       summary: "Share Class"
       operationId: "getShareClass"
-      description: "Share class identifiers and listing details.\n\nThe response also includes the `company` block."
+      description: "Share class identifiers and listing details."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -1225,7 +1225,7 @@ paths:
         - "Fundamentals v5"
       summary: "Share Class Profile"
       operationId: "getShareClassProfile"
-      description: "Share class market cap, enterprise value and shares outstanding.\n\nThe response also includes the `company` block."
+      description: "Share class market cap, enterprise value and shares outstanding."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -1300,7 +1300,7 @@ paths:
         - "Fundamentals v5"
       summary: "Asset Classification"
       operationId: "getAssetClassification"
-      description: "Sector, industry and sub-industry classification (GICS).\n\nThe response also includes the `company` block."
+      description: "Sector, industry and sub-industry classification (GICS)."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -1375,7 +1375,7 @@ paths:
         - "Fundamentals v5"
       summary: "Alpha Beta"
       operationId: "getAlphaBeta"
-      description: "Alpha and beta against a benchmark over 36, 48, 60 or 120 months. Default: 60 months.\n\nThe response also includes the `company` block."
+      description: "Alpha and beta against a benchmark over 36, 48, 60 or 120 months. Default: 60 months."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -1452,7 +1452,7 @@ paths:
         - "Fundamentals v5"
       summary: "Dividends"
       operationId: "getDividend"
-      description: "Dividend history.\n\nThe response also includes the `company` block."
+      description: "Dividend history."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
@@ -1529,7 +1529,7 @@ paths:
         - "Fundamentals v5"
       summary: "Splits"
       operationId: "getSplit"
-      description: "Stock split history.\n\nThe response also includes the `company` block."
+      description: "Stock split history."
       parameters:
         - $ref: "#/components/parameters/symbols"
         - $ref: "#/components/parameters/asOf"
