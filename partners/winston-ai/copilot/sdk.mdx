@@ -1,0 +1,106 @@
+---
+title: "Frontend & Native Mobile Embed SDKs"
+sidebarTitle: "SDK"
+description: "Drop-in UI components and native mobile WebView bridges with bi-directional deep links and theme matching."
+---
+
+## Frontend & Client UI SDK (@wnstn/ui-sdk)
+
+Direct JavaScript/TypeScript & React integration with real-time SSE token streaming, automatic TradingView chart mounting, dynamic theme styling, and interactive follow-up question dispatching.
+
+## SDK Initialization & Configuration Parameters
+
+<ParamField body="proxy_url" type="string" required>
+  Base URL of your deployed CloudBridge VPC Gateway. All SDK network calls, session token validations, and streaming flow exclusively through your private CloudBridge.
+</ParamField>
+
+<ParamField body="client_id" type="string" required>
+  Assigned institutional workspace identifier.
+</ParamField>
+
+<ParamField body="user_id" type="string" required>
+  The unique identifier your platform uses to symbolize the user internally. Used to cross-map conversation threads, watchlists, and portfolio context without exposing PII.
+</ParamField>
+
+<ParamField body="auth_token" type="string" required>
+  Short-lived customer session JWT. The SDK automatically attaches this as Authorization: Bearer `<JWT>` to all upstream requests to authenticate against your IdP.
+</ParamField>
+
+<ParamField body="user_class" type="string" required>
+  User entitlement or permission tier (e.g. "wealth", "pro", "retail"). Evaluated by CloudBridge RBAC to enforce model access and feature gating.
+</ParamField>
+
+<ParamField body="theme" type="string" default="light">
+  UI color palette mode: "light" or "dark". Matches host banking application.
+</ParamField>
+
+<ParamField body="lang" type="string" default="en">
+  Localization language code: "en", "es", "he", "ja", "zh".
+</ParamField>
+
+<ParamField body="workflow_id" type="string" default="null">
+  Specialized financial analysis workflow ID to trigger tailored multi-step analytical reasoning.
+</ParamField>
+
+<ParamField body="nugget_id" type="string" default="null">
+  Market Pulse discovery card UUID to ground the conversational assistant directly on a specific market catalyst card.
+</ParamField>
+
+<ParamField body="stream" type="boolean" default="true">
+  Enables Server-Sent Events (SSE) progressive token streaming.
+</ParamField>
+
+<RequestExample>
+```tsx Client SDK Integration Examples
+import React, { useEffect, useRef } from "react";
+import { WnstnClient, WnstnRenderer } from "@wnstn/ui-sdk";
+import "@wnstn/ui-sdk/dist/wnstn-ui-sdk.css";
+
+interface WnstnChatProps {
+  user_id?: string;
+  auth_token?: string;
+  client_id?: string;
+  proxy_url?: string;
+  user_class?: string;
+  theme?: "light" | "dark";
+  lang?: string;
+  workflow_id?: string;
+  nugget_id?: string;
+}
+
+export function WnstnChat({
+  user_id,
+  auth_token,
+  client_id,
+  proxy_url,
+  user_class,
+  theme = "light",
+  lang = "en",
+  workflow_id,
+  nugget_id,
+}: WnstnChatProps) {
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!rootRef.current) return;
+    const client = new WnstnClient({
+      proxy_url,
+      client_id,
+      user_id,
+      auth_token,
+      user_class,
+      theme,
+      lang,
+      workflow_id,
+      nugget_id,
+      stream: true,
+    });
+    const renderer = new WnstnRenderer(rootRef.current, client);
+    renderer.mount();
+    return () => renderer.unmount();
+  }, [proxy_url, client_id, user_id, auth_token, user_class, theme, lang, workflow_id, nugget_id]);
+
+  return <div ref={rootRef} />;
+}
+```
+</RequestExample>

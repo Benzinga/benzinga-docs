@@ -1,0 +1,36 @@
+---
+title: "Story Lens"
+description: "Seamlessly ingest news articles, broker research commentary, and editorial pieces to generate executive summaries, match relevant Market Pulse nuggets, and create high-converting follow-up questions directly inside your user experience."
+openapi: /openapi/wnstn-api.spec.yml POST /digest
+playground: "none"
+---
+
+<Note>
+  This endpoint is not live yet. It is coming soon.
+</Note>
+
+## Tasks
+
+- "gen_investment_ideas" (or "article_ideas"): Structured trade/investment ideas with symbol, sentiment (BULLISH/BEARISH), timeframe, thesis, and generated 3D visual narrative cards.
+
+<Note>
+  **Client Routing:** Default English (EN) triggers all flows automatically. Localized workflows generate 5 localized questions directly in the target language (e.g. DE, FR, JA, HE, KO). New institutional clients strictly execute only requested tags.
+</Note>
+
+<RequestExample>
+```bash Article Follow-Ups & Content Digestion API
+curl -X POST "https://api.benzinga.com/digest" \
+  -H "Content-Type: application/json" \
+  -H "Authorization: <api-key>" \
+  -d '{
+    "user_id": "<USER_ID>",
+    "tasks": ["gen_investment_ideas"],
+    "article_metadata": {
+      "id": "art_materials_momentum_9918",
+      "title": "Four Materials Stocks Flashing Key Momentum...",
+      "body": "As of Sept. 27, four stocks in the materials...",
+      "language": "EN"
+    }
+  }'
+```
+</RequestExample>

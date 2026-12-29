@@ -1,0 +1,34 @@
+---
+title: "Overview"
+description: "NewsQuantified news analytics through the Benzinga API: how each news event connected to how the stock moved."
+---
+
+News analytics that connect each news event to how the stock moved.
+
+## Introduction
+
+NewsQuantified specializes in matching financial news with market data. Its analytics are delivered through the Benzinga API, so you use your existing Benzinga API key. No separate NewsQuantified account is needed. The data is designed for algorithmic trading and quantitative research.
+
+## What's Included
+
+| Data | Example fields |
+| --- | --- |
+| Event and timing | `Symb`, `Headlines`, `PUBt`, `NewsSess`, `Topics` |
+| Price reaction | `30_Seconds%`, `1_Minute%` … `120_Minutes%`, `maxUp%`, `maxDown%` |
+| Volume and volatility | `Vol_Ratio`, `ATR14`, `RangeStdDev` |
+| Context | `AnalystAction`, `EPSAction`, `ShortInterest%`, `Result_Vs_Index%` |
+
+## How You Access It
+
+NewsQuantified data is served from `GET /api/v2/newsquantified`. Filter by `symbols`, `date`, or `date_from` / `date_to`, and use `updated_since` for incremental updates.
+
+## Next Steps
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/partners/newsquantified/quickstart">
+    Make your first NewsQuantified request in a few minutes.
+  </Card>
+  <Card title="Newsquantified Data" icon="code" href="/partners/newsquantified/newsquantified-data">
+    Every parameter, response field and status code, with a live API playground.
+  </Card>
+</CardGroup>
