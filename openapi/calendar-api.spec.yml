@@ -249,9 +249,10 @@ paths:
           schema:
             type: string
             format: YYYY-MM-DD
-        - description: One ticker symbol to query the aggregate for. Maximum 1 ticker
+        - description: One ticker symbol to query the aggregate for. Maximum 1 ticker. Without it, the result is empty
           in: query
           name: parameters[tickers]
+          required: true
           schema:
             type: string
         - description: To simplify the aggregate ratings to only BUY, SELL, HOLD,
@@ -1573,9 +1574,12 @@ paths:
           schema:
             type: integer
             enum:
+              - 0
               - 1
               - 2
               - 3
+              - 4
+              - 5
         - description: Records last Updated Unix timestamp (UTC). This will force
             the sort order to be Greater Than or Equal to the timestamp indicated
           in: query
@@ -1901,25 +1905,21 @@ paths:
         underwriters, deal status, and offering details
       operationId: get-ipos-v21
       parameters:
-        - description: Page number
+        - description: Page number. Starts at 0
           in: query
           name: page
           schema:
             type: integer
-        - description: Page size
+            default: 0
+        - description: Number of results returned
           in: query
           name: pagesize
           schema:
             type: integer
-        - description: Date of IPO in YYYY-MM-DD format (new preferred parameter)
+            default: 50
+        - description: Date of IPO in YYYY-MM-DD format
           in: query
           name: ipo_date
-          schema:
-            type: string
-            format: date
-        - description: Date of IPO in YYYY-MM-DD format (deprecated)
-          in: query
-          name: parameters[ipo_date]
           schema:
             type: string
             format: date
@@ -1945,11 +1945,11 @@ paths:
           name: parameters[ipo_type]
           schema:
             type: string
-        - description: Updated time in Unix format
+        - description: Records last updated at or after this Unix timestamp (UTC)
           in: query
           name: parameters[updated]
           schema:
-            type: string
+            type: integer
             format: int64
       responses:
         '200':
@@ -2349,13 +2349,6 @@ paths:
               - Removes
               - Suspends
               - Firm Dissolved
-        - description: A comma separated list of analyst (person) ID's to bring back.
-            Omitting will bring back all available analysts
-          in: query
-          name: analyst
-          schema:
-            type: string
-            format: csv
         - description: A comma separated list of analyst firm ID's to bring back.
             Omitting will bring back all available firms
           in: query
@@ -2919,14 +2912,14 @@ paths:
           name: parameters[updated]
           schema:
             type: integer
-        - description: Search keys type
+        - description: Field to search by. Use with search_keys
           in: query
           name: search_keys_type
           schema:
             type: string
             enum:
               - event_type
-        - description: Search keys
+        - description: 'Event type to return. Case-sensitive, so `Summit` works and `summit` returns nothing. Requires search_keys_type=event_type. Common values: Annual Meeting, Company visit, Corporate conference presentation, Guidance Conference Call, Industry Conference, Investor Conference, Investor Day, Product Launch, Roadshows, Shareholders meeting, Summit, Webinars and Virtual Conference'
           in: query
           name: search_keys
           schema:

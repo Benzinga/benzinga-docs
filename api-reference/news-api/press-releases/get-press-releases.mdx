@@ -3,6 +3,15 @@ title: "Press Releases"
 openapi: /openapi/press-releases_api.spec.yml GET /api/v2/news
 ---
 
+<Note>
+  This page uses the same endpoint as [News](/api-reference/news-api/get-news-items). To get only press releases, add `channels=Press Releases` to your request. Without it, you get general news, which may not include press releases.
+
+  ```bash
+  curl -H "accept: application/json" -H "Authorization: YOUR_API_KEY" \
+    "https://api.benzinga.com/api/v2/news?channels=Press%20Releases&pageSize=10"
+  ```
+</Note>
+
 <ResponseExample>
 ```json Response (200 OK)
 [
