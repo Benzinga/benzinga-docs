@@ -343,10 +343,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ErxGaps'
+                $ref: '#/components/schemas/api.ErxGapsResponse'
             text/xml:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ErxGaps'
+                $ref: '#/components/schemas/api.ErxGapsResponse'
         '400':
           description: Bad Request
           content:
@@ -737,7 +737,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.InsiderTransactionFilingDoc'
+                $ref: '#/components/schemas/api.InsiderTransactionOwnersResponse'
         '400':
           description: Bad Request
           content:
@@ -875,7 +875,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.HaltResume'
+                $ref: '#/components/schemas/api.HaltResumeResponse'
         '400':
           description: Bad Request
           content:
@@ -963,7 +963,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.OptionActivity'
+                $ref: '#/components/schemas/api.OptionActivityResponse'
         '400':
           description: Bad Request
           content:
@@ -2293,10 +2293,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsAnalyst'
+                $ref: '#/components/schemas/api.RatingsAnalystsResponse'
             text/xml:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsAnalyst'
+                $ref: '#/components/schemas/api.RatingsAnalystsResponse'
         '400':
           description: Bad Request
           content:
@@ -2361,10 +2361,10 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsFirm'
+                $ref: '#/components/schemas/api.RatingsFirmsResponse'
             text/xml:
               schema:
-                $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsFirm'
+                $ref: '#/components/schemas/api.RatingsFirmsResponse'
         '400':
           description: Bad Request
           content:
@@ -2884,10 +2884,75 @@ components:
             $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.AnalystInsights'
           type: array
       type: object
+    api.ErxGapsResponse:
+      description: API response containing an array of ERX gap records
+      properties:
+        erx_gap:
+          description: Array of ERX gap records
+          items:
+            $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.ErxGaps'
+          type: array
+      type: object
+    api.HaltResumeResponse:
+      description: API response containing an array of halt and resume records
+      properties:
+        halt_resume:
+          description: Array of halt and resume records
+          items:
+            $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.HaltResume'
+          type: array
+      type: object
+    api.OptionActivityResponse:
+      description: API response containing an array of unusual options activity records
+      properties:
+        option_activity:
+          description: Array of unusual options activity records
+          items:
+            $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.OptionActivity'
+          type: array
+      type: object
+    api.RatingsAnalystsResponse:
+      description: API response containing an array of analyst records
+      properties:
+        analyst_ratings_analyst:
+          description: Array of analyst records
+          items:
+            $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsAnalyst'
+          type: array
+      type: object
+    api.RatingsFirmsResponse:
+      description: API response containing an array of ratings firm records
+      properties:
+        analyst_ratings_firm:
+          description: Array of ratings firm records
+          items:
+            $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.RatingsFirm'
+          type: array
+      type: object
+    api.InsiderTransactionOwnersResponse:
+      description: API response containing an array of insider transaction owners
+      properties:
+        data:
+          description: Array of insider transaction owners
+          items:
+            $ref: '#/components/schemas/api.InsiderTransactionOwner'
+          type: array
+      type: object
+    api.InsiderTransactionOwner:
+      properties:
+        cik:
+          description: SEC Central Index Key (CIK) of the owner
+          example: '0001462356'
+          type: string
+        name:
+          description: Name of the owner
+          example: Katherine L Adams
+          type: string
+      type: object
     api.BlockTradeResponse:
       description: API response containing an array of block trade records
       properties:
-        block-trade:
+        block_trade:
           description: Array of block trade records
           items:
             $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.BlockTrade'
@@ -2905,7 +2970,7 @@ components:
     api.ConferenceResponse:
       description: API response containing an array of conference call records
       properties:
-        conference-calls:
+        conference:
           description: Array of conference call records
           items:
             $ref: '#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Conference'
