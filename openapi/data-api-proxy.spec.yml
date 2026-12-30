@@ -66,6 +66,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/bzhttp.Resp'
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        code:
+                          type: string
+                        value:
+                          type: string
+                example:
+                  ok: false
+                  errors:
+                    - id: hbiGJjhsSpnfhM8aBePyTB
+                      code: auth_failed
+                      value: authentication failed
         '422':
           description: Unprocessable filter - screenerQuery/moversQuery rejected by
             the movers service (its message is returned in errors[].value)
@@ -184,6 +210,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/bzhttp.Resp'
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        code:
+                          type: string
+                        value:
+                          type: string
+                example:
+                  ok: false
+                  errors:
+                    - id: hbiGJjhsSpnfhM8aBePyTB
+                      code: auth_failed
+                      value: authentication failed
         '500':
           description: Internal server error
           content:
@@ -921,6 +973,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/bzhttp.Resp'
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        code:
+                          type: string
+                        value:
+                          type: string
+                example:
+                  ok: false
+                  errors:
+                    - id: hbiGJjhsSpnfhM8aBePyTB
+                      code: auth_failed
+                      value: authentication failed
         '500':
           description: Internal server error
           content:
@@ -1089,6 +1167,32 @@ paths:
             application/json:
               schema:
                 type: string
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        code:
+                          type: string
+                        value:
+                          type: string
+                example:
+                  ok: false
+                  errors:
+                    - id: hbiGJjhsSpnfhM8aBePyTB
+                      code: auth_failed
+                      value: authentication failed
         '500':
           description: Internal Server Error
           content:
