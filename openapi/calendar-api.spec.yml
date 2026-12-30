@@ -106,6 +106,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.ErrorResponse'
+        '403':
+          description: The API key is valid but does not have access to this endpoint
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example:
+                  - Unauthorized for Route
         '500':
           description: Internal Server Error
           content:
@@ -170,6 +180,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/api.ErrorResponse'
+        '403':
+          description: The API key is valid but does not have access to this endpoint
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example:
+                  - Unauthorized for Route
         '404':
           description: A bull/bear case for the provided ticker symbol was not found
           content:
@@ -450,48 +470,50 @@ paths:
         periodic transaction reports filed by congressional members
       operationId: get-government-trade-reports
       parameters:
-        - description: Page number
+        - description: Page number. Starts at 0
           in: query
           name: page
           schema:
             type: integer
-        - description: Page size
+            default: 0
+        - description: Number of results returned
           in: query
-          name: pageSize
+          name: pagesize
           schema:
             type: integer
-        - description: Date from
+            default: 50
+        - description: Start date in YYYY-MM-DD format
           in: query
           name: date_from
           schema:
-            type: integer
-            format: int64
-        - description: Date to
+            type: string
+            format: date
+        - description: End date in YYYY-MM-DD format
           in: query
           name: date_to
           schema:
-            type: integer
-            format: int64
+            type: string
+            format: date
         - description: Updated since
           in: query
           name: updated_since
           schema:
             type: integer
             format: int64
-        - description: Date
+        - description: Date in YYYY-MM-DD format
           in: query
           name: date
           schema:
-            type: integer
-            format: int64
+            type: string
+            format: date
         - description: Chamber
           in: query
           name: chamber
           schema:
             type: string
             enum:
-              - '"House"'
-              - '"Senate"'
+              - House
+              - Senate
         - description: Fields
           in: query
           name: fields
@@ -503,8 +525,8 @@ paths:
           schema:
             type: string
             enum:
-              - '"report_id"'
-              - '"ticker"'
+              - report_id
+              - ticker
         - description: Search keys
           in: query
           name: search_keys
@@ -580,14 +602,6 @@ paths:
           schema:
             type: string
             format: date
-        - description: Chamber
-          in: query
-          name: chamber
-          schema:
-            type: string
-            enum:
-              - House
-              - Senate
         - description: Fields
           in: query
           name: fields
@@ -697,14 +711,6 @@ paths:
           schema:
             type: string
             format: date
-        - description: Chamber
-          in: query
-          name: chamber
-          schema:
-            type: string
-            enum:
-              - House
-              - Senate
         - description: Fields
           in: query
           name: fields
@@ -725,14 +731,6 @@ paths:
           name: search_keys
           schema:
             type: string
-        - description: Display
-          in: query
-          name: display
-          schema:
-            type: string
-            enum:
-              - flat
-              - nested
       responses:
         '200':
           description: Insider Transaction Owner
