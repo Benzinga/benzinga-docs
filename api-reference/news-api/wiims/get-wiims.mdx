@@ -3,6 +3,15 @@ title: "Why Is It Moving (WIIMs)"
 openapi: /openapi/news-api.spec.yml GET /api/v2/news
 ---
 
+<Note>
+  This page uses the same endpoint as [News](/api-reference/news-api/get-news-items). To get only WIIMs, add `channels=WIIM` to your request. Without it, you get other news too.
+
+  ```bash
+  curl -H "accept: application/json" -H "Authorization: YOUR_API_KEY" \
+    "https://api.benzinga.com/api/v2/news?channels=WIIM&pageSize=10"
+  ```
+</Note>
+
 <ResponseExample>
 ```json Response (200 OK)
 [

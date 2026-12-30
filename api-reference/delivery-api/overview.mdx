@@ -31,6 +31,19 @@ There are two ways to consume the data, and most integrations use both together:
   </Card>
 </CardGroup>
 
+## Parameter differences
+
+If you already use other Benzinga APIs, these parameters work differently here:
+
+| | Transcripts | News | Calendars |
+| :--- | :--- | :--- | :--- |
+| **Page size** | `page_size` | `pageSize` | `pagesize` or `pageSize` on most |
+| **Ticker** | `symbol` | `tickers` | `parameters[tickers]` on most |
+| **First page** | `1` | `0` | `0` |
+| **Dates** | RFC3339, such as `2026-01-01T00:00:00Z` | `YYYY-MM-DD` | `YYYY-MM-DD` |
+
+The names used by the other APIs, such as `pagesize` and `symbols`, are ignored.
+
 ## The call lifecycle
 
 A single call moves through the same lifecycle whether you watch it live or pull it later.
