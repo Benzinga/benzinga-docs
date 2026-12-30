@@ -35,16 +35,14 @@ paths:
         or use updatedSince for deltas. pageSize x page must not exceed 10,000.
       operationId: get-news
       parameters:
-        - description: Specify return format
+        - description: Response format. Send `application/json` to get JSON. Without this header, this endpoint returns XML
           in: header
           name: accept
-          required: true
           schema:
             type: string
             enum:
               - application/json
               - application/xml
-            default: application/json
         - description: Page offset. For optimization, performance and technical reasons,
             pageSize x page must not exceed 10,000. Limit the query results by other
             parameters such as date.
@@ -214,15 +212,16 @@ paths:
             text/xml:
               schema:
                 type: string
-        '499':
-          description: Request Context Cancelled
+        '401':
+          description: Authentication information is missing or invalid
           content:
             application/json:
               schema:
-                type: string
-            text/xml:
-              schema:
-                type: string
+                type: array
+                items:
+                  type: string
+                example:
+                  - Access denied for user 0 "anonymous"
         '500':
           description: Internal Error
           content:
@@ -243,10 +242,9 @@ paths:
         items that have been updated since the specified timestamp.
       operationId: get-removed-news
       parameters:
-        - description: Specifies return format
+        - description: Response format. This endpoint always returns JSON
           in: header
           name: accept
-          required: true
           schema:
             type: string
             enum:
@@ -291,12 +289,16 @@ paths:
             application/json:
               schema:
                 type: string
-        '499':
-          description: Request Context Cancelled
+        '401':
+          description: Authentication information is missing or invalid
           content:
             application/json:
               schema:
-                type: string
+                type: array
+                items:
+                  type: string
+                example:
+                  - Access denied for user 0 "anonymous"
         '500':
           description: Internal Error
           content:
@@ -332,16 +334,14 @@ paths:
         non-matching tickers or date value) yields an empty array.'
       operationId: get-news-by-node-id
       parameters:
-        - description: Specify return format
+        - description: Response format. Send `application/json` to get JSON. Without this header, this endpoint returns XML
           in: header
           name: accept
-          required: true
           schema:
             type: string
             enum:
               - application/json
               - application/xml
-            default: application/json
         - description: Node ID of the news item
           in: path
           name: nodeID
@@ -389,15 +389,16 @@ paths:
             text/xml:
               schema:
                 type: string
-        '499':
-          description: Request Context Cancelled
+        '401':
+          description: Authentication information is missing or invalid
           content:
             application/json:
               schema:
-                type: string
-            text/xml:
-              schema:
-                type: string
+                type: array
+                items:
+                  type: string
+                example:
+                  - Access denied for user 0 "anonymous"
         '500':
           description: Internal Error
           content:

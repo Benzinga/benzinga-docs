@@ -138,6 +138,32 @@ paths:
                 additionalProperties:
                   type: string
                 type: object
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        code:
+                          type: string
+                        value:
+                          type: string
+                example:
+                  ok: false
+                  errors:
+                    - id: hbiGJjhsSpnfhM8aBePyTB
+                      code: auth_failed
+                      value: authentication failed
         '500':
           description: Internal Server Error
           content:
@@ -196,6 +222,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/domain.CallDetail'
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        code:
+                          type: string
+                        value:
+                          type: string
+                example:
+                  ok: false
+                  errors:
+                    - id: hbiGJjhsSpnfhM8aBePyTB
+                      code: auth_failed
+                      value: authentication failed
         '404':
           description: Not Found
           content:
@@ -279,6 +331,32 @@ paths:
                 additionalProperties:
                   type: string
                 type: object
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        code:
+                          type: string
+                        value:
+                          type: string
+                example:
+                  ok: false
+                  errors:
+                    - id: hbiGJjhsSpnfhM8aBePyTB
+                      code: auth_failed
+                      value: authentication failed
         '500':
           description: Internal Server Error
           content:
@@ -310,6 +388,32 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/domain.Summaries'
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                        code:
+                          type: string
+                        value:
+                          type: string
+                example:
+                  ok: false
+                  errors:
+                    - id: hbiGJjhsSpnfhM8aBePyTB
+                      code: auth_failed
+                      value: authentication failed
         '404':
           description: Not Found
           content:
