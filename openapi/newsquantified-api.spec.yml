@@ -77,6 +77,16 @@ paths:
                 items:
                   type: object
                 type: array
+        '401':
+          description: Authentication information is missing or invalid
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                example:
+                  - Access denied for user 0 "anonymous"
         '404':
           description: Not found - no data available for specified parameters
           content:
