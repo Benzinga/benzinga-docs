@@ -7,9 +7,7 @@ La API WebSocket de Benzinga entrega datos financieros de baja latencia mediante
 
 Todos los flujos comparten el mismo endpoint base, modelo de autenticación y envoltura de mensajes, por lo que los patrones que aprendes en un flujo se aplican en todas partes.
 
-<div id="how-it-works">
-  ## Cómo funciona
-</div>
+## Cómo funciona {#how-it-works}
 
 <Steps>
   <Step title="Autenticar">
@@ -29,9 +27,40 @@ Todos los flujos comparten el mismo endpoint base, modelo de autenticación y en
   </Step>
 </Steps>
 
-<div id="available-streams">
-  ## Streams disponibles
-</div>
+## Una conexión por clave de API {#one-connection-per-api-key}
+
+Cada clave de API puede mantener **una conexión activa por flujo** a la vez. El límite se aplica por flujo y se hace cumplir en todos los servidores de Benzinga. **Puede** mantener conexiones a varios flujos distintos a la vez con la misma clave, pero solo **una** conexión a cada flujo concreto. Así se garantiza un orden de entrega coherente para su clave en cada flujo y se evita que un único token genere un número ilimitado de conexiones simultáneas al mismo flujo.
+
+<Warning>
+  Si ya hay una conexión activa a un flujo para su token, cualquier otra conexión a ese **mismo** flujo se rechaza con HTTP **429 Too Many Requests**. La conexión existente **no** se interrumpe: lo que se rechaza es el nuevo intento. Abra una conexión por flujo y por clave, y distribuya los mensajes dentro de su propia aplicación.
+</Warning>
+
+### Qué significa esto en la práctica {#what-this-means-in-practice}
+
+* **No** abras más de una conexión al **mismo** flujo con una sola clave (por pestaña del navegador, worker o instancia de servidor): unifica todo en una sola conexión por flujo y distribuye los mensajes internamente.
+* Puedes conectarte a flujos **diferentes** con la misma clave sin problema: cada flujo admite su propia conexión.
+* Si necesitas varios consumidores simultáneos del **mismo** flujo, solicita claves de API adicionales.
+* Interpreta un `429` al conectar como «ya hay otra sesión activa para esta clave en este flujo», no como un límite de frecuencia sobre el volumen de mensajes.
+
+### Reconexión {#reconnecting}
+
+Cuando se cae una conexión (un corte breve de red, un despliegue o un ping de keepalive perdido), vuelve a conectarte, pero ten en cuenta que habrá un breve periodo de transición hasta que se libere el espacio de la sesión anterior:
+
+<Steps>
+  <Step title="Reconéctate con backoff">
+    Reintenta con backoff exponencial (p. ej., empieza en ~2 s, con un límite de unos 15 s). Un `429` significa que tu sesión anterior para ese flujo todavía se considera activa; sigue aplicando backoff y reintenta hasta que la conexión se establezca.
+  </Step>
+
+  <Step title="Elimina duplicados">
+    Usa el `id` del mensaje para descartar los eventos que puedas volver a recibir en torno a la reconexión.
+  </Step>
+</Steps>
+
+<Note>
+  Si tu proceso termina sin cerrar el socket correctamente, el espacio se libera automáticamente tras un breve tiempo de espera en el servidor; no hace falta ninguna limpieza manual. Basta con reconectarte con backoff; una conexión recién caída puede tardar unos segundos en liberarse.
+</Note>
+
+## Streams disponibles {#available-streams}
 
 <CardGroup cols={2}>
   <Card title="Perspectivas de analistas" icon="chart-line" href="/es/ws-reference/data-websocket/get-analyst-insights-stream">
@@ -63,9 +92,7 @@ Todos los flujos comparten el mismo endpoint base, modelo de autenticación y en
   </Card>
 </CardGroup>
 
-<div id="message-envelope">
-  ## Envoltorio del mensaje
-</div>
+## Envoltorio del mensaje {#message-envelope}
 
 Cada mensaje de streaming sigue la misma estructura de nivel superior:
 
@@ -91,9 +118,7 @@ Cada mensaje de streaming sigue la misma estructura de nivel superior:
 | `data.action`  | Es uno de `created`, `updated` o `deleted`                        |
 | `data.content` | Carga útil específica del flujo                                   |
 
-<div id="reference-pages">
-  ## Páginas de referencia
-</div>
+## Páginas de referencia {#reference-pages}
 
 <CardGroup cols={3}>
   <Card title="Autenticación" icon="key" href="/es/ws-reference/authentication">

@@ -1,0 +1,453 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: Esta API REST proporciona endpoints para buscar logotipos y obtener
+    sus detalles.
+  termsOfService: http://swagger.io/terms/
+  title: Logo API
+  version: 2.1.0
+paths:
+  /api/v2.1/logos/sync:
+    get:
+      description: Sincronización de logotipos por lotes. Recorre el conjunto completo
+        de datos de logotipos mediante page/pagesize (opcionalmente filtrado por
+        updated_since); no es una búsqueda por identificador. Para obtener
+        logotipos de valores específicos, use GET /api/v2/logos/search.
+      operationId: logo-bulk-sync
+      parameters:
+        - description: "Solo se aplica a los logotipos de exchanges en v2.1
+            (search_keys_type=exchange): lista de códigos MIC de exchanges,
+            separados por comas, que se usarán para filtrar los resultados."
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: Establece el valor en exchange para sincronizar los logotipos de
+            exchanges de v2.1 (filtrados por search_keys). Omítelo para usar la
+            sincronización masiva predeterminada de logotipos de valores.
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+        - description: "Lista de campos de logotipo separados por comas que se devolverán.
+            Máximo 12 campos. Disponibles: logo_light, logo_dark,
+            logo_vector_light, logo_vector_dark, mark_light, mark_dark,
+            mark_vector_light, mark_vector_dark, mark_composite_light,
+            mark_composite_dark, mark_vector_composite_light,
+            mark_vector_composite_dark, colors"
+          in: query
+          name: fields
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+        - description: Número de página para la paginación. Se utiliza junto con pagesize
+            para operaciones de sincronización masiva.
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: "Número de resultados por página. Valor predeterminado: 100.
+            Máximo: 1000"
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: Marca de tiempo Unix (UTC). Devuelve los logos actualizados después
+            de esta marca de tiempo.
+          in: query
+          name: updated_since
+          schema:
+            type: string
+        - description: Si es true, solo se devuelven los logotipos asociados a al menos un
+            valor con un CIK válido (solo dígitos, no todos ceros; los
+            marcadores como N/A se consideran datos ausentes). Para clientes
+            cuyo proceso de ingesta utiliza el CIK como clave. Se ignora para
+            los logotipos de exchanges, que no tienen valores asociados.
+          in: query
+          name: require_cik
+          schema:
+            type: boolean
+        - description: "Dimensiones de la imagen tras el escalado en formato ANCHOxALTO
+            (p. ej., 300x300). Las imágenes solo se reducen, nunca se amplían.
+            Valor predeterminado: 300x300"
+          in: query
+          name: scale
+          schema:
+            type: string
+        - description: "Radio de borde en porcentaje para imágenes compuestas. Rango:
+            0-50, donde 50 crea un círculo. Valor predeterminado: 0"
+          in: query
+          name: composite_radius
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Respuesta exitosa con un array de objetos BulkSyncResponse en el
+            campo data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSyncResponse"
+        "400":
+          description: "Solicitud incorrecta: parámetros no válidos o ausentes"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "404":
+          description: "No encontrado: no se encontraron logotipos que cumplan con los
+            criterios"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+      security:
+        - ApiKeyAuth: []
+      summary: Sincronización masiva de logos
+      tags:
+        - logos
+  /api/v2/logos/search:
+    get:
+      description: Buscar logotipos
+      operationId: get-search-logos
+      parameters:
+        - description: Lista de identificadores de valores separados por comas. Máximo 100
+            identificadores. El tipo depende del parámetro search_keys_type.
+          in: query
+          name: search_keys
+          required: true
+          schema:
+            type: string
+        - description: "Tipo de identificador que se busca. Tipos admitidos: symbol
+            (predeterminado), cik, cusip, isin, company_id"
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+        - description: "Lista de campos de logotipo separados por comas que se devolverán.
+            Máximo de 12 campos. Disponibles: logo_light, logo_dark,
+            logo_vector_light, logo_vector_dark, mark_light, mark_dark,
+            mark_vector_light, mark_vector_dark, mark_composite_light,
+            mark_composite_dark, mark_vector_composite_light,
+            mark_vector_composite_dark, colors"
+          in: query
+          name: fields
+          required: true
+          schema:
+            type: string
+        - description: Si es true y no existe ningún logotipo, genera una imagen compuesta
+            basada en el nombre de la empresa y los colores de la marca
+          in: query
+          name: composite_auto
+          schema:
+            type: boolean
+        - description: "Radio del borde para imágenes compuestas, en porcentaje. Rango de
+            0 a 50, donde 50 crea un círculo. Valor predeterminado: 0"
+          in: query
+          name: composite_radius
+          schema:
+            type: integer
+        - description: "Redimensiona las dimensiones de la imagen en formato ANCHOxALTO
+            (p. ej., 300x300). Las imágenes solo se reducen, nunca se amplían.
+            Valor predeterminado: 300x300"
+          in: query
+          name: scale
+          schema:
+            type: string
+        - description: Límite máximo de ancho para imágenes escaladas en píxeles
+          in: query
+          name: max_width
+          schema:
+            type: string
+        - description: Si es true, agrega el parámetro de consulta flutter_compatible=true
+            a las URL SVG para garantizar la compatibilidad con la biblioteca
+            flutter_svg.
+          in: query
+          name: flutter_compatible
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: Respuesta exitosa con un array de objetos LogoClientResponse en el
+            campo data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSearchResponse"
+        "400":
+          description: "Solicitud incorrecta: parámetros no válidos o ausentes"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "404":
+          description: "No encontrado: no se han encontrado logotipos para las claves de
+            búsqueda especificadas"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "500":
+          description: Error interno del servidor
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+      security:
+        - ApiKeyAuth: []
+      summary: Buscar logotipos
+      tags:
+        - logos
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    bzhttp.Error:
+      properties:
+        code:
+          $ref: "#/components/schemas/bzhttp.ErrorCode"
+        id:
+          type: string
+        value:
+          type: string
+      type: object
+    bzhttp.ErrorCode:
+      enum:
+        - unsupported_message_type
+        - database_query_error
+        - json_unmarshaling_error
+        - no_data_found
+        - no_matching_endpoint
+        - bad_request
+        - db_error
+        - internal_server_error
+        - auth_failed
+        - forbidden
+        - failed_dependency
+        - service_unavailable
+        - upstream_api_error
+      type: string
+      x-enum-varnames:
+        - ErrorUnsupportedMessageType
+        - ErrorDBQueryError
+        - ErrorJSONUnmarshaling
+        - ErrorNoDataFound
+        - ErrorNoMatchingEndpoint
+        - ErrorBadRequest
+        - ErrorDBError
+        - ErrorInternalServerError
+        - ErrorAuthFailed
+        - ErrorForbidden
+        - ErrorFailedDependency
+        - ErrorServiceUnavailable
+        - ErrorUpstreamAPIError
+    bzhttp.Resp:
+      properties:
+        data:
+          additionalProperties: true
+          type: object
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.BulkSyncResponse:
+      properties:
+        colors:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                i.LogoColors"
+          description: Colores de marca para los temas claro y oscuro
+        created:
+          description: Marca de tiempo de creación del logotipo
+          example: 2024-01-09T10:00:00Z
+          type: string
+        exchange_mic_code:
+          description: Código de identificación de mercado para exchanges (solo v2.1)
+          example: XNAS
+          type: string
+        exchange_name:
+          description: Nombre completo del exchange (solo v2.1)
+          example: NASDAQ Stock Market
+          type: string
+        fields:
+          additionalProperties:
+            type: string
+          description: Mapa que asocia los tipos de campos de logotipo solicitados con las
+            URL de la CDN que incluyen tokens de autenticación
+          type: object
+        id:
+          description: Identificador único del logotipo
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        securities:
+          description: Lista de valores asociados a este logotipo
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.Security"
+          type: array
+        updated:
+          description: Marca de tiempo de la última actualización del logotipo
+          example: 2024-01-09T15:30:00Z
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoClientResponse:
+      properties:
+        colors:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                i.LogoColors"
+          description: Colores de marca para los temas claro y oscuro
+        created_at:
+          description: Marca de tiempo de creación del logotipo
+          example: 2024-01-09T10:00:00Z
+          type: string
+        files:
+          additionalProperties:
+            type: string
+          description: Mapa que asocia los tipos de archivo de logotipo con las URL de la
+            CDN que incluyen tokens de autenticación
+          type: object
+        id:
+          description: Identificador único del logotipo
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        search_key:
+          description: Clave de búsqueda utilizada para recuperar este logotipo (símbolo
+            de cotización, CIK, CUSIP o ISIN)
+          example: AAPL
+          type: string
+        securities:
+          description: Lista de valores asociados a este logotipo
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.Security"
+          type: array
+        updated_at:
+          description: Marca de tiempo de la última actualización del logotipo
+          example: 2024-01-09T15:30:00Z
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSearchResponse:
+      properties:
+        data:
+          description: Logotipos que coinciden con las claves de búsqueda solicitadas
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.LogoClientResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSyncResponse:
+      properties:
+        data:
+          description: Logotipos de esta página de la sincronización masiva
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.BulkSyncResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoColors:
+      properties:
+        background_dark:
+          description: Código de color hexadecimal para el fondo del tema oscuro
+          example: "#000000"
+          type: string
+        background_light:
+          description: Código de color hexadecimal para el fondo del tema claro
+          example: "#FFFFFF"
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.Security:
+      properties:
+        cik:
+          description: Clave de índice central (CIK, identificador de la SEC)
+          example: "320193"
+          type: string
+        company_id:
+          description: Identificador de compañía de Benzinga (BZC...) del emisor del valor
+            cotizado
+          example: BZC0000009117
+          type: string
+        country:
+          description: Código de país ISO de 2 letras
+          example: US
+          type: string
+        cusip:
+          description: Identificador CUSIP (código alfanumérico de 9 caracteres)
+          example: "037833100"
+          type: string
+        exchange:
+          description: Código del exchange donde se negocia el valor
+          example: NASDAQ
+          type: string
+        exchange_name:
+          description: Nombre completo del exchange
+          example: NASDAQ Stock Market
+          type: string
+        figi:
+          description: Identificador global de instrumentos financieros
+          example: BBG000B9XRY4
+          type: string
+        figi_share_class:
+          description: Identificador global de instrumentos financieros para la clase de
+            acciones
+          example: BBG001S5N8V8
+          type: string
+        isin:
+          description: Número internacional de identificación de valores (ISIN)
+          example: US0378331005
+          type: string
+        mic_code:
+          description: Código de identificación de mercado (ISO 10383)
+          example: XNAS
+          type: string
+        name:
+          description: Nombre completo de la compañía
+          example: Apple Inc
+          type: string
+        name_short:
+          description: Nombre abreviado de la compañía
+          example: Apple
+          type: string
+        security_type:
+          description: Tipo de valor (p. ej., acciones ordinarias, acciones preferentes,
+            ETF)
+          example: Common Stock
+          type: string
+        symbol:
+          description: Símbolo de cotización de la acción
+          example: AAPL
+          type: string
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD

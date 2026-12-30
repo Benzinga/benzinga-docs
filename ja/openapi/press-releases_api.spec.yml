@@ -8,7 +8,8 @@ paths:
   /api/v2/news:
     get:
       description: このREST
-        APIは、プレスリリースの構造化データを返します。最適なパフォーマンスを得るには、ティッカー、日付、チャネルなどのパラメータを使用してクエリ範囲を絞り込むか、差分取得にはupdatedSinceを使用してください。ページオフセットは0～100000に制限されています。
+        APIは、プレスリリースの構造化データを返します。最適なパフォーマンスを得るには、ティッカー、日付、チャネルなどのパラメータを使用してクエリ範囲を絞り込むか、差分取得にはupdatedSinceを使用してください。pageSize
+        x pageは10,000以下である必要があります。
       operationId: get-press-releases
       parameters:
         - description: 返却形式を指定
@@ -21,7 +22,8 @@ paths:
               - application/json
               - application/xml
             default: application/json
-        - description: ページオフセット。最適化、パフォーマンス、および技術上の理由により、ページオフセットは0～100000に制限されています。日付などの他のパラメータでクエリ結果を絞り込んでください。
+        - description: ページオフセット。最適化、パフォーマンス、および技術上の理由により、pageSize x
+            pageは10,000以下である必要があります。日付などの他のパラメータでクエリ結果を絞り込んでください。
           in: query
           name: page
           schema:

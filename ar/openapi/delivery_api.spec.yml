@@ -9,9 +9,20 @@ info:
 paths:
   /api/v1/transcripts/calls:
     get:
-      description: استرجاع قائمة بالمكالمات مع خيارات للتصفية والترقيم الصفحي. بشكل
-        افتراضي، تُعاد المكالمات ذات الحالة COMPLETED فقط. استخدم status=ALL
-        لإرجاع جميع الحالات.
+      description: >-
+        استرجاع قائمة بالمكالمات مع خيارات للتصفية وترقيم الصفحات. بشكل افتراضي،
+        تُعاد المكالمات ذات الحالة COMPLETED فقط. استخدم status=ALL لإرجاع جميع
+        الحالات، أو status=SCHEDULED لإرجاع المكالمات القادمة التي لم تبدأ بعد.
+
+        تتضمن كل مكالمة في القائمة بياناتها الوصفية ومحتوى نصوصها المفرّغة فقط.
+        ولا تشمل المقاطع أو الملخص أو التسجيلات (الصوت/HLS) أو ملفات PDF وروابط
+        الأصول أو المشاركين؛ اجلب هذه العناصر لكل مكالمة عبر GET
+        /api/v1/transcripts/calls/{call_id}. وعند استخدام info_only=true،
+        تُستبعد النصوص المفرّغة أيضًا.
+
+        إذا لم تتضمن الصفحة أي مكالمات مطابقة، فتكون الاستجابة بالرمز 200 مع
+        "data": [] وترقيم الصفحات المعتاد. أما الحالة غير المعروفة أو قيمة
+        from/to التي لا تمثل تاريخًا صالحًا، فتؤدي إلى استجابة بالرمز 400.
       operationId: get-conference-calls
       parameters:
         - description: رقم الصفحة للاستخدام في ترقيم الصفحات (يبدأ من 1)
@@ -26,21 +37,112 @@ paths:
           schema:
             type: integer
             default: 10
-        - description: تصفية حسب حالة المكالمة. القيمة الافتراضية هي COMPLETED. استخدم ALL
-            لإرجاع جميع الحالات.
+        - description: تصفية حسب حالة المكالمة، دون تمييز بين الأحرف الكبيرة والصغيرة.
+            القيمة الافتراضية هي COMPLETED. استخدم ALL لإرجاع جميع الحالات.
+            تُرجِع SCHEDULED المكالمات القادمة من الجدول، مرتبةً افتراضيًا من
+            الأقرب موعدًا إلى الأبعد. تُرجِع DELETED المكالمات التي حُذفت، على
+            هيئة سجلات محذوفة (انظر updated_since). وأي قيمة ليست ALL ولا
+            DELETED ولا حالة معروفة تؤدي إلى استجابة بالرمز 400 تسرد القيم
+            الصالحة. الحالة COMPLETED نهائية. والحالات FAILED وINVALID
+            وLINK_EXTRACTION_FAILED نهائية ما لم تُعالَج المكالمة مجددًا. أما
+            الحالات SCHEDULED وSTARTED وIN_PROGRESS وLIVE_COMPLETED فليست
+            نهائية.
           in: query
           name: status
           schema:
             type: string
             default: COMPLETED
+        - description: تصفية حسب رمز تداول السهم (مثل AAPL)
+          in: query
+          name: symbol
+          schema:
+            type: string
+        - description: تصفية المكالمات التي تبدأ في هذا الوقت أو بعده. بتنسيق RFC3339 مع Z
+            أو إزاحة زمنية، مثل 2024-01-01T00:00:00Z أو
+            2024-01-01T00:00:00-04:00. تُفسَّر القيمة التي لا تتضمن إزاحة زمنية
+            (2024-01-01T00:00:00) على أنها بتوقيت UTC.
+          in: query
+          name: from
+          schema:
+            type: string
+        - description: تصفية المكالمات التي تبدأ في هذا الوقت أو قبله. بصيغة RFC3339 مع Z
+            أو إزاحة زمنية، مثل 2024-12-31T23:59:59Z. تُفسَّر القيمة التي لا
+            تتضمن إزاحة زمنية على أنها بتوقيت UTC. يجب ألا تسبق قيمة from.
+          in: query
+          name: to
+          schema:
+            type: string
+        - description: "ترتيب الفرز: asc أو desc حسب وقت بدء المكالمة، أو updated_at /
+            updated_asc للفرز حسب وقت آخر تغيير للمكالمة. القيمة الافتراضية هي
+            desc، باستثناء status=SCHEDULED، حيث تكون القيمة الافتراضية asc
+            (الأقرب أولًا) ويقتصر الفرز على وقت بدء المكالمة. مع updated_since
+            يكون الترتيب دائمًا updated_asc"
+          in: query
+          name: sort_by
+          schema:
+            type: string
+        - description: "إرجاع المكالمات التي طرأ عليها تغيير في هذه اللحظة أو بعدها فقط
+            (بصيغة RFC3339 مع منطقة زمنية، مثل 2026-11-09T14:00:00.123456Z).
+            تُعدّ المكالمة قد تغيّرت عند تغيّر أيٍّ من البيانات التي تُرجِعها
+            واجهة برمجة التطبيقات API هذه عنها: النص المفرَّغ، أو المقاطع، أو
+            المتحدثين، أو الملخص، أو المشاركين، أو التسجيلات، أو ملف PDF، أو
+            الأصول، أو الحالة. تُرتَّب النتائج تصاعديًا حسب updated_at ثم
+            call_id. غير متاح مع status=SCHEDULED. للمزامنة، أرسل طلبًا باستخدام
+            status=ALL&updated_since=<cursor>، ثم أعد تمرير قيمتَي updated_at
+            وcall_id من الصف الأخير في المعلمتَين updated_since وafter_call_id
+            على الترتيب، حتى تتلقى صفحة يقل عدد نتائجها عن حجم الصفحة المحدد؛
+            واحتفظ بزوج القيم الأخير كمؤشر للمزامنة التالية. تُرجَع المكالمات
+            المحذوفة أيضًا، أيًّا كانت قيمة status: المكالمة المحذوفة هي سجل
+            بالحالة DELETED لا تُعيَّن فيه سوى قيم call_id وstart_time
+            وupdated_at، وتكون قيمة كل حقل آخر null؛ احذف المكالمة من نسختك
+            المحلية. الحالة DELETED ليست نهائية: إذا أُعيدت معالجة المكالمة،
+            فستُرجَع في صورة سجل كامل بقيمة أحدث للحقل updated_at."
+          in: query
+          name: updated_since
+          schema:
+            type: string
+        - description: "مؤشر قائم على مجموعة المفاتيح، يُستخدم مع updated_since: إرجاع
+            المكالمات التي تلي (updated_since, after_call_id) وفق ترتيب
+            updated_at, call_id. تُتجاهَل المعلمة page عند تعيين هذا المؤشر"
+          in: query
+          name: after_call_id
+          schema:
+            type: string
+        - description: التصفية حسب معرّف FIGI لفئة الأسهم؛ افصل بين القيم المتعددة بفواصل
+            (مثل BBG001S5N8V8 لشركة Apple)
+          in: query
+          name: share_class_figi
+          schema:
+            type: string
+        - description: إذا كانت القيمة true، تتضمن كل مكالمة مصفوفة securities للأوراق
+            المالية، وتكون فارغة [] إذا لم تُعرف أي أوراق مالية. يقتصر التأثير
+            على إضافة هذا الحقل؛ وتبقى المكالمات المُرجعة وترقيم الصفحات كما هي
+            في كلتا الحالتين.
+          in: query
+          name: securities
+          schema:
+            type: boolean
+        - description: إذا كانت القيمة true، يتم إرجاع البيانات الوصفية للمكالمة فقط دون
+            محتوى النص المفرَّغ
+          in: query
+          name: info_only
+          schema:
+            type: boolean
+        - description: مطابقة سلسلة فرعية دون تمييز بين الأحرف الكبيرة والصغيرة في الرمز،
+            أو البورصة، أو رقم التعريف الدولي للأوراق المالية ISIN، أو الاسم، أو
+            CUSIP، أو الحالة. لا يغيّر ذلك عامل تصفية الحالة؛ استخدم status=ALL
+            لتضمين جميع الحالات.
+          in: query
+          name: filter
+          schema:
+            type: string
       responses:
         "200":
           description: موافق
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/domain.CallsListResponse"
         "400":
           description: طلب غير صالح
           content:
@@ -73,13 +175,14 @@ paths:
           required: true
           schema:
             type: string
-        - description: إذا كانت القيمة true، يتم تضمين عناوين url موقَّعة مسبقًا لتسجيلات
-            الصوت
+        - description: اضبط القيمة على false لاستبعاد تسجيلات الصوت. القيمة الافتراضية هي
+            true؛ يتم إرجاع عناوين url موقَّعة مسبقًا أو عناوين CDN عند تضمين
+            التسجيلات
           in: query
           name: audio
           schema:
             type: boolean
-        - description: إذا كانت القيمة true، يتضمّن عناوين URL موقَّعة مسبقًا لمحضر الجلسة
+        - description: إذا كانت القيمة true، يتضمّن عناوين URL موقَّعة مسبقًا للنص المفرّغ
             بصيغة PDF
           in: query
           name: pdf
@@ -96,7 +199,7 @@ paths:
           name: clean
           schema:
             type: boolean
-        - description: تنسيق الاستجابة (مثل 'json' أو 'html')
+        - description: "تنسيق الاستجابة: 'json' (الافتراضي) أو 'html'"
           in: query
           name: format
           schema:
@@ -107,15 +210,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/domain.Calls"
-        "400":
-          description: طلب غير صحيح
-          content:
-            application/json:
-              schema:
-                additionalProperties:
-                  type: string
-                type: object
+                $ref: "#/components/schemas/domain.CallDetail"
         "404":
           description: غير موجود
           content:
@@ -139,7 +234,7 @@ paths:
         - calls
   /api/v1/transcripts/summaries:
     get:
-      description: استرجاع قائمة بالملخصات مع دعم تقسيم الصفحات
+      description: استرجاع قائمة بالملخصات مع دعم التصفية الاختيارية وترقيم الصفحات
       operationId: get-summaries
       parameters:
         - description: رقم الصفحة في ترقيم الصفحات (يبدأ من 1)
@@ -154,14 +249,42 @@ paths:
           schema:
             type: integer
             default: 10
+        - description: التصفية حسب رمز تداول السهم (مثل AAPL)
+          in: query
+          name: symbol
+          schema:
+            type: string
+        - description: تصفية ملخصات المكالمات التي تبدأ في هذا الوقت أو بعده. بتنسيق
+            RFC3339 مع Z أو إزاحة زمنية، مثل 2024-01-01T00:00:00Z. تُفسَّر
+            القيمة التي لا تتضمن إزاحة زمنية على أنها بتوقيت UTC.
+          in: query
+          name: from
+          schema:
+            type: string
+        - description: تصفية ملخصات المكالمات التي تبدأ في هذا الوقت أو قبله. بتنسيق
+            RFC3339 مع Z أو إزاحة زمنية، مثل 2024-12-31T23:59:59Z. تُفسَّر
+            القيمة التي لا تتضمن إزاحة زمنية على أنها بتوقيت UTC.
+          in: query
+          name: to
+          schema:
+            type: string
+        - description: الحقل المستخدم لفرز النتائج (مثل created_at)
+          in: query
+          name: sort_by
+          schema:
+            type: string
+        - description: التصفية حسب معرّف FiGi لفئة الأسهم (مثل BBG000B9XRY4)
+          in: query
+          name: share_class_figi
+          schema:
+            type: string
       responses:
         "200":
           description: حسنًا
           content:
             application/json:
               schema:
-                additionalProperties: true
-                type: object
+                $ref: "#/components/schemas/domain.SummariesListResponse"
         "400":
           description: طلب غير صحيح
           content:
@@ -229,10 +352,65 @@ components:
       name: token
       type: apiKey
   schemas:
-    domain.Calls:
+    domain.CallsListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/domain.CallDetail"
+        message:
+          type: string
+          example: Successfully fetched calls
+        pagination:
+          $ref: "#/components/schemas/domain.Pagination"
+    domain.Pagination:
+      type: object
+      properties:
+        hits:
+          type: integer
+          description: العدد الإجمالي للنتائج المطابقة
+        page:
+          type: integer
+          description: رقم الصفحة الحالية
+        page_count:
+          type: integer
+          description: العدد الإجمالي للصفحات
+        page_size:
+          type: integer
+          description: عدد النتائج في كل صفحة
+    domain.SummariesListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: "#/components/schemas/domain.Summaries"
+        message:
+          type: string
+          example: Successfully fetched summaries
+        pagination:
+          $ref: "#/components/schemas/domain.Pagination"
+    domain.AudioTypeMeta:
+      properties:
+        content_type:
+          type: string
+        file_link:
+          type: string
+        quality:
+          type: string
+        size:
+          type: integer
+      type: object
+    domain.CallDetail:
       properties:
         assets:
-          $ref: "#/components/schemas/pgtype.JSONB"
+          description: أصول خارجية، مثل ملفات العروض التقديمية بصيغة PDF، مع روابط موقّعة
+            مسبقًا. تتوفر فقط عندما تكون assets=true؛ وتكون null إذا لم تكن
+            للمكالمة أصول خارجية.
+          items:
+            $ref: "#/components/schemas/domain.AudioTypeMeta"
+          type: array
         call_id:
           example: 80753086-444f-4dcf-961d-15509ba09dc7
           type: string
@@ -240,8 +418,6 @@ components:
           example: Q3 2023 Earnings Call
           type: string
         created_at:
-          type: string
-        deleted_at:
           type: string
         description:
           example: Quarterly earnings report
@@ -284,7 +460,12 @@ components:
           example: 2023-10-25T14:00:00Z
           type: string
         status:
-          example: completed
+          description: "حالة المكالمة. SCHEDULED وSTARTED وIN_PROGRESS وLIVE_COMPLETED:
+            المكالمة مرتقبة أو لا تزال قيد المعالجة، وستتغير حالتها. COMPLETED:
+            حالة نهائية تبقى فيها المكالمة. FAILED وINVALID
+            وLINK_EXTRACTION_FAILED: حالات نهائية ما لم تُعَد معالجة المكالمة،
+            وعندئذ تنتقل إلى حالة IN_PROGRESS وقد تصل إلى COMPLETED."
+          example: COMPLETED
           type: string
         summary:
           $ref: "#/components/schemas/domain.Summaries"
@@ -303,14 +484,10 @@ components:
         year:
           example: 2023
           type: integer
-        youtube_url:
-          type: string
       type: object
     domain.Participants:
       properties:
         call_id:
-          type: string
-        deleted_at:
           type: string
         human_verified:
           type: boolean
@@ -327,8 +504,6 @@ components:
       type: object
     domain.Recordings:
       properties:
-        bucket:
-          type: string
         created_at:
           type: string
         duration:
@@ -336,8 +511,6 @@ components:
         formats:
           $ref: "#/components/schemas/pgtype.JSONB"
         language:
-          type: string
-        location:
           type: string
         recording_id:
           type: string
@@ -354,8 +527,6 @@ components:
           example: 770e8400-e29b-41d4-a716-446655440000
           type: string
         created_at:
-          type: string
-        deleted_at:
           type: string
         language:
           example: en
@@ -383,6 +554,16 @@ components:
         confidence:
           type: number
         end_time:
+          type: string
+        id:
+          description: المعرّف الفريد للمقطع. segment_id هو الرقم التسلسلي الذي يعيّنه
+            نظام التفريغ النصي، وقد يتكرر داخل النص المفرّغ نفسه.
+          example: 48213907
+          type: integer
+        participant_id:
+          description: المشارك في المكالمة الذي يطابق اسمه قيمة speaker (دون تمييز بين
+            الأحرف الكبيرة والصغيرة)، أو null إذا لم توجد مطابقة.
+          example: 5b0f8c1e-2d3a-4c1e-9f7a-0a1b2c3d4e5f
           type: string
         segment_id:
           type: integer

@@ -1,0 +1,188 @@
+---
+title: "로고 캐싱 및 업데이트"
+description: "로고 파일 사본을 직접 보관하고, 마지막 동기화 이후 변경된 로고만 다운로드합니다."
+---
+
+여러 종목의 로고를 표시한다면 로고 파일 사본을 자체적으로 보관하고 [Sync Logos in bulk](/ko/api-reference/logos-api/get-logos-sync) 엔드포인트로 갱신하세요. 최초 전체 다운로드 이후에는 업데이트할 때마다 전체 세트가 아니라 변경된 로고만 다운로드합니다.
+
+## 링크가 아닌 파일을 저장하세요 {#save-the-files-not-the-links}
+
+각 로고의 `fields`에 포함된 링크는 API가 반환한 시점으로부터 24시간이 지나면 만료됩니다. 파일을 다운로드하여 자체 스토리지에서 제공하고, 링크는 저장하지 마세요.
+
+* 페이지를 받으면 즉시 파일을 다운로드하세요. 응답에 포함된 모든 링크는 해당 응답 시점으로부터 24시간 후에 만료됩니다.
+* 각 링크는 반환된 그대로 사용하세요. 링크 형식은 변경될 수 있으므로 링크를 직접 생성하거나 링크에서 값을 추출하지 마세요.
+* 로고의 유효한 링크를 다시 받으려면 API에 해당 로고를 다시 요청하세요.
+
+## 동기화 파라미터 {#sync-parameters}
+
+| 파라미터            | 값                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------- |
+| `fields`        | 저장하는 로고 유형입니다(예: `logo_light,logo_dark`).                                                      |
+| `pagesize`      | 최댓값인 `1000`입니다.                                                                                |
+| `page`          | 페이지 번호입니다. 첫 페이지는 `0`입니다.                                                                      |
+| `updated_since` | 증분 업데이트에서만 사용합니다. 초 단위(UTC) 유닉스 타임스탬프입니다(예: `1797379200`). 이 시각 이후(해당 시각 포함)에 업데이트된 로고를 반환합니다. |
+
+결과는 가장 최근에 업데이트된 순으로 정렬됩니다. 로고가 없는 페이지가 반환될 때까지 `0`, `1`, `2`와 같이 순서대로 페이지를 요청하십시오. 로고 수가 `pagesize`보다 적은 페이지가 반환되어도 멈추지 마십시오. 마지막 페이지가 아니어도 로고 수가 적을 수 있습니다.
+
+실행할 때마다 `fields`, `scale`, `composite_radius`, `require_cik`를 동일한 값으로 보내십시오. 이 값을 변경했다면 전체 새로 고침을 실행하십시오. 업데이트는 변경된 로고만 반환하므로, 이미 보유한 로고에는 이전 설정이 그대로 남게 됩니다.
+
+## 로컬 사본의 키 선택 {#choose-a-key-for-your-copy}
+
+각 로고에는 `securities` 배열이 있습니다. 파일은 시스템에서 사용하는 종목 식별자(예: 국제증권식별번호(ISIN), CIK, FIGI)를 키로 저장하세요. 동일 기업이 여러 거래소에 상장된 경우처럼 하나의 로고가 여러 종목에 해당할 수 있으므로, 이때는 각 종목 식별자마다 파일을 저장하세요. 두 로고에 동일한 종목이 포함된 경우 `updated` 시각이 더 늦은 로고를 유지하세요. 결과는 최신순으로 반환되므로 먼저 받은 로고가 이에 해당합니다.
+
+로고 `id`는 키로 사용하지 마세요. 로고가 업데이트되면 새 `id`가 부여될 수 있으며, 이전 `id`는 더 이상 반환되지 않습니다.
+
+## 권장 일정 {#recommended-schedule}
+
+| 실행 주기        | 실행 작업                              | 이유                                                   |
+| ------------ | ---------------------------------- | ---------------------------------------------------- |
+| 처음 시작할 때 한 번 | [전체 새로 고침](#full-refresh)          | 로컬 사본을 생성합니다.                                        |
+| 매일           | [업데이트](#update-changed-logos-only) | 변경된 로고만 다운로드합니다. 매시간 등 더 자주 실행해도 됩니다.                |
+| 매주           | [전체 새로 고침](#full-refresh)          | Benzinga에서 제거한 로고를 삭제합니다. 업데이트로는 제거된 로고를 확인할 수 없습니다. |
+
+## 전체 새로 고침 {#full-refresh}
+
+<Steps>
+  <Step title="시작 시각 기록">
+    현재 시각을 유닉스 타임스탬프로 기록합니다.
+  </Step>
+
+  <Step title="모든 로고 다운로드">
+    `updated_since` 없이 페이지 `0`부터 시작해, 로고가 반환되지 않는 페이지가 나올 때까지 페이지를 요청합니다. 각 로고마다 `fields`에 있는 파일을 모두 다운로드하여 `securities`에 있는 모든 종목에 저장하고, 기존 파일은 새 파일로 교체합니다.
+  </Step>
+
+  <Step title="새로 고침 중 발생한 변경 사항 반영">
+    `updated_since`를 시작 시각에서 1시간을 뺀 값으로 설정해 페이지를 다시 요청하고, 반환된 로고를 같은 방식으로 저장합니다. 결과를 페이지 단위로 조회하는 도중 변경된 로고는 이미 읽은 페이지로 이동할 수 있는데, 이 단계에서 이러한 로고를 빠짐없이 반영할 수 있습니다.
+  </Step>
+
+  <Step title="제거된 로고 삭제">
+    2단계와 3단계에서 확인되지 않은 모든 종목에 대해 저장된 파일을 삭제합니다. 해당 종목의 로고는 Benzinga에서 더 이상 제공되지 않습니다.
+  </Step>
+
+  <Step title="마지막 동기화 시각 저장">
+    1단계에서 기록한 시작 시각을 마지막 동기화 시각으로 저장합니다.
+  </Step>
+</Steps>
+
+## 업데이트: 변경된 로고만 {#update-changed-logos-only}
+
+<Steps>
+  <Step title="시작 시각 기록">
+    현재 시각을 유닉스 타임스탬프로 기록합니다.
+  </Step>
+
+  <Step title="변경된 로고 다운로드">
+    `updated_since`를 마지막 동기화 시각에서 1시간을 뺀 값으로 설정하고, 페이지 `0`부터 로고가 반환되지 않는 페이지가 나올 때까지 차례로 요청합니다. 1시간의 중복 구간은 사용자 측 시계와 Benzinga 시계 간의 차이를 보정하기 위한 것입니다.
+  </Step>
+
+  <Step title="파일 교체">
+    각 로고마다 `fields`에 있는 파일을 모두 다운로드하여 `securities`에 포함된 모든 종목의 저장된 파일을 교체합니다. 요청한 유형이 로고의 `fields`에 없다면 해당 로고에는 그 유형의 이미지가 없다는 뜻이므로, 저장된 사본이 있으면 삭제합니다.
+  </Step>
+
+  <Step title="마지막 동기화 시각 저장">
+    모든 페이지를 성공적으로 처리했으면 1단계에서 기록한 시작 시각을 마지막 동기화 시각으로 저장합니다. 업데이트가 실패한 경우에는 이 값을 변경하지 마십시오. 그래야 다음 실행 시 같은 기간을 다시 처리할 수 있습니다.
+  </Step>
+</Steps>
+
+업데이트 결과에는 이미지가 변경되지 않은 로고도 포함될 수 있습니다. 1시간의 중복 구간에 해당하는 로고와 `securities`만 변경된 로고가 이에 해당합니다. 같은 이미지를 다시 저장해도 문제는 없습니다.
+
+## 삭제된 로고 {#removed-logos}
+
+Benzinga가 로고를 삭제하면 동기화 엔드포인트는 더 이상 해당 로고를 반환하지 않습니다. 업데이트에는 로고 삭제 여부를 나타내는 필드가 없습니다. 삭제된 로고는 전체 새로 고침으로 찾아낼 수 있습니다. [전체 새로 고침](#full-refresh)의 4단계와 같이, 반환되지 않은 모든 종목의 저장된 파일을 삭제하세요. 전체 새로 고침을 매주 실행하면 삭제된 로고가 로컬 사본에 남아 있는 기간은 최대 1주일입니다.
+
+종목의 로고가 다른 로고로 바뀌면 다음 업데이트에서 해당 종목이 `securities`에 포함된 새 로고가 반환되므로, 평소처럼 파일을 교체하면 됩니다.
+
+## 예제 {#example}
+
+이 Python 스크립트는 `logos/` 폴더에 라이트 로고와 다크 로고의 사본을 보관하며, 국제증권식별번호(ISIN)마다 하위 폴더를 하나씩 둡니다. `python sync_logos.py full`은 처음에 한 번 실행한 뒤 매주 실행하고, `python sync_logos.py update`는 매일 실행하세요.
+
+```python sync_logos.py
+import json
+import os
+import shutil
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+API_URL = "https://api.benzinga.com/api/v2.1/logos/sync"
+TOKEN = os.environ["BENZINGA_API_KEY"]
+FIELDS = ["logo_light", "logo_dark"]
+KEY = "isin"  # 키로 사용할 종목 식별자(예: "isin", "cik", "figi")
+ROOT = Path("logos")
+STATE = ROOT / "last_sync.json"
+OVERLAP = 3600  # 1시간(초 단위)
+
+http = requests.Session()
+
+
+def pages(updated_since=None):
+    """Yield every logo, page by page, until a page returns no logos."""
+    page = 0
+    while True:
+        params = {"token": TOKEN, "fields": ",".join(FIELDS), "pagesize": 1000, "page": page}
+        if updated_since is not None:
+            params["updated_since"] = updated_since
+        resp = http.get(API_URL, params=params, timeout=60)
+        resp.raise_for_status()
+        logos = resp.json().get("data") or []
+        if not logos:
+            return
+        yield from logos
+        page += 1
+
+
+def download(url):
+    resp = http.get(url, timeout=60)
+    resp.raise_for_status()
+    return resp.content
+
+
+def save_all(logos):
+    """Save each logo's files under its securities. Return the keys saved."""
+    saved = set()
+    for logo in logos:
+        # 최신순으로 처리: 이번 실행에서 이미 저장된 키는 더 최신 로고를 가지고 있습니다.
+        keys = {s[KEY] for s in logo.get("securities") or [] if s.get(KEY)} - saved
+        if not keys:
+            continue
+        for field in FIELDS:
+            url = (logo.get("fields") or {}).get(field)
+            image = download(url) if url else None
+            ext = "svg" if "_vector_" in field else "png"
+            for key in keys:
+                path = ROOT / key / f"{field}.{ext}"
+                if image is None:
+                    path.unlink(missing_ok=True)  # 이 로고에는 해당 유형의 이미지가 없습니다.
+                else:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(image)
+        saved |= keys
+    return saved
+
+
+def full_refresh():
+    ROOT.mkdir(exist_ok=True)
+    started = int(time.time())
+    seen = save_all(pages())
+    seen |= save_all(pages(updated_since=started - OVERLAP))
+    for folder in ROOT.iterdir():
+        if folder.is_dir() and folder.name not in seen:
+            shutil.rmtree(folder)  # Benzinga에서 이 로고를 삭제했습니다.
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+def update():
+    started = int(time.time())
+    last_sync = json.loads(STATE.read_text())["last_sync"]
+    save_all(pages(updated_since=last_sync - OVERLAP))
+    STATE.write_text(json.dumps({"last_sync": started}))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["full"]:
+        full_refresh()
+    else:
+        update()
+```

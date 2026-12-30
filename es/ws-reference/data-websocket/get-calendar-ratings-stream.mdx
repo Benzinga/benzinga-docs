@@ -4,15 +4,11 @@ description: "Calificaciones de analistas y cambios en el precio objetivo en tie
 asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 Suscríbase a los cambios de calificación de analistas en tiempo real y a las actualizaciones de precios objetivo. Supervise mejoras, rebajas, inicios de cobertura y ajustes de precios objetivo en el momento en que se produzcan.
 
-<div id="key-features">
-  ### Características clave
-</div>
+### Características clave {#key-features}
 
 - **Calificaciones en tiempo real**: Recibe notificaciones instantáneas sobre cambios en las calificaciones de los analistas
 - **Precios objetivo**: Haz seguimiento de los precios objetivo actuales y anteriores, incluidos sus ajustes
@@ -20,9 +16,7 @@ Suscríbase a los cambios de calificación de analistas en tiempo real y a las a
 - **Clasificación de la acción de rating**: Mejoras, rebajas, mantiene, inicia, reitera
 - **Filtrar por valor**: Suscríbete a símbolos bursátiles o ISIN específicos
 
-<div id="use-cases">
-  ### Casos de uso
-</div>
+### Casos de uso {#use-cases}
 
 - Crear alertas y notificaciones en tiempo real sobre cambios de calificación
 - Hacer seguimiento al desempeño y la precisión de las firmas de analistas
@@ -30,24 +24,18 @@ Suscríbase a los cambios de calificación de analistas en tiempo real y a las a
 - Crear paneles de mejoras y rebajas de calificación
 - Automatizar estrategias de trading basadas en las acciones de los analistas
 
-<div id="quick-start">
-  ## Inicio rápido
-</div>
+## Inicio rápido {#quick-start}
 
 Usa la herramienta interactiva de prueba de WebSocket que aparece arriba para conectarte y probar el stream en tiempo real.
 
-<div id="connection-url">
-  ### URL de conexión
-</div>
+### URL de conexión {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### Parámetros de consulta
-</div>
+### Parámetros de consulta {#query-parameters}
 
 | Parámetro | Obligatorio | Descripción |
 |-----------|-------------|-------------|
@@ -55,9 +43,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `tickers` | No | Lista de símbolos bursátiles separados por comas (p. ej., `AAPL,TSLA`) |
 | `isins` | No | Lista de códigos ISIN separados por comas para filtrar |
 
-<div id="message-example">
-  ## Ejemplo de mensaje
-</div>
+## Ejemplo de mensaje {#message-example}
 
 ```json
 {
@@ -88,9 +74,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="rating-actions">
-  ### Acciones de recomendación
-</div>
+### Acciones de recomendación {#rating-actions}
 
 | Acción | Descripción |
 |--------|-------------|
@@ -100,9 +84,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `Initiates` | Primera recomendación (inicio de cobertura) |
 | `Reiterates` | Reitera la recomendación existente |
 
-<div id="message-actions">
-  ### Acciones de mensajes
-</div>
+### Acciones de mensajes {#message-actions}
 
 | Acción | Descripción |
 |--------|-------------|
@@ -110,18 +92,14 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | Calificación modificada |
 | `deleted` / `Deleted` | Calificación eliminada |
 
-<div id="interactive-commands">
-  ## Comandos interactivos
-</div>
+## Comandos interactivos {#interactive-commands}
 
 | Comando | Descripción |
 |---------|-------------|
 | `ping` | Mantiene la conexión activa (responde con `pong`) |
 | `replay` | Reenvía hasta los últimos 100 mensajes en caché |
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Mejores prácticas {#best-practices}
 
 - **Seguimiento de cambios**: compare `rating_current` vs `rating_prior` para detectar subidas o bajadas de calificación
 - **Movimiento del precio objetivo**: supervise `pt_current` vs `pt_prior` para detectar cambios en el precio objetivo

@@ -5,16 +5,12 @@ description: "Envía datos de mercado de Benzinga a tus sistemas con webhooks re
 
 Los webhooks de Benzinga eliminan el sondeo al publicar eventos de mercado en tiempo real directamente en tu endpoint HTTP. Las entregas son solicitudes `POST` con JSON que incluyen un encabezado único `X-BZ-Delivery` para evitar duplicados y utilizan una estrategia de reintentos escalonada para maximizar la fiabilidad.
 
-<div id="available-webhook-services">
-  ## Servicios de webhook disponibles
-</div>
+## Servicios de webhook disponibles {#available-webhook-services}
 
 * **Data Webhook Engine**: Datos de calendar y señales en tiempo real (earnings, dividends, ratings, option activity, WIIMs y más) con filtros configurables y transformaciones opcionales del payload. Lea la guía completa en [Data Webhook Engine](./webhook-engine).
 * Pueden configurarse webhooks adicionales específicos para su cuenta. Póngase en contacto con su representante de Benzinga para habilitar conjuntos de datos específicos o registrar nuevas URL de webhook.
 
-<div id="integration-flow">
-  ## Flujo de integración
-</div>
+## Flujo de integración {#integration-flow}
 
 <Steps>
   <Step title="Comparta su endpoint y filtros">
@@ -34,9 +30,79 @@ Los webhooks de Benzinga eliminan el sondeo al publicar eventos de mercado en ti
   </Step>
 </Steps>
 
-<div id="best-practices">
-  ## Mejores prácticas
-</div>
+## Autenticación de entregas {#authenticating-deliveries}
+
+Para que su endpoint pueda confirmar que una solicitud proviene realmente de Benzinga, podemos adjuntar a **cada** entrega una credencial de su elección: una clave de API o un token compartido. Se admiten dos ubicaciones; elija la que su stack valide con mayor facilidad (o use ambas). Esta configuración se define para cada webhook cuando Benzinga lo aprovisiona, así que indique a su representante de Benzinga el encabezado o parámetro que prefiera y su valor.
+
+### Clave de API / token en un encabezado de la solicitud {#api-key-token-in-a-request-header}
+
+Benzinga adjunta un encabezado personalizado, exactamente tal como se haya configurado, a cada `POST`. Puede usar cualquier nombre y valor de encabezado; por ejemplo, un token de tipo bearer en `Authorization` o un encabezado personalizado `X-API-Key`:
+
+```http
+POST /webhook HTTP/1.1
+Content-Type: application/json
+Authorization: Bearer YOUR_SHARED_TOKEN
+X-BZ-Delivery: 3f1c2e4a-...-9b7d
+
+{"id":"...","api_version":"webhook/v1","kind":"...","data":{...}}
+```
+
+Valida el encabezado en cada solicitud y rechaza las que no coincidan con `401` o `403`. Benzinga **deja de reintentar** ante `401`–`403`, así que devuelve esos códigos solo cuando se trate de fallos de autenticación reales.
+
+### Clave de API / token en un parámetro de consulta {#api-key-token-in-a-query-parameter}
+
+Registra tu URL de entrega con el token incluido en la cadena de consulta. Benzinga envía las solicitudes POST exactamente a la URL que proporciones, por lo que el parámetro se incluye en cada entrega:
+
+```
+https://your-domain.com/webhook?token=YOUR_SHARED_TOKEN
+```
+
+Valide el parámetro `token` (con el nombre que elija) en cada solicitud.
+
+<Note>
+  Utilice siempre un endpoint **HTTPS** para que la credencial nunca se envíe en texto plano, y trátela como un secreto. Un token en un encabezado o en la cadena de consulta autentica al remitente; para obtener una prueba criptográfica de la autenticidad **y** de la integridad del payload, verifique también la [firma HMAC](#verifying-deliveries-hmac-sha256) que se describe más abajo.
+</Note>
+
+## Verificación de entregas (HMAC-SHA256) {#verifying-deliveries-hmac-sha256}
+
+Cada entrega va firmada para que puedas confirmar que procede realmente de Benzinga y que no se modificó durante la transmisión. La firma se envía en el encabezado `X-Bz-Signature`, con el formato `sha256=<hex digest>`:
+
+```http
+POST /webhook HTTP/1.1
+Content-Type: application/json
+X-BZ-Delivery: 3f1c2e4a-...-9b7d
+X-Bz-Signature: sha256=9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08
+
+{"id":"...","api_version":"webhook/v1","kind":"...","data":{...}}
+```
+
+* **Algoritmo:** HMAC-SHA256.
+* **Secreto:** su clave de API, la misma que Benzinga le proporcionó para este webhook. Manténgala en secreto; cualquiera que la tenga puede falsificar entregas.
+* **Contenido firmado:** los **bytes sin procesar del cuerpo de la solicitud**, exactamente como se recibieron.
+* **Formato:** `sha256=` seguido del resumen hexadecimal en minúsculas.
+
+Para verificar una entrega:
+
+<Steps>
+  <Step title="Capture el cuerpo sin procesar">
+    Lea el cuerpo sin procesar de la solicitud **antes** de analizar o volver a serializar el JSON. Debe calcular el hash de los bytes exactos que recibió; una copia recodificada no coincidirá.
+  </Step>
+
+  <Step title="Calcule la firma esperada">
+    Calcule `HMAC-SHA256(secret = your API key, message = raw body)` y codifique el resultado en hexadecimal.
+  </Step>
+
+  <Step title="Compare en tiempo constante">
+    Compare su valor con la parte hexadecimal de `X-Bz-Signature` (después de `sha256=`) mediante una comparación en tiempo constante. Si no coincide, rechace la entrega con un código `4xx`.
+  </Step>
+</Steps>
+
+<Note>
+  Capture el cuerpo sin procesar de la solicitud antes de que su framework lo analice. Muchos frameworks
+  almacenan el JSON en búfer y lo vuelven a serializar, lo que altera los bytes e impide la verificación.
+</Note>
+
+## Mejores prácticas {#best-practices}
 
 * Usa HTTPS y autenticación en tu endpoint de webhook.
 * Procesa el trabajo de forma asíncrona para que las respuestas se devuelvan en un máximo de 30 segundos.

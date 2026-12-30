@@ -4,66 +4,42 @@ openapi: /ar/openapi/calendar-api.spec.yml GET /api/v2.1/calendar/economics
 ---
 
 <ResponseExample>
-```json استجابة (200 OK)
-{
-  "economics": [
-    {
-      "actual": "",
-      "actual_t": "%",
-      "consensus": "",
-      "consensus_t": "",
-      "country": "USA",
-      "date": "2026-03-08",
-      "description": "يتتبع تقرير Challenger Job Cuts (على أساس سنوي YoY) نسبة التغير في عدد عمليات التسريح التي يعلن عنها أصحاب العمل خلال شهر معين مقارنةً بالشهر نفسه من العام السابق. يُستخدم هذا التقرير من قبل المستثمرين والمحللين لقياس قوة سوق العمل واتخاذ قرارات مستنيرة بشأن استثماراتهم. يمكن أن تؤثر البيانات الواردة في هذا التقرير أيضًا على قيمة الدولار الأمريكي، حيث تُعتبر الأرقام الأعلى من المتوقع سلبية، في حين تُعتبر الأرقام الأقل من المتوقع إيجابية.",
-      "event_category": "العمالة",
-      "event_name": "Challenger Job Cuts (YoY)",
-      "event_period": "",
-      "id": "6745790147f2830001365a27",
-      "importance": 1,
-      "notes": "",
-      "period_year": 2026,
-      "prior": "",
-      "prior_t": "%",
-      "time": "02:30:09",
-      "updated": 1736341667
-    }
-  ]
-}
-```
-```json استجابة (401 غير مصرح)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "رمز المصادقة غير صالح أو مفقود"
-    }
-  ]
-}
-```
-```json استجابة (404 لم يتم العثور على بيانات)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "لم يتم العثور على أي بيانات للمعلمات المحددة"
-    }
-  ]
-}
-```
-```json استجابة (500 خطأ داخلي في الخادم)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "حدث خطأ غير متوقع أثناء معالجة طلبك"
-    }
-  ]
-}
-```
+  ```json استجابة (200 OK)
+  {
+    "economics": [
+      {
+        "actual": "",
+        "actual_t": "%",
+        "consensus": "",
+        "consensus_t": "",
+        "country": "USA",
+        "date": "2026-03-08",
+        "description": "يتتبع تقرير Challenger Job Cuts (على أساس سنوي YoY) نسبة التغير في عدد عمليات التسريح التي يعلن عنها أصحاب العمل خلال شهر معين مقارنةً بالشهر نفسه من العام السابق. يُستخدم هذا التقرير من قبل المستثمرين والمحللين لقياس قوة سوق العمل واتخاذ قرارات مستنيرة بشأن استثماراتهم. يمكن أن تؤثر البيانات الواردة في هذا التقرير أيضًا على قيمة الدولار الأمريكي، حيث تُعتبر الأرقام الأعلى من المتوقع سلبية، في حين تُعتبر الأرقام الأقل من المتوقع إيجابية.",
+        "event_category": "العمالة",
+        "event_name": "Challenger Job Cuts (YoY)",
+        "event_period": "",
+        "id": "6745790147f2830001365a27",
+        "importance": 1,
+        "notes": "",
+        "period_year": 2026,
+        "prior": "",
+        "prior_t": "%",
+        "time": "02:30:09",
+        "updated": 1736341667
+      }
+    ]
+  }
+  ```
+
+  ```text استجابة (400 طلب غير صالح)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json استجابة (401 غير مصرح)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json استجابة (200 OK، دون نتائج)
+  []
+  ```
 </ResponseExample>

@@ -9,18 +9,14 @@ icon: "python"
   Ver el código fuente y contribuir
 </Card>
 
-<div id="features">
-  ## Características
-</div>
+## Características {#features}
 
 * Compatible con Python 2.6+ y Python 3
 * Sin dependencias externas
 * Admite mensajes grandes
 * Lógica de reintentos configurable con backoff exponencial
 
-<div id="installation">
-  ## Instalación
-</div>
+## Instalación {#installation}
 
 Instala la librería con setup.py:
 
@@ -30,9 +26,7 @@ cd python-bztcp
 python setup.py install
 ```
 
-<div id="quick-start">
-  ## Inicio rápido
-</div>
+## Inicio rápido {#quick-start}
 
 Prueba el cliente con la demo integrada:
 
@@ -56,9 +50,7 @@ Prueba el cliente con la demo integrada:
   </Tab>
 </Tabs>
 
-<div id="basic-usage">
-  ## Uso básico
-</div>
+## Uso básico {#basic-usage}
 
 La clase `bztcp.client.Client` gestiona la conexión y el streaming:
 
@@ -73,13 +65,9 @@ for content in client.content_items():
     print(title)
 ```
 
-<div id="configuration-options">
-  ## Opciones de configuración
-</div>
+## Opciones de configuración {#configuration-options}
 
-<div id="retry-configuration">
-  ### Configuración de reintentos
-</div>
+### Configuración de reintentos {#retry-configuration}
 
 Configura el comportamiento de los reintentos con un backoff exponencial:
 
@@ -107,13 +95,9 @@ for content in client.content_items():
 | `delay`    | Pausa inicial entre reintentos (segundos) | -                    |
 | `backoff`  | Multiplicador para el backoff exponencial | -                    |
 
-<div id="advanced-usage">
-  ## Uso avanzado
-</div>
+## Uso avanzado {#advanced-usage}
 
-<div id="low-level-message-handling">
-  ### Manejo de mensajes de bajo nivel
-</div>
+### Manejo de mensajes de bajo nivel {#low-level-message-handling}
 
 Para un control detallado sobre el estado de la conexión y los mensajes individuales:
 
@@ -142,17 +126,13 @@ while True:
         break
 ```
 
-<div id="message-status-constants">
-  ### Constantes de estado de mensajes
-</div>
+### Constantes de estado de mensajes {#message-status-constants}
 
 | Estado | Descripción |
 |--------|-------------|
 | `STATUS_STREAM` | Mensaje de contenido de streaming normal |
 
-<div id="key-methods">
-  ### Métodos clave
-</div>
+### Métodos clave {#key-methods}
 
 | Método | Descripción |
 |--------|-------------|
@@ -160,9 +140,7 @@ while True:
 | `next_msg()` | Devuelve el siguiente objeto de mensaje sin procesar |
 | `disconnect()` | Desconecta limpiamente del servidor |
 
-<div id="error-handling">
-  ## Gestión de errores
-</div>
+## Gestión de errores {#error-handling}
 
 La biblioteca lanza la excepción `BzException` para errores propios de Benzinga:
 
@@ -178,9 +156,7 @@ except Exception as e:
     print(f"Error inesperado: {e}")
 ```
 
-<div id="complete-example">
-  ## Ejemplo completo
-</div>
+## Ejemplo completo {#complete-example}
 
 ```python
 #!/usr/bin/env python
@@ -218,9 +194,7 @@ if __name__ == '__main__':
     main()
 ```
 
-<div id="see-also">
-  ## Ver también
-</div>
+## Ver también {#see-also}
 
 * [Guía de conexión](/es/tcp-reference/connection) - Detalles del servidor y autenticación
 * [Formato de mensaje](/es/tcp-reference/message-format) - Referencia de la estructura JSON

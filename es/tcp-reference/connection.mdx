@@ -3,9 +3,7 @@ title: "Conexión al servidor TCP"
 description: "Esta guía explica cómo conectarse al servidor de streaming TCP de Benzinga y empezar a recibir datos en tiempo real."
 ---
 
-<div id="server-endpoint">
-  ## Endpoint del servidor
-</div>
+## Endpoint del servidor {#server-endpoint}
 
 | Parámetro | Valor |
 |-----------|-------|
@@ -14,9 +12,7 @@ description: "Esta guía explica cómo conectarse al servidor de streaming TCP d
 | **Protocolo** | TCP |
 | **TLS** | Opcional (deshabilitado de forma predeterminada) |
 
-<div id="authentication">
-  ## Autenticación
-</div>
+## Autenticación {#authentication}
 
 Conéctate con tu nombre de usuario y tu clave de API:
 
@@ -24,9 +20,7 @@ Conéctate con tu nombre de usuario y tu clave de API:
 bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 ```
 
-<div id="command-line-options">
-  ### Opciones de línea de comandos
-</div>
+### Opciones de línea de comandos {#command-line-options}
 
 | Opción | Descripción |
 |--------|-------------|
@@ -34,9 +28,7 @@ bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 | `-key` | Tu clave de acceso a la API |
 | `-v` | Activa salida detallada |
 
-<div id="connection-flow">
-  ## Flujo de conexión
-</div>
+## Flujo de conexión {#connection-flow}
 
 ```mermaid
 sequenceDiagram
@@ -53,9 +45,7 @@ sequenceDiagram
     end
 ```
 
-<div id="connection-states">
-  ## Estados de conexión
-</div>
+## Estados de conexión {#connection-states}
 
 Una vez establecida la conexión, verás mensajes de inicialización:
 
@@ -67,32 +57,24 @@ Connected. Waiting for events.
 
 Una vez establecida la conexión, los mensajes JSON comienzan a transmitirse automáticamente.
 
-<div id="tls-configuration">
-  ## Configuración de TLS
-</div>
+## Configuración de TLS {#tls-configuration}
 
 Por defecto, las conexiones se establecen sin TLS. Para habilitar el cifrado TLS, usa la opción (flag) correspondiente proporcionada por tu biblioteca cliente.
 
-<div id="connection-best-practices">
-  ## Buenas prácticas de conexión
-</div>
+## Buenas prácticas de conexión {#connection-best-practices}
 
 <Note>
   Mantén la conexión activa para recibir actualizaciones continuas. Implementa una lógica de reconexión para manejar las interrupciones de red de manera adecuada.
 </Note>
 
-<div id="recommended-practices">
-  ### Prácticas recomendadas
-</div>
+### Prácticas recomendadas {#recommended-practices}
 
 1. **Implementar lógica de reconexión**: Pueden producirse interrupciones de red; implementa un backoff exponencial para los intentos de reconexión
 2. **Manejar desconexiones**: Supervisa el estado de la conexión y vuelve a conectarte cuando sea necesario
 3. **Almacenar mensajes en búfer**: Procesa los mensajes de forma asíncrona para evitar bloquear el bucle de recepción
 4. **Registrar eventos de conexión**: Registra el estado de la conexión para tareas de depuración y monitoreo
 
-<div id="example-connection">
-  ## Ejemplo de conexión
-</div>
+## Ejemplo de conexión {#example-connection}
 
 <Tabs>
   <Tab title="Go">
@@ -113,9 +95,7 @@ Por defecto, las conexiones se establecen sin TLS. Para habilitar el cifrado TLS
   </Tab>
 </Tabs>
 
-<div id="next-steps">
-  ## Próximos pasos
-</div>
+## Próximos pasos {#next-steps}
 
 * [Formato de mensajes](/es/tcp-reference/message-format) - Obtén información sobre la estructura de los mensajes
 * [Cliente de Python](/es/tcp-reference/python-client) - Documentación completa de la biblioteca de Python

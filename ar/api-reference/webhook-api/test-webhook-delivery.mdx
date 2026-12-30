@@ -3,29 +3,21 @@ title: "اختبار إرسال Webhook"
 openapi: /ar/openapi/webhook_api.spec.yml GET /api/v1/webhook/test
 ---
 
-<div id="overview">
-  ## نظرة عامة
-</div>
+## نظرة عامة {#overview}
 
 استخدم نقطة النهاية هذه لإطلاق إرسال Webhook تجريبي إلى نقطة النهاية التي قمت بتكوينها. يتيح لك ذلك التأكد من أن تكامل Webhook الخاص بك يعمل بشكل صحيح قبل تلقي بيانات الإنتاج الحية.
 
-<div id="testing-your-integration">
-  ## اختبار التكامل الخاص بك
-</div>
+## اختبار التكامل الخاص بك {#testing-your-integration}
 
 عند استدعاء نقطة النهاية هذه، سترسل Benzinga حمولة Webhook اختبارية إلى عنوان `destination` URL الذي قمت بتكوينه. يتّبع هذا الإرسال الاختباري نفس التنسيق ومنطق إعادة المحاولة كما في عمليات تسليم Webhook في بيئة الإنتاج.
 
-<div id="what-to-expect">
-  ### ما الذي يمكن أن تتوقعه
-</div>
+### ما الذي يمكن أن تتوقعه {#what-to-expect}
 
 1. **استجابة فورية**: تستجيب واجهة برمجة التطبيقات API برمز الحالة `200` إذا تم تفعيل الإرسال التجريبي بنجاح
 2. **حمولة تجريبية**: تتلقى نقطة الـwebhook النهائية الخاصة بك حمولة اختبارية بالتنسيق نفسه لبيانات بيئة الإنتاج
 3. **رؤوس الإرسال**: يتضمّن الإرسال التجريبي الرأس `X-BZ-Delivery` تمامًا مثل عمليات الإرسال في بيئة الإنتاج
 
-<div id="verify-your-integration">
-  ### تحقّق من تكاملك
-</div>
+### تحقّق من تكاملك {#verify-your-integration}
 
 استخدم نقطة النهاية هذه للتأكد مما يلي:
 
@@ -35,9 +27,7 @@ openapi: /ar/openapi/webhook_api.spec.yml GET /api/v1/webhook/test
 - تستجيب نقطة النهاية لديك ضمن مهلة 30 ثانية
 - منطق idempotency لديك يتعامل بشكل صحيح مع الترويسة `X-BZ-Delivery` وحقل `id` في الحمولة
 
-<div id="best-practices">
-  ## أفضل الممارسات
-</div>
+## أفضل الممارسات {#best-practices}
 
 - اختبر أولًا باستخدام نقاط نهاية Webhook خارج بيئة الإنتاج
 - تحقق من أن نقطة النهاية الخاصة بك تستجيب برموز الحالة `200` أو `204`
@@ -45,13 +35,9 @@ openapi: /ar/openapi/webhook_api.spec.yml GET /api/v1/webhook/test
 - تحقق من أن منطق إزالة التكرار لديك يعمل مع معرّف التسليم في الاختبار
 - اختبر سيناريوهات الأخطاء عن طريق إرجاع رموز حالة خطأ بشكل مؤقت
 
-<div id="troubleshooting">
-  ## استكشاف الأخطاء وإصلاحها
-</div>
+## استكشاف الأخطاء وإصلاحها {#troubleshooting}
 
-<div id="424-delivery-error">
-  ### 424 خطأ في التسليم
-</div>
+### 424 خطأ في التسليم {#424-delivery-error}
 
 إذا تلقيت رمز حالة `424`، فهذا يعني أن النظام لم يتمكن من إرسال الحمولة التجريبية إلى نقطة نهاية الوجهة. الأسباب الشائعة:
 
@@ -60,71 +46,46 @@ openapi: /ar/openapi/webhook_api.spec.yml GET /api/v1/webhook/test
 - مشكلات في اتصال الشبكة
 - أخطاء في شهادة SSL/TLS على نقطة نهاية الوجهة
 
-<div id="400-invalid-request">
-  ### 400 طلب غير صالح
-</div>
+### 400 طلب غير صالح {#400-invalid-request}
 
 تأكّد من أن جميع المعاملات المطلوبة مضمّنة ومُنسّقة بشكل صحيح:
 
-- يجب أن يكون `destination` عنوان URL صالحًا باستخدام HTTPS
-- يجب أن تكون قيمة `version` هي `webhook/v1`
-- يجب أن تكون قيمة `kind` هي `News/v1`
+* يجب أن يكون `destination` عنوان URL صالحًا باستخدام HTTPS
+* يجب أن تكون قيمة `version` هي `webhook/v1`
+* يجب أن تكون قيمة `kind` هي `News/v1`
 
 <ResponseExample>
-```json Response (200 OK)
-{
-  "status": "success"
-}
-```
+  ```json Response (200 OK)
+  {
+    "ok": true
+  }
+  ```
 
-```json Response (400 Bad Request)
-{
-  "error": "Invalid destination URL"
-}
-```
+  ```json Response (400 Bad Request)
+  {
+    "id": "qencwkWrQUpYnahy4aPk4k",
+    "code": "bad_request",
+    "value": "failed to get partner config: store: partner config not found"
+  }
+  ```
 
-```json Response (424 Failed Dependency)
-{
-  "error": "Failed to deliver test payload to destination"
-}
-```
+  ```json Response (424 Failed Dependency)
+  {
+    "id": "9XYTCNWuWnUJzsYMXzrdwZ",
+    "code": "failed_dependency",
+    "value": "invalid response: 404"
+  }
+  ```
 
-```json Response (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Invalid or missing authentication token"
-    }
-  ]
-}
-```
+  ```json Response (429 Too Many Requests)
+  {
+    "message": "rate limit exceeded"
+  }
+  ```
 
-```json Response (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "No data found for the specified parameters"
-    }
-  ]
-}
-```
-
-```json Response (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "An unexpected error occurred while processing your request"
-    }
-  ]
-}
-```
+  ```json Response (500 Internal Server Error)
+  {
+    "message": "Internal Server Error"
+  }
+  ```
 </ResponseExample>

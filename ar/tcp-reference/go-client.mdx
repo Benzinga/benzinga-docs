@@ -9,18 +9,14 @@ icon: "golang"
   اطّلع على الشيفرة المصدرية وساهم في تطويرها
 </Card>
 
-<div id="features">
-  ## الميزات
-</div>
+## الميزات {#features}
 
 * تم اختباره مع Go 1.13+
 * تنفيذ عالي الأداء
 * دون تبعيات خارجية
 * يستخدم مكتبة context الخاصة بـ Go لإلغاء العمليات
 
-<div id="installation">
-  ## التثبيت
-</div>
+## التثبيت {#installation}
 
 ثبّت المكتبة والعميل النموذجي:
 
@@ -30,9 +26,7 @@ go install github.com/Benzinga/go-bztcp/cmd/bztcp@latest
 
 سيتم تثبيت الملف التنفيذي `bztcp` في `$GOPATH/bin`.
 
-<div id="quick-start">
-  ## البدء السريع
-</div>
+## البدء السريع {#quick-start}
 
 اختبر العميل البرمجي باستخدام البرنامج التنفيذي المرفق:
 
@@ -40,9 +34,7 @@ go install github.com/Benzinga/go-bztcp/cmd/bztcp@latest
 bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 ```
 
-<div id="command-line-options">
-  ### خيارات سطر الأوامر
-</div>
+### خيارات سطر الأوامر {#command-line-options}
 
 | Option  | الوصف                                         |
 | ------- | --------------------------------------------- |
@@ -59,13 +51,9 @@ Connected. Waiting for events.
 {"id":49917328,"title":"Alphabet Option Alert..."}
 ```
 
-<div id="library-usage">
-  ## استخدام المكتبة
-</div>
+## استخدام المكتبة {#library-usage}
 
-<div id="core-functions">
-  ### الدوال الأساسية
-</div>
+### الدوال الأساسية {#core-functions}
 
 توفر المكتبة دالتين رئيسيتين:
 
@@ -74,9 +62,7 @@ Connected. Waiting for events.
 | `bztcp.Dial(addr, user, key)` | إنشاء اتصال بخادم TCP |
 | `Conn.Stream(ctx, callback)` | بدء تدفق الرسائل باستخدام استدعاء راجع (callback) |
 
-<div id="basic-example">
-  ### مثال بسيط
-</div>
+### مثال بسيط {#basic-example}
 
 ```go
 package main
@@ -106,13 +92,9 @@ func main() {
 }
 ```
 
-<div id="advanced-usage">
-  ## الاستخدامات المتقدمة
-</div>
+## الاستخدامات المتقدمة {#advanced-usage}
 
-<div id="context-based-cancellation">
-  ### الإلغاء المستند إلى السياق
-</div>
+### الإلغاء المستند إلى السياق {#context-based-cancellation}
 
 استخدم حزمة `context` في Go لتنفيذ إيقاف تشغيل سلس:
 
@@ -160,9 +142,7 @@ func main() {
 }
 ```
 
-<div id="processing-stream-data">
-  ### معالجة تدفق البيانات
-</div>
+### معالجة تدفق البيانات {#processing-stream-data}
 
 تحتوي البنية `StreamData` على الرسالة المُحلَّلة:
 
@@ -185,9 +165,7 @@ conn.Stream(ctx, func(stream bztcp.StreamData) {
 })
 ```
 
-<div id="error-handling">
-  ### معالجة الأخطاء
-</div>
+### معالجة الأخطاء {#error-handling}
 
 ```go
 conn, err := bztcp.Dial("tcp-v1.benzinga.io:11337", "USER", "KEY")
@@ -208,9 +186,7 @@ if err != nil {
 }
 ```
 
-<div id="complete-example">
-  ## مثال كامل
-</div>
+## مثال كامل {#complete-example}
 
 ```go
 package main
@@ -266,16 +242,12 @@ func main() {
 }
 ```
 
-<div id="requirements">
-  ## المتطلبات
-</div>
+## المتطلبات {#requirements}
 
 * Go 1.13 أو أحدث (يستخدم مكتبة context، ويتطلب Go 1.8+)
 * اتصال شبكي إلى `tcp-v1.benzinga.io:11337`
 
-<div id="see-also">
-  ## انظر أيضًا
-</div>
+## انظر أيضًا {#see-also}
 
 * [Connection Guide](/ar/tcp-reference/connection) - تفاصيل الخادم والمصادقة
 * [Message Format](/ar/tcp-reference/message-format) - مرجع هيكل JSON

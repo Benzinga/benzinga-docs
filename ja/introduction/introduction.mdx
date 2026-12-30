@@ -4,9 +4,7 @@ description: 'Benzinga の API を使い始め、リアルタイムのマーケ�
 icon: square-minus
 ---
 
-<div id="benzinga-apis">
-  ## Benzinga APIs
-</div>
+## Benzinga APIs {#benzinga-apis}
 
 決算レポートからオプション取引の動向まで、Benzinga は市場を動かす情報にフォーカスしています。ブレイキングニュースに特化した複数のチャネルを提供しており、御社がいち早くトレードを実行できるよう支援します。ニュースは、プル型の REST API またはプッシュ型の TCP の 2 通りで受信できます。どちらも、これまでにないレベルで市場データへアクセスする手段を提供します。
 
@@ -16,44 +14,48 @@ Benzinga の原則の一つは「競合ではなく、お客様に執着する�
 
 Benzinga の API を使い始めるには、licensing@benzinga.com まで直接メールをお送りいただくか、877-440-9464 までお電話ください。1 営業日以内にご返信いたします。
 
-<div id="authentication">
-  ## 認証
-</div>
+## 認証 {#authentication}
 
 リクエストのクエリ文字列で、`token` パラメータとして API キー／トークンを指定してください。
 
-<div id="best-practices">
-  ## ベストプラクティス
-</div>
+## ベストプラクティス {#best-practices}
 
 可能な場合は、Benzinga が提供するクライアントを使用することを推奨します。多くのエンドポイントは、Benzinga の [Python ライブラリ](/ja/python-client) から利用できます。公開されている [GitHub](https://github.com/benzinga) にて、リファレンス実装およびクライアントライブラリを提供しています。
 
 最後に、特にリアルタイムの取り込み (履歴データの取り込みとは対照的に) で使用する場合には、Calendar、Signals、および News API を使用する際に差分 (デルタ) を活用することを強く推奨します。これは、Calendar と Signals API では `parameters[updated]` クエリパラメータを、News API では `updatedSince` クエリパラメータを使用することで実現できます。これらのパラメータを使用することで、レイテンシーを最小限に抑えることができます。
 
-<div id="max-offset">
-  ## 最大オフセット
-</div>
+## 最大オフセット {#max-offset}
 
-News、calendar、および Signals API のページネーションでは、10,000 件を超える結果セットは取得できません。つまり、ページサイズが 1,000 の場合、ページ 10 をリクエストすることはできません。
+News、Calendar、Signals の各 API では、結果セットをどこまで深くページングできるかに上限があります。この上限は `page` にページサイズを掛けた値で判定され、上限値は API によって異なります。
 
-この制限を回避するには、クエリの範囲を調整してください。たとえば、10,000 件未満となる特定の日付範囲や ticker セットに絞り込みます。その後、別の日付範囲や 10,000 件未満となる別の ticker セットを対象とするようにクエリを変更し、それらのセットを結合して、目的の全結果セットを取得できるまで繰り返します。
+| API                                                                                      | 上限                                             | 例                                                | 上限超過時のエラー                                                                                                         |
+| :--------------------------------------------------------------------------------------- | :--------------------------------------------- | :----------------------------------------------- | :---------------------------------------------------------------------------------------------------------------- |
+| News (`/api/v2/news`、`/api/v2/news-removed`)                                             | `pageSize` × `page` は **10,000** 以下である必要があります  | `pageSize=100` の場合、リクエストできる最後のページは `page=100` です | `400`: `Pagination not supported for result sets larger than 10000 (pageSize x page/offset), reduce query range.` |
+| Calendar (`/api/v2/calendar/*`、`/api/v2.1/calendar/*`) および Signals (`/api/v1/signal/*`)  | `pagesize` × `page` は **100,000** 未満である必要があります | `pagesize=1000` の場合、リクエストできる最後のページは `page=99` です | `400`: `Pagination is limited to 100000 results, page * limit must be < 100000`                                   |
 
-<div id="return-format">
-  ## 返却形式
-</div>
+この上限を回避するには、1 回あたりのクエリの範囲を小さくしてください。たとえば、上限内に収まるように日付範囲や ticker のセットを絞り込みます。続いて、次の日付範囲または ticker のセットで同じクエリを実行して結果を結合し、すべての結果セットが揃うまでこれを繰り返します。
 
-Benzinga API のデフォルトの返却形式は各 API 仕様で個別に定義されていますが、特に指定がない限り `JSON` です。
+## レスポンス形式 {#return-format}
 
-非推奨でない場合は、`Accept` ヘッダーを `application/json` に設定することで `JSON` を、`application/xml` を使用することで `XML` をリクエストできます。
+**`accept: application/json` ヘッダーは必ず送信してください。** デフォルトの形式は Benzinga の API ごとに異なります。
 
-**`XML` 出力形式を利用した新規インテグレーションは推奨されません。**
+* News API (`/api/v2/news`) 、大半の Calendar エンドポイント (`/api/v2/calendar/*` および `/api/v2.1/calendar/*`。ratings、earnings、dividends、splits、IPOs など) 、および Option Activity (`/api/v1/signal/option_activity`) は、リクエストに `accept` ヘッダーがない場合、または `accept: */*` (cURL や多くの HTTP クライアントのデフォルト) が指定されている場合に **XML** を返します。
+* Logos、Transcripts、Consensus Ratings、Block Trades、Halt/Resume などの新しい API は、成功時のレスポンスとして `JSON` を返します。
 
-<div id="example">
-  ### 例
-</div>
+`JSON` を取得するには、`accept` ヘッダーを `application/json` に設定します。XML に対応するエンドポイントは、`application/xml` が指定されると XML を返します。JSON のみに対応するエンドポイントはこのヘッダーを無視し、`JSON` を返します。
 
-```JSON
-curl -X GET \
-'http://api.benzinga.com/api/v2/calendar/ratings?token=YOUR_TOKEN_HERE&ratings=Upgrades' \
+**新規のインテグレーションでは `XML` 出力形式の使用は推奨しません。**
+
+### 例 {#example}
+
+次のリクエストは、Ratings calendar からアナリストによる格上げ情報を JSON 形式で返します。
+
+```bash
+curl -g -X GET \
+'https://api.benzinga.com/api/v2/calendar/ratings?token=YOUR_TOKEN_HERE&parameters[action]=Upgrades' \
 -H 'accept: application/json'
 ```
+
+<Note>
+  `-g` を指定すると、cURL は `parameters[action]` の角括弧をグロブパターンとして解釈しなくなります。代わりに、角括弧を `parameters%5Baction%5D` のように URL エンコードすることもできます。
+</Note>

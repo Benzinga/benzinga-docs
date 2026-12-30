@@ -4,59 +4,35 @@ openapi: /ar/openapi/calendar-api.spec.yml GET /api/v1/consensus-ratings
 ---
 
 <ResponseExample>
-```json استجابة (200 ناجحة)
-{
-  "aggregate_ratings": {
-    "strong_buy": 7,
-    "buy": 12,
-    "hold": 5,
-    "sell": 2
-  },
-  "aggregate_type": "number",
-  "low_price_target": 200,
-  "high_price_target": 350,
-  "consensus_price_target": 293.69192307692305,
-  "consensus_rating_val": 3.923076923076923,
-  "consensus_rating": "BUY",
-  "updated_at": "2026-01-05T19:42:36Z",
-  "total_analyst_count": 50,
-  "unique_analyst_count": 26
-}
-```
-```json استجابة (401 غير مُخوَّل)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "Invalid or missing authentication token"
-    }
-  ]
-}
-```
-```json استجابة (404 غير موجود)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "No data found for the specified parameters"
-    }
-  ]
-}
-```
-```json استجابة (500 خطأ داخلي في الخادم)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "An unexpected error occurred while processing your request"
-    }
-  ]
-}
-```
+  ```json استجابة (200 ناجحة)
+  {
+    "aggregate_ratings": {
+      "strong_buy": 7,
+      "buy": 12,
+      "hold": 5,
+      "sell": 2
+    },
+    "aggregate_type": "number",
+    "low_price_target": 200,
+    "high_price_target": 350,
+    "consensus_price_target": 293.69192307692305,
+    "consensus_rating_val": 3.923076923076923,
+    "consensus_rating": "BUY",
+    "updated_at": "2026-01-05T19:42:36Z",
+    "total_analyst_count": 50,
+    "unique_analyst_count": 26
+  }
+  ```
+
+  ```text استجابة (400 طلب غير صالح)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json استجابة (401 غير مُخوَّل)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
+
+  ```json استجابة (200 ناجحة، بلا نتائج)
+  []
+  ```
 </ResponseExample>

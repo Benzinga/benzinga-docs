@@ -1,0 +1,444 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: توفّر واجهة برمجة التطبيقات REST هذه نقاط نهاية للبحث عن الشعارات
+    واسترجاع تفاصيلها.
+  termsOfService: http://swagger.io/terms/
+  title: Logo API
+  version: 2.1.0
+paths:
+  /api/v2.1/logos/sync:
+    get:
+      description: مزامنة الشعارات بالجملة. يستعرض مجموعة بيانات الشعارات بالكامل
+        باستخدام page/pagesize (مع إمكانية تضييق النطاق باستخدام updated_since)؛
+        وليس مخصصًا للبحث عن كل معرّف على حدة. لجلب شعارات أوراق مالية محددة،
+        استخدم GET /api/v2/logos/search.
+      operationId: logo-bulk-sync
+      parameters:
+        - description: "ينطبق فقط على شعارات البورصات في v2.1 (search_keys_type=exchange):
+            قائمة مفصولة بفواصل لرموز MIC الخاصة بالبورصات للتصفية حسبها."
+          in: query
+          name: search_keys
+          schema:
+            type: string
+        - description: اضبط القيمة على exchange لمزامنة شعارات البورصات في v2.1 (مع
+            تصفيتها حسب search_keys). احذف المعلمة لاستخدام المزامنة الجماعية
+            الافتراضية لشعارات الأوراق المالية.
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+        - description: "قائمة بحقول الشعارات المطلوب إرجاعها، مفصولة بفواصل. الحد الأقصى
+            12 حقلًا. المتاح: logo_light, logo_dark, logo_vector_light,
+            logo_vector_dark, mark_light, mark_dark, mark_vector_light,
+            mark_vector_dark, mark_composite_light, mark_composite_dark,
+            mark_vector_composite_light, mark_vector_composite_dark, colors"
+          in: query
+          name: fields
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+        - description: رقم الصفحة لأغراض ترقيم الصفحات (pagination). يُستخدم مع pagesize
+            في عمليات المزامنة الجماعية (bulk sync).
+          in: query
+          name: page
+          schema:
+            type: integer
+        - description: "عدد النتائج لكل صفحة. القيمة الافتراضية: 100. الحد الأقصى: 1000"
+          in: query
+          name: pagesize
+          schema:
+            type: integer
+        - description: طابع زمني من نوع Unix ‏(UTC). يُرجِع الشعارات التي تم تحديثها بعد
+            هذا الطابع الزمني.
+          in: query
+          name: updated_since
+          schema:
+            type: string
+        - description: عند ضبط القيمة على true، تُعاد فقط الشعارات المرتبطة بورقة مالية
+            واحدة على الأقل تحمل معرّف CIK صالحًا (يتكوّن من أرقام فقط، وليست
+            كلها أصفارًا؛ وتُعامل القيم النائبة مثل N/A كقيم مفقودة). هذا
+            الإعداد مخصّص للعملاء الذين يستخدمون CIK مفتاحًا في عملية استيعاب
+            البيانات. يُتجاهل هذا الإعداد لشعارات البورصات، إذ لا ترتبط بها
+            أوراق مالية.
+          in: query
+          name: require_cik
+          schema:
+            type: boolean
+        - description: "تحجيم أبعاد الصورة بتنسيق WIDTHxHEIGHT (مثل 300x300). تُصغَّر
+            الصور فقط ولا تُكبَّر مطلقًا. القيمة الافتراضية: 300x300"
+          in: query
+          name: scale
+          schema:
+            type: string
+        - description: "نصف قطر زوايا الصور المركّبة كنسبة مئوية. النطاق من 0 إلى 50، حيث
+            تؤدي القيمة 50 إلى إنشاء دائرة. القيمة الافتراضية: 0"
+          in: query
+          name: composite_radius
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: استجابة ناجحة تتضمن مصفوفة من كائنات BulkSyncResponse ضمن الحقل data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSyncResponse"
+        "400":
+          description: طلب غير صالح - معلمات غير صالحة أو مفقودة
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "404":
+          description: غير موجود - لم يتم العثور على شعارات تطابق المعايير
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "500":
+          description: خطأ داخلي في الخادم
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+      security:
+        - ApiKeyAuth: []
+      summary: مزامنة الشعارات بالجملة
+      tags:
+        - logos
+  /api/v2/logos/search:
+    get:
+      description: البحث عن الشعارات
+      operationId: get-search-logos
+      parameters:
+        - description: قائمة بمعرّفات أوراق مالية مفصولة بفواصل. الحد الأقصى هو 100 معرّف.
+            يعتمد النوع على معامل search_keys_type.
+          in: query
+          name: search_keys
+          required: true
+          schema:
+            type: string
+        - description: "نوع المعرّف الذي يتم البحث عنه. الأنواع المدعومة: symbol
+            (الافتراضي)، cik، cusip، isin، company_id"
+          in: query
+          name: search_keys_type
+          schema:
+            type: string
+        - description: "قائمة مفصولة بفواصل لحقول الشعارات المطلوب إرجاعها. الحد الأقصى 12
+            حقلًا. المتاح: logo_light, logo_dark, logo_vector_light,
+            logo_vector_dark, mark_light, mark_dark, mark_vector_light,
+            mark_vector_dark, mark_composite_light, mark_composite_dark,
+            mark_vector_composite_light, mark_vector_composite_dark, colors"
+          in: query
+          name: fields
+          required: true
+          schema:
+            type: string
+        - description: إذا كانت القيمة true ولا يوجد شعار، يتم إنشاء صورة تركيبية استنادًا
+            إلى اسم الشركة وألوان علامتها التجارية
+          in: query
+          name: composite_auto
+          schema:
+            type: boolean
+        - description: "نصف قطر حافة الصور المركّبة كنسبة مئوية. النطاق من 0 إلى 50، حيث
+            تُنشئ القيمة 50 دائرة. القيمة الافتراضية: 0"
+          in: query
+          name: composite_radius
+          schema:
+            type: integer
+        - description: "قم بضبط أبعاد الصورة بتنسيق WIDTHxHEIGHT (مثلًا: 300x300). يتم
+            تصغير الصور فقط ولا يتم تكبيرها مطلقًا. القيمة الافتراضية: 300x300"
+          in: query
+          name: scale
+          schema:
+            type: string
+        - description: الحد الأقصى لعرض الصور بعد تحجيمها بالبكسل
+          in: query
+          name: max_width
+          schema:
+            type: string
+        - description: إذا كانت القيمة true، فسيُضاف معامل الاستعلام
+            flutter_compatible=true إلى عناوين URL لملفات SVG لضمان التوافق مع
+            مكتبة flutter_svg
+          in: query
+          name: flutter_compatible
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: استجابة ناجحة تتضمن مصفوفة من كائنات LogoClientResponse ضمن الحقل
+            data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                  i.LogoSearchResponse"
+        "400":
+          description: طلب غير صالح - معلمات غير صحيحة أو مفقودة
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "404":
+          description: غير موجود - لم يتم العثور على شعارات لمفاتيح البحث المحددة
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+        "500":
+          description: خطأ داخلي في الخادم
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/bzhttp.Resp"
+      security:
+        - ApiKeyAuth: []
+      summary: البحث عن الشعارات
+      tags:
+        - logos
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    bzhttp.Error:
+      properties:
+        code:
+          $ref: "#/components/schemas/bzhttp.ErrorCode"
+        id:
+          type: string
+        value:
+          type: string
+      type: object
+    bzhttp.ErrorCode:
+      enum:
+        - unsupported_message_type
+        - database_query_error
+        - json_unmarshaling_error
+        - no_data_found
+        - no_matching_endpoint
+        - bad_request
+        - db_error
+        - internal_server_error
+        - auth_failed
+        - forbidden
+        - failed_dependency
+        - service_unavailable
+        - upstream_api_error
+      type: string
+      x-enum-varnames:
+        - ErrorUnsupportedMessageType
+        - ErrorDBQueryError
+        - ErrorJSONUnmarshaling
+        - ErrorNoDataFound
+        - ErrorNoMatchingEndpoint
+        - ErrorBadRequest
+        - ErrorDBError
+        - ErrorInternalServerError
+        - ErrorAuthFailed
+        - ErrorForbidden
+        - ErrorFailedDependency
+        - ErrorServiceUnavailable
+        - ErrorUpstreamAPIError
+    bzhttp.Resp:
+      properties:
+        data:
+          additionalProperties: true
+          type: object
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.BulkSyncResponse:
+      properties:
+        colors:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                i.LogoColors"
+          description: ألوان العلامة التجارية للنسقين الفاتح والداكن
+        created:
+          description: الطابع الزمني لإنشاء الشعار
+          example: 2024-01-09T10:00:00Z
+          type: string
+        exchange_mic_code:
+          description: رمز تعريف السوق للبورصات (v2.1 فقط)
+          example: XNAS
+          type: string
+        exchange_name:
+          description: الاسم الكامل للبورصة (v2.1 فقط)
+          example: NASDAQ Stock Market
+          type: string
+        fields:
+          additionalProperties:
+            type: string
+          description: خريطة تربط أنواع حقول الشعار المطلوبة بعناوين URL على شبكة CDN
+            تتضمن رموز مصادقة
+          type: object
+        id:
+          description: المعرّف الفريد للشعار
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        securities:
+          description: قائمة الأوراق المالية المرتبطة بهذا الشعار
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.Security"
+          type: array
+        updated:
+          description: الطابع الزمني لآخر تحديث للشعار
+          example: 2024-01-09T15:30:00Z
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoClientResponse:
+      properties:
+        colors:
+          allOf:
+            - $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+                i.LogoColors"
+          description: ألوان العلامة التجارية للنسقين الفاتح والداكن
+        created_at:
+          description: الطابع الزمني لإنشاء الشعار
+          example: 2024-01-09T10:00:00Z
+          type: string
+        files:
+          additionalProperties:
+            type: string
+          description: خريطة تربط أنواع ملفات الشعار بعناوين URL على شبكة CDN تتضمن رموز
+            مصادقة
+          type: object
+        id:
+          description: المعرّف الفريد للشعار
+          example: 550e8400-e29b-41d4-a716-446655440000
+          type: string
+        search_key:
+          description: مفتاح البحث المستخدم لجلب هذا الشعار (رمز التداول أو CIK أو CUSIP
+            أو رقم التعريف الدولي للأوراق المالية ISIN)
+          example: AAPL
+          type: string
+        securities:
+          description: قائمة الأوراق المالية المرتبطة بهذا الشعار
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.Security"
+          type: array
+        updated_at:
+          description: الطابع الزمني لآخر تحديث للشعار
+          example: 2024-01-09T15:30:00Z
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSearchResponse:
+      properties:
+        data:
+          description: الشعارات المطابقة لمفاتيح البحث المطلوبة
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.LogoClientResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoSyncResponse:
+      properties:
+        data:
+          description: الشعارات الواردة في هذه الصفحة من المزامنة المجمّعة
+          items:
+            $ref: "#/components/schemas/gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-ap\
+              i.BulkSyncResponse"
+          type: array
+        errors:
+          items:
+            $ref: "#/components/schemas/bzhttp.Error"
+          type: array
+        ok:
+          type: boolean
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.LogoColors:
+      properties:
+        background_dark:
+          description: رمز اللون بالنظام الست عشري لخلفية النسق الداكن
+          example: "#000000"
+          type: string
+        background_light:
+          description: رمز اللون بالنظام الست عشري لخلفية النسق الفاتح
+          example: "#FFFFFF"
+          type: string
+      type: object
+    gitlab_benzinga_io_benzinga_bzgo_pkg_models_logo-api.Security:
+      properties:
+        cik:
+          description: مفتاح الفهرس المركزي CIK (معرّف SEC)
+          example: "320193"
+          type: string
+        company_id:
+          description: معرّف الشركة لدى Benzinga ‏(BZC...) للجهة المصدرة للورقة المالية
+            المدرجة
+          example: BZC0000009117
+          type: string
+        country:
+          description: رمز البلد وفق ISO (2 أحرف)
+          example: US
+          type: string
+        cusip:
+          description: معرّف CUSIP (رمز أبجدي رقمي مكوّن من 9 محارف)
+          example: "037833100"
+          type: string
+        exchange:
+          description: رمز البورصة التي تُتداول فيها الورقة المالية
+          example: NASDAQ
+          type: string
+        exchange_name:
+          description: الاسم الكامل للبورصة
+          example: NASDAQ Stock Market
+          type: string
+        figi:
+          description: المعرّف العالمي للأداة المالية
+          example: BBG000B9XRY4
+          type: string
+        figi_share_class:
+          description: المعرّف العالمي للأداة المالية على مستوى فئة الأسهم
+          example: BBG001S5N8V8
+          type: string
+        isin:
+          description: رقم التعريف الدولي للأوراق المالية ISIN
+          example: US0378331005
+          type: string
+        mic_code:
+          description: رمز تعريف السوق (ISO 10383)
+          example: XNAS
+          type: string
+        name:
+          description: الاسم الكامل للشركة
+          example: Apple Inc
+          type: string
+        name_short:
+          description: الاسم المختصر للشركة
+          example: Apple
+          type: string
+        security_type:
+          description: نوع الورقة المالية (مثل الأسهم العادية أو الأسهم الممتازة أو صناديق
+            المؤشرات المتداولة)
+          example: Common Stock
+          type: string
+        symbol:
+          description: رمز تداول السهم
+          example: AAPL
+          type: string
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD

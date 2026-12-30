@@ -4,50 +4,22 @@ openapi: /ja/openapi/calendar-api.spec.yml GET /api/v1/sec/insider_transactions/
 ---
 
 <ResponseExample>
-```json レスポンス (200 OK)
-{
-  "data": [
-    {
-      "cik": "0001462356",
-      "name": "Katherine L Adams"
-    }
-  ]
-}
-```
-```json レスポンス (401 Unauthorized)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "auth_failed",
-      "id": "unauthorized",
-      "value": "認証トークンが無効であるか、指定されていません"
-    }
-  ]
-}
-```
-```json レスポンス (404 Not Found)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "no_data_found",
-      "id": "not_found",
-      "value": "指定されたパラメータに対するデータは見つかりませんでした"
-    }
-  ]
-}
-```
-```json レスポンス (500 Internal Server Error)
-{
-  "ok": false,
-  "errors": [
-    {
-      "code": "internal_server_error",
-      "id": "server_error",
-      "value": "リクエストの処理中に予期しないエラーが発生しました"
-    }
-  ]
-}
-```
+  ```json レスポンス (200 OK)
+  {
+    "data": [
+      {
+        "cik": "0001462356",
+        "name": "Katherine L Adams"
+      }
+    ]
+  }
+  ```
+
+  ```text レスポンス (400 Bad Request)
+  Invalid or Missing Query Parameters
+  ```
+
+  ```json レスポンス (401 Unauthorized)
+  ["Access denied for user 0 \"anonymous\""]
+  ```
 </ResponseExample>

@@ -4,15 +4,11 @@ description: "실시간 애널리스트 투자의견 및 목표가 변경 사항
 asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 ---
 
-<div id="overview">
-  ## 개요
-</div>
+## 개요 {#overview}
 
 실시간 애널리스트 투자의견 변경과 목표가 업데이트를 구독합니다. 상향·하향 조정, 신규 커버리지 개시, 목표가 변경을 발생하는 즉시 모니터링합니다.
 
-<div id="key-features">
-  ### 주요 기능
-</div>
+### 주요 기능 {#key-features}
 
 - **실시간 투자의견**: 애널리스트 투자의견 변경을 실시간 알림으로 수신
 - **목표가**: 현재 및 과거 목표가와 그 변동 내역을 추적
@@ -20,9 +16,7 @@ asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 - **조치 유형 분류**: 상향 조정, 하향 조정, 유지, 신규 개시, 재확인
 - **종목 기준 필터링**: 특정 티커 또는 국제증권식별번호(ISIN)을 기준으로 구독
 
-<div id="use-cases">
-  ### 사용 사례
-</div>
+### 사용 사례 {#use-cases}
 
 - 실시간 투자의견 변경 알림 및 알림 시스템 구축
 - 애널리스트 및 소속 기관의 성과와 적중률 추적
@@ -30,24 +24,18 @@ asyncapi: "/asyncapi/calendar-ratings-stream.yml calendarRatings"
 - 투자의견 상향/하향 조정 대시보드 구축
 - 애널리스트 행동을 기반으로 한 트레이딩 전략 자동화
 
-<div id="quick-start">
-  ## 빠른 시작
-</div>
+## 빠른 시작 {#quick-start}
 
 상단의 인터랙티브 웹소켓 테스트 도구를 사용하여 스트림에 실시간으로 연결해 테스트하세요.
 
-<div id="connection-url">
-  ### 접속 URL
-</div>
+### 접속 URL {#connection-url}
 
 ```
 wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="query-parameters">
-  ### 쿼리 파라미터
-</div>
+### 쿼리 파라미터 {#query-parameters}
 
 | 파라미터 | 필수 여부 | 설명 |
 |-----------|----------|-------------|
@@ -55,9 +43,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `tickers` | 아니요 | 쉼표로 구분된 티커 목록 (예: `AAPL,TSLA`) |
 | `isins` | 아니요 | 필터링에 사용할 쉼표로 구분된 국제증권식별번호(ISIN) 목록 |
 
-<div id="message-example">
-  ## 메시지 예시
-</div>
+## 메시지 예시 {#message-example}
 
 ```json
 {
@@ -88,9 +74,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 ```
 
 
-<div id="rating-actions">
-  ### Rating 액션
-</div>
+### Rating 액션 {#rating-actions}
 
 | Action | 설명 |
 |--------|-------------|
@@ -100,9 +84,7 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `Initiates` | 최초 투자의견 개시 |
 | `Reiterates` | 기존 투자의견 재확인 |
 
-<div id="message-actions">
-  ### 메시지 action 값
-</div>
+### 메시지 action 값 {#message-actions}
 
 | Action | 설명 |
 |--------|-------------|
@@ -110,18 +92,14 @@ wss://api.benzinga.com/api/v2.1/calendar/ratings/stream?token=YOUR_TOKEN
 | `updated` / `Updated` | 레이팅 수정 |
 | `deleted` / `Deleted` | 레이팅 삭제 |
 
-<div id="interactive-commands">
-  ## 대화형 명령어
-</div>
+## 대화형 명령어 {#interactive-commands}
 
 | Command | Description |
 |---------|-------------|
 | `ping` | 연결을 유지합니다 (`pong`으로 응답) |
 | `replay` | 캐시에 저장된 최근 메시지를 최대 100개까지 다시 전송합니다 |
 
-<div id="best-practices">
-  ## 모범 사례
-</div>
+## 모범 사례 {#best-practices}
 
 - **변경 사항 추적**: 업그레이드/다운그레이드 감지를 위해 `rating_current`와 `rating_prior`를 비교합니다
 - **목표가 변동**: 목표가 변경을 모니터링하기 위해 `pt_current`와 `pt_prior`를 확인합니다

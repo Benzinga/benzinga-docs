@@ -4,15 +4,11 @@ sidebarTitle: "Node.js"
 icon: "node"
 ---
 
-<div id="overview">
-  ## Descripción general
-</div>
+## Descripción general {#overview}
 
 El Kit de desarrollo de software (SDK) TypeScript/JavaScript de Benzinga proporciona una interfaz modular basada en eventos para interactuar con las API de Benzinga. Escrito en TypeScript, el SDK funciona sin problemas tanto en navegadores como en entornos Node.js, ofreciendo implementaciones mejoradas con almacenamiento en caché, comparación profunda y otras capacidades avanzadas.
 
-<div id="key-features">
-  ## Funcionalidades clave
-</div>
+## Funcionalidades clave {#key-features}
 
 - **Compatibilidad con TypeScript** - Tipos e interfaces completos de TypeScript
 - **Universal** - Funciona tanto en el navegador como en entornos Node.js
@@ -21,15 +17,11 @@ El Kit de desarrollo de software (SDK) TypeScript/JavaScript de Benzinga proporc
 - **Funcionalidades avanzadas** - Caché integrada, comparación profunda y optimizaciones
 - **Moderno** - Sintaxis ES6+ con compatibilidad con async/await
 
-<div id="requirements">
-  ## Requisitos
-</div>
+## Requisitos {#requirements}
 
 - **Node.js 14 o superior**
 
-<div id="installation">
-  ## Instalación
-</div>
+## Instalación {#installation}
 
 El SDK utiliza una arquitectura modular. Empieza por instalar el módulo principal de sesión:
 
@@ -47,13 +39,9 @@ npm install @benzinga/news-data
 ```
 
 
-<div id="getting-started">
-  ## Primeros pasos
-</div>
+## Primeros pasos {#getting-started}
 
-<div id="session-setup">
-  ### Configuración de la sesión
-</div>
+### Configuración de la sesión {#session-setup}
 
 El módulo `@benzinga/session` sienta las bases para autenticarse con las API de Benzinga. Todos los demás módulos dependen de este objeto de sesión `Session`.
 
@@ -67,9 +55,7 @@ const session = new Session({
 ```
 
 
-<div id="configuration-options">
-  ### Opciones de configuración
-</div>
+### Opciones de configuración {#configuration-options}
 
 El objeto Session acepta diversas opciones de configuración para personalizar su comportamiento:
 
@@ -83,13 +69,9 @@ const session = new Session({
 ```
 
 
-<div id="core-concepts">
-  ## Conceptos fundamentales
-</div>
+## Conceptos fundamentales {#core-concepts}
 
-<div id="modular-design">
-  ### Diseño modular
-</div>
+### Diseño modular {#modular-design}
 
 Cada dominio de la API de Benzinga se distribuye como un módulo npm independiente. Esto te permite:
 
@@ -98,9 +80,7 @@ Cada dominio de la API de Benzinga se distribuye como un módulo npm independien
 - Mantener una clara separación de responsabilidades
 - Actualizar los módulos de forma independiente
 
-<div id="event-based-architecture">
-  ### Arquitectura basada en eventos
-</div>
+### Arquitectura basada en eventos {#event-based-architecture}
 
 El SDK utiliza un patrón orientado a eventos para gestionar flujos de datos en tiempo real y actualizaciones:
 
@@ -117,9 +97,7 @@ dataManager.on('update', (event) => {
 ```
 
 
-<div id="caching-performance">
-  ### Caché y rendimiento
-</div>
+### Caché y rendimiento {#caching-performance}
 
 El SDK incluye mecanismos de caché integrados para:
 
@@ -128,9 +106,7 @@ El SDK incluye mecanismos de caché integrados para:
 - Optimizar el uso de ancho de banda
 - Proporcionar opciones de funcionamiento sin conexión
 
-<div id="deep-comparison">
-  ### Comparación profunda
-</div>
+### Comparación profunda {#deep-comparison}
 
 Las funciones avanzadas de comparación de datos permiten:
 
@@ -139,15 +115,11 @@ Las funciones avanzadas de comparación de datos permiten:
 - Activar actualizaciones de forma inteligente
 - Reducir los renders en aplicaciones de UI
 
-<div id="available-modules">
-  ## Módulos disponibles
-</div>
+## Módulos disponibles {#available-modules}
 
 El Kit de desarrollo de software (SDK) está organizado en módulos específicos para distintos dominios de la API:
 
-<div id="core-modules">
-  ### Módulos principales
-</div>
+### Módulos principales {#core-modules}
 
 - **`@benzinga/session`** - Autenticación y gestión de sesiones (requerido)
 - **`@benzinga/calendar-data`** - Eventos de calendario y acciones corporativas
@@ -155,9 +127,7 @@ El Kit de desarrollo de software (SDK) está organizado en módulos específicos
 - **`@benzinga/quotes`** - Cotizaciones en tiempo real y con retraso
 - **`@benzinga/fundamentals`** - Fundamentos de la empresa y datos financieros
 
-<div id="specialized-modules">
-  ### Módulos especializados
-</div>
+### Módulos especializados {#specialized-modules}
 
 - **`@benzinga/ratings`** - Calificaciones y precios objetivo de analistas
 - **`@benzinga/options`** - Actividad y análisis de opciones
@@ -165,9 +135,7 @@ El Kit de desarrollo de software (SDK) está organizado en módulos específicos
 - **`@benzinga/logos`** - Logotipos e identidad de marca de la empresa
 - **`@benzinga/signals`** - Señales e indicadores de trading
 
-<div id="typescript-support">
-  ## Compatibilidad con TypeScript
-</div>
+## Compatibilidad con TypeScript {#typescript-support}
 
 El SDK está escrito en TypeScript y ofrece definiciones de tipos completas:
 
@@ -188,13 +156,9 @@ const dividends: DividendEvent[] = await calendar.getDividends({
 ```
 
 
-<div id="usage-examples">
-  ## Ejemplos de uso
-</div>
+## Ejemplos de uso {#usage-examples}
 
-<div id="basic-data-fetching">
-  ### Obtención básica de datos
-</div>
+### Obtención básica de datos {#basic-data-fetching}
 
 ```typescript
 import { Session } from '@benzinga/session';
@@ -213,9 +177,7 @@ console.log(articles);
 ```
 
 
-<div id="real-time-data-streams">
-  ### Flujos de datos en tiempo real
-</div>
+### Flujos de datos en tiempo real {#real-time-data-streams}
 
 ```typescript
 import { Session } from '@benzinga/session';
@@ -234,9 +196,7 @@ quoteStream.unsubscribe(['AAPL']);
 ```
 
 
-<div id="calendar-events">
-  ### Eventos del calendar
-</div>
+### Eventos del calendar {#calendar-events}
 
 ```typescript
 import { Session } from '@benzinga/session';
@@ -259,9 +219,7 @@ const dividends = await calendar.getDividends({
 ```
 
 
-<div id="company-fundamentals">
-  ### Fundamentos de la empresa
-</div>
+### Fundamentos de la empresa {#company-fundamentals}
 
 ```typescript
 import { Session } from '@benzinga/session';
@@ -281,9 +239,7 @@ const financials = await fundamentals.getFinancials('AAPL');
 ```
 
 
-<div id="browser-usage">
-  ## Uso en navegadores
-</div>
+## Uso en navegadores {#browser-usage}
 
 El SDK funciona en entornos de navegador con empaquetadores como Webpack, Rollup o Vite:
 
@@ -306,9 +262,7 @@ export function NewsComponent() {
 ```
 
 
-<div id="error-handling">
-  ## Manejo de Errores
-</div>
+## Manejo de Errores {#error-handling}
 
 Gestiona los errores de forma adecuada con bloques try-catch:
 
@@ -334,9 +288,7 @@ try {
 ```
 
 
-<div id="pagination">
-  ## Paginación
-</div>
+## Paginación {#pagination}
 
 Administra los resultados paginados de manera eficiente:
 
@@ -367,9 +319,7 @@ console.log(`Fetched ${allArticles.length} articles`);
 ```
 
 
-<div id="caching-strategy">
-  ## Estrategia de caché
-</div>
+## Estrategia de caché {#caching-strategy}
 
 Aprovecha la caché integrada para mejorar el rendimiento:
 
@@ -395,13 +345,9 @@ const earnings2 = await calendar.getEarnings({ ticker: 'AAPL' });
 ```
 
 
-<div id="best-practices">
-  ## Buenas prácticas
-</div>
+## Buenas prácticas {#best-practices}
 
-<div id="1-reuse-session-objects">
-  ### 1. Reutilizar objetos de sesión
-</div>
+### 1. Reutilizar objetos de sesión {#1-reuse-session-objects}
 
 Cree una única instancia de sesión y reutilícela en toda su aplicación:
 
@@ -415,9 +361,7 @@ const news = new NewsData(globalSession);
 ```
 
 
-<div id="2-environment-variables">
-  ### 2. Variables de entorno
-</div>
+### 2. Variables de entorno {#2-environment-variables}
 
 Almacena las claves de la API de forma segura en variables de entorno:
 
@@ -432,9 +376,7 @@ const session = new Session({
 ```
 
 
-<div id="3-type-safety">
-  ### 3. Seguridad de tipos
-</div>
+### 3. Seguridad de tipos {#3-type-safety}
 
 Aprovecha TypeScript para realizar interacciones con la API con seguridad de tipos:
 
@@ -451,9 +393,7 @@ const articles: NewsArticle[] = await news.getNews(params);
 ```
 
 
-<div id="4-error-boundaries">
-  ### 4. Límites de error
-</div>
+### 4. Límites de error {#4-error-boundaries}
 
 Implementa límites de error en entornos de producción:
 
@@ -472,9 +412,7 @@ const articles = await safeApiCall(() => news.getNews({ pageSize: 10 }));
 ```
 
 
-<div id="resources">
-  ## Recursos
-</div>
+## Recursos {#resources}
 
 - **Repositorio**: [github.com/Benzinga/benzinga-javascript-client](https://github.com/Benzinga/benzinga-javascript-client)
 - **Paquete de NPM**: [@benzinga/session](https://www.npmjs.com/package/@benzinga/session)
@@ -482,9 +420,7 @@ const articles = await safeApiCall(() => news.getNews({ pageSize: 10 }));
 - **TypeScript**: Versión 4.0+
 - **Node.js**: Versión 14+
 
-<div id="module-documentation">
-  ## Documentación de módulos
-</div>
+## Documentación de módulos {#module-documentation}
 
 Para obtener documentación detallada sobre módulos específicos, consulta los archivos README individuales de cada paquete:
 
@@ -494,14 +430,10 @@ Para obtener documentación detallada sobre módulos específicos, consulta los 
 - `@benzinga/quotes` - API de cotizaciones en tiempo real
 - `@benzinga/fundamentals` - API de fundamentos y datos financieros
 
-<div id="support">
-  ## Soporte
-</div>
+## Soporte {#support}
 
 Para soporte técnico y para la provisión de claves de API, contacta con Benzinga en [cloud.benzinga.com](https://cloud.benzinga.com).
 
-<div id="contributing">
-  ## Cómo contribuir
-</div>
+## Cómo contribuir {#contributing}
 
 El SDK de JavaScript de Benzinga es de código abierto. ¡Las contribuciones son bienvenidas! Visita el [repositorio de GitHub](https://github.com/Benzinga/benzinga-javascript-client) para obtener más información.

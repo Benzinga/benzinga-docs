@@ -3,9 +3,7 @@ title: "الاتصال بخادم TCP"
 description: "يوضح هذا الدليل كيفية الاتصال بخادم بث TCP من Benzinga والبدء في تلقي البيانات في الوقت الفعلي."
 ---
 
-<div id="server-endpoint">
-  ## نقطة نهاية الخادم
-</div>
+## نقطة نهاية الخادم {#server-endpoint}
 
 | المعامل | القيمة |
 |-----------|-------|
@@ -14,9 +12,7 @@ description: "يوضح هذا الدليل كيفية الاتصال بخادم 
 | **Protocol** | TCP |
 | **TLS** | اختياري (معطَّل بشكل افتراضي) |
 
-<div id="authentication">
-  ## المصادقة
-</div>
+## المصادقة {#authentication}
 
 اتصل باستخدام اسم المستخدم الخاص بك ومفتاح واجهة برمجة التطبيقات API:
 
@@ -24,9 +20,7 @@ description: "يوضح هذا الدليل كيفية الاتصال بخادم 
 bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 ```
 
-<div id="command-line-options">
-  ### خيارات سطر الأوامر
-</div>
+### خيارات سطر الأوامر {#command-line-options}
 
 | الخيار | الوصف |
 |--------|--------|
@@ -34,9 +28,7 @@ bztcp -v -user YOUR_USERNAME -key YOUR_API_KEY
 | `-key` | مفتاح الوصول الخاص بك إلى واجهة برمجة التطبيقات API |
 | `-v` | تفعيل المخرجات التفصيلية |
 
-<div id="connection-flow">
-  ## تسلسل الاتصال
-</div>
+## تسلسل الاتصال {#connection-flow}
 
 ```mermaid
 sequenceDiagram
@@ -53,9 +45,7 @@ sequenceDiagram
     end
 ```
 
-<div id="connection-states">
-  ## حالات الاتصال
-</div>
+## حالات الاتصال {#connection-states}
 
 بمجرد الاتصال، ستظهر لك رسائل التهيئة الأولية:
 
@@ -67,32 +57,24 @@ Connected. Waiting for events.
 
 بعد إنشاء الاتصال، يبدأ تدفّق رسائل JSON تلقائيًا.
 
-<div id="tls-configuration">
-  ## تهيئة TLS
-</div>
+## تهيئة TLS {#tls-configuration}
 
 افتراضيًا، تُجرى الاتصالات بدون TLS. لتمكين تشفير TLS، استخدم العلم (flag) المناسب الذي توفره مكتبة العميل الخاصة بك.
 
-<div id="connection-best-practices">
-  ## أفضل ممارسات الاتصال
-</div>
+## أفضل ممارسات الاتصال {#connection-best-practices}
 
 <Note>
   حافظ على اتصالك نشطًا لتلقي التحديثات المستمرة. نفّذ آلية لإعادة الاتصال للتعامل مع انقطاعات الشبكة بسلاسة.
 </Note>
 
-<div id="recommended-practices">
-  ### الممارسات الموصى بها
-</div>
+### الممارسات الموصى بها {#recommended-practices}
 
 1. **تنفيذ منطق إعادة الاتصال**: قد تحدث انقطاعات في الشبكة؛ نفّذ آلية تراجع أسي (exponential backoff) لمحاولات إعادة الاتصال
 2. **التعامل مع حالات انقطاع الاتصال**: راقب حالة الاتصال وأعد الاتصال عند الحاجة
 3. **تخزين الرسائل مؤقتًا**: عالج الرسائل بشكل غير متزامن لتجنّب حظر حلقة الاستقبال
 4. **تسجيل أحداث الاتصال**: تتبّع حالة الاتصال لأغراض التصحيح والمراقبة
 
-<div id="example-connection">
-  ## مثال اتصال
-</div>
+## مثال اتصال {#example-connection}
 
 <Tabs>
   <Tab title="Go">
@@ -113,9 +95,7 @@ Connected. Waiting for events.
   </Tab>
 </Tabs>
 
-<div id="next-steps">
-  ## الخطوات التالية
-</div>
+## الخطوات التالية {#next-steps}
 
 * [Message Format](/ar/tcp-reference/message-format) - تعرّف على بنية الرسائل
 * [Python Client](/ar/tcp-reference/python-client) - التوثيق الكامل لمكتبة Python

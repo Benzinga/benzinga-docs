@@ -9,18 +9,14 @@ icon: "python"
   عرض الشيفرة المصدرية والمساهمة فيها
 </Card>
 
-<div id="features">
-  ## الميزات
-</div>
+## الميزات {#features}
 
 * متوافق مع Python 2.6+ و Python 3
 * لا يعتمد على مكتبات خارجية
 * يدعم الرسائل الكبيرة
 * منطق إعادة المحاولة قابل للتهيئة مع تأخير أُسِّي متزايد
 
-<div id="installation">
-  ## التثبيت
-</div>
+## التثبيت {#installation}
 
 ثبّت المكتبة باستخدام setup.py:
 
@@ -30,9 +26,7 @@ cd python-bztcp
 python setup.py install
 ```
 
-<div id="quick-start">
-  ## البدء السريع
-</div>
+## البدء السريع {#quick-start}
 
 اختبر العميل البرمجي باستخدام العرض التوضيحي المدمج:
 
@@ -56,9 +50,7 @@ python setup.py install
   </Tab>
 </Tabs>
 
-<div id="basic-usage">
-  ## الاستخدام الأساسي
-</div>
+## الاستخدام الأساسي {#basic-usage}
 
 تتولى فئة `bztcp.client.Client` إدارة الاتصال وتدفق البيانات:
 
@@ -73,13 +65,9 @@ for content in client.content_items():
     print(title)
 ```
 
-<div id="configuration-options">
-  ## خيارات الإعداد
-</div>
+## خيارات الإعداد {#configuration-options}
 
-<div id="retry-configuration">
-  ### تهيئة إعادة المحاولة
-</div>
+### تهيئة إعادة المحاولة {#retry-configuration}
 
 اضبط سلوك إعادة المحاولة باستخدام أسلوب التراجع الأسي (exponential backoff):
 
@@ -107,13 +95,9 @@ for content in client.content_items():
 | `delay`    | التأخير الابتدائي بين المحاولات (بالثواني)          | -                 |
 | `backoff`  | معامل التراجع الأسي                                 | -                 |
 
-<div id="advanced-usage">
-  ## الاستخدامات المتقدمة
-</div>
+## الاستخدامات المتقدمة {#advanced-usage}
 
-<div id="low-level-message-handling">
-  ### المعالجة منخفضة المستوى للرسائل
-</div>
+### المعالجة منخفضة المستوى للرسائل {#low-level-message-handling}
 
 للحصول على تحكم أدق في حالة الاتصال والرسائل الفردية:
 
@@ -142,17 +126,13 @@ while True:
         break
 ```
 
-<div id="message-status-constants">
-  ### ثوابت حالة الرسائل
-</div>
+### ثوابت حالة الرسائل {#message-status-constants}
 
 | الحالة | الوصف |
 |--------|-------------|
 | `STATUS_STREAM` | رسالة محتوى متدفّقة عادية |
 
-<div id="key-methods">
-  ### الطرق الأساسية
-</div>
+### الطرق الأساسية {#key-methods}
 
 | Method | Description |
 |--------|-------------|
@@ -160,9 +140,7 @@ while True:
 | `next_msg()` | يُرجِع كائن الرسالة الخام التالية |
 | `disconnect()` | يُنهي الاتصال بالخادم بشكل سلس |
 
-<div id="error-handling">
-  ## معالجة الأخطاء
-</div>
+## معالجة الأخطاء {#error-handling}
 
 تُثير المكتبة الاستثناء `BzException` عند حدوث أخطاء خاصة بـ Benzinga:
 
@@ -178,9 +156,7 @@ except Exception as e:
     print(f"خطأ غير متوقع: {e}")
 ```
 
-<div id="complete-example">
-  ## مثال كامل
-</div>
+## مثال كامل {#complete-example}
 
 ```python
 #!/usr/bin/env python
@@ -218,9 +194,7 @@ if __name__ == '__main__':
     main()
 ```
 
-<div id="see-also">
-  ## اطّلع أيضًا على
-</div>
+## اطّلع أيضًا على {#see-also}
 
 * [دليل الاتصال](/ar/tcp-reference/connection) - تفاصيل الخادم و المصادقة
 * [تنسيق الرسالة](/ar/tcp-reference/message-format) - مرجع بنية JSON

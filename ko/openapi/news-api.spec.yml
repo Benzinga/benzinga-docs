@@ -1,0 +1,576 @@
+openapi: 3.0.0
+info:
+  contact: {}
+  description: Bearer 토큰 인증
+  title: Newsfeed & Why is it Moving v2
+  version: 2.0.0
+paths:
+  /api/v2.1/news/channels:
+    get:
+      description: 뉴스 기사 필터링에 이용 가능한 모든 뉴스 채널의 목록을 반환합니다. 채널에는 하위 채널이 있을 수 있으며, 각 하위
+        채널도 별도 항목으로 나열됩니다.
+      operationId: get-channels
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/api.ChannelsResponse"
+        "500":
+          description: 내부 서버 오류
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+      summary: 이용 가능한 뉴스 채널 가져오기
+      tags:
+        - Channels
+  /api/v2/news:
+    get:
+      description: 이 REST API는 구조화된 뉴스 데이터를 반환합니다. 최적의 성능을 위해 tickers, date, channels
+        등의 매개변수로 쿼리 범위를 제한하거나 updatedSince로 변경분을 조회하세요. pageSize x page는 10,000을
+        초과할 수 없습니다.
+      operationId: get-news
+      parameters:
+        - description: 반환 형식 지정
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+              - application/xml
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 pageSize x page는 10,000을 초과할 수 없습니다.
+            date 등의 다른 매개변수로 쿼리 결과를 제한하세요.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 100개입니다.
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            maximum: 100
+            default: 15
+        - description: 헤드라인만(headline), 헤드라인 + 요약문(abstract), 헤드라인 + 전체 본문(full) 중 반환할 텍스트
+            범위를 지정하세요
+          in: query
+          name: displayOutput
+          schema:
+            type: string
+            enum:
+              - full
+              - abstract
+              - headline
+            default: headline
+        - description: "뉴스를 조회할 날짜입니다. dateFrom과 dateTo가 같을 때 두 매개변수 대신 사용합니다. 형식:
+            yyyy-mm-dd"
+          in: query
+          name: date
+          schema:
+            type: string
+        - description: "조회 시작일입니다. 게시일 기준으로 정렬됩니다. 형식: yyyy-mm-dd"
+          in: query
+          name: dateFrom
+          schema:
+            type: string
+        - description: "조회 종료일입니다. 게시일 기준으로 정렬됩니다. 형식: yyyy-mm-dd"
+          in: query
+          name: dateTo
+          schema:
+            type: string
+        - description: 조회 및 정렬 기준으로 사용할 최종 업데이트 시각의 유닉스 타임스탬프(UTC)
+          in: query
+          name: updatedSince
+          schema:
+            type: integer
+        - description: 조회 및 정렬 기준으로 사용할 최종 게시 시각의 유닉스 타임스탬프(UTC)
+          in: query
+          name: publishedSince
+          schema:
+            type: integer
+        - description: "결과의 정렬 방식을 지정합니다. 기본값은 created, DESC입니다. 형식: field:direction. 정렬
+            필드: id, created, updated. 정렬 순서: asc(오름차순), desc(내림차순)"
+          in: query
+          name: sort
+          schema:
+            type: string
+            enum:
+              - id:asc
+              - id:desc
+              - created:asc
+              - created:desc
+              - updated:asc
+              - updated:desc
+        - description: "쉼표로 구분된 하나 이상의 국제증권식별번호(ISIN)입니다. 최대 50개입니다. 형식: csv"
+          in: query
+          name: isin
+          schema:
+            type: string
+        - description: "쉼표로 구분된 하나 이상의 CUSIP입니다. 최대 50개입니다. 라이선스 계약이 필요합니다. 형식: csv"
+          in: query
+          name: cusips
+          schema:
+            type: string
+        - description: "쉼표로 구분된 하나 이상의 티커 심볼입니다. 최대 50개입니다. 형식: csv"
+          in: query
+          name: tickers
+          schema:
+            type: string
+        - description: "쉼표로 구분된 하나 이상의 주 티커 심볼입니다. 주 티커와의 연관성만을 기준으로 필터링합니다. 형식: csv"
+          in: query
+          name: primaryTickers
+          schema:
+            type: string
+        - description: "쉼표로 구분된 하나 이상의 채널 이름 또는 ID입니다. 형식: csv"
+          in: query
+          name: channels
+          schema:
+            type: string
+        - description: "쉼표로 구분된 하나 이상의 단어 또는 구문입니다. 제목, 태그, 본문 순으로 우선순위를 두고 검색합니다. 형식: csv"
+          in: query
+          name: topics
+          schema:
+            type: string
+        - description: 주제 쿼리에 사용할 논리 연산자입니다. 모든 주제를 포함하려면 'and'를, 하나 이상의 주제를 포함하려면 'or'를
+            사용하세요
+          in: query
+          name: topic_group_by
+          schema:
+            type: string
+            enum:
+              - and
+              - or
+            default: or
+        - description: "쉼표로 구분된 한 명 이상의 작성자입니다. 형식: csv"
+          in: query
+          name: authors
+          schema:
+            type: string
+        - description: "쉼표로 구분된 하나 이상의 콘텐츠 유형입니다. 형식: csv"
+          in: query
+          name: content_types
+          schema:
+            type: string
+        - description: 원하는 api 응답 형식을 지정하세요
+          in: query
+          name: format
+          schema:
+            type: string
+            enum:
+              - text
+        - description: 중요도 수준으로 필터링
+          in: query
+          name: importance
+          schema:
+            type: string
+        - description: 중요도 등급(1-5)으로 필터링
+          in: query
+          name: importanceRank
+          schema:
+            type: integer
+        - description: "지역으로 필터링(예: 캐나다 콘텐츠는 'ca' 또는 'canada')"
+          in: query
+          name: region
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+            text/xml:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+        "400":
+          description: 쿼리 매개변수가 잘못되었거나 누락됨
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "499":
+          description: 요청 컨텍스트 취소됨
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "500":
+          description: 내부 오류
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: 뉴스 기사 가져오기
+      tags:
+        - News
+  /api/v2/news-removed:
+    get:
+      description: 삭제된 뉴스 데이터를 반환합니다. 지정된 타임스탬프 이후에 업데이트된 항목만 포함하도록 결과를 필터링합니다.
+      operationId: get-removed-news
+      parameters:
+        - description: 반환 형식을 지정합니다
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+            default: application/json
+        - description: 페이지 오프셋입니다. 최적화, 성능 및 기술상의 이유로 pageSize x page는 10000을 초과할 수 없습니다.
+            updatedSince 등의 다른 매개변수로 쿼리 결과를 제한하세요.
+          in: query
+          name: page
+          schema:
+            type: integer
+            default: 0
+        - description: 반환할 결과 수입니다. 최대 1000개입니다.
+          in: query
+          name: pageSize
+          schema:
+            type: integer
+            maximum: 1000
+            default: 100
+        - description: 지정된 유닉스 타임스탬프(UTC) 이후에 업데이트된 항목만 포함하도록 결과를 필터링합니다
+          in: query
+          name: updatedSince
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  items:
+                    $ref: "#/components/schemas/api.NewsRemovedItem"
+                  type: array
+                type: object
+        "400":
+          description: 쿼리 매개변수가 잘못되었거나 누락되었거나, 페이지네이션이 최대 오프셋을 초과함
+          content:
+            application/json:
+              schema:
+                type: string
+        "499":
+          description: 요청 컨텍스트 취소됨
+          content:
+            application/json:
+              schema:
+                type: string
+        "500":
+          description: 내부 오류
+          content:
+            application/json:
+              schema:
+                type: string
+        "504":
+          description: 쿼리 시간 초과
+          content:
+            application/json:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: 삭제된 뉴스 데이터를 반환합니다
+      tags:
+        - News
+  /api/v2/news/{nodeID}:
+    get:
+      description: |-
+        지정된 노드 ID와 일치하는 뉴스 기사를 반환합니다. 응답은
+        /api/v2/news와 동일한 배열 형식이며, 요소 1개를 포함합니다.
+        알 수 없는 노드 ID이거나 API 키에 해당 노드에 대한 접근 권한이 없는 경우,
+        404 대신 빈 배열과 함께 200을 반환합니다.
+        /api/v2/news에서 허용하는 쿼리 매개변수도
+        추가 필터로 적용되므로, 해당 기사를 제외하는 필터(예: 일치하지 않는
+        tickers 또는 date 값)를 사용하면 빈 배열이 반환됩니다.
+      operationId: get-news-by-node-id
+      parameters:
+        - description: 반환 형식 지정
+          in: header
+          name: accept
+          required: true
+          schema:
+            type: string
+            enum:
+              - application/json
+              - application/xml
+            default: application/json
+        - description: 뉴스 기사의 노드 ID
+          in: path
+          name: nodeID
+          required: true
+          schema:
+            type: integer
+        - description: 헤드라인만(headline), 헤드라인 + 요약문(abstract), 헤드라인 + 전체 본문(full) 중 반환할 텍스트
+            범위를 지정하세요
+          in: query
+          name: displayOutput
+          schema:
+            type: string
+            enum:
+              - full
+              - abstract
+              - headline
+            default: headline
+        - description: 원하는 api 응답 형식을 지정하세요
+          in: query
+          name: format
+          schema:
+            type: string
+            enum:
+              - text
+      responses:
+        "200":
+          description: 성공
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+            text/xml:
+              schema:
+                items:
+                  $ref: "#/components/schemas/api.NewsItem"
+                type: array
+        "400":
+          description: 쿼리 매개변수가 잘못되었거나 누락됨
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "499":
+          description: 요청 컨텍스트 취소됨
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+        "500":
+          description: 내부 오류
+          content:
+            application/json:
+              schema:
+                type: string
+            text/xml:
+              schema:
+                type: string
+      security:
+        - ApiKeyAuth: []
+      summary: 노드 ID로 단일 뉴스 기사를 반환합니다
+      tags:
+        - News
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      description: API 키 인증입니다. API 키를 쿼리 매개변수로 전달하세요.
+      in: query
+      name: token
+      type: apiKey
+  schemas:
+    api.Channel:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: 채널 ID
+          example: 68
+        parent:
+          type: integer
+          description: 상위 채널의 ID. 최상위 채널인 경우 0
+          example: 67
+        channel:
+          type: string
+          description: 채널 이름
+          example: Analyst Color
+        weight:
+          type: integer
+          example: 0
+    api.ChannelsResponse:
+      type: object
+      properties:
+        ok:
+          type: boolean
+          example: true
+        data:
+          type: array
+          description: 이용 가능한 모든 채널. 하위 채널은 별도 항목으로 나열됩니다
+          items:
+            $ref: "#/components/schemas/api.Channel"
+    api.NewsItem:
+      description: 전체 메타데이터가 포함된 뉴스 기사 항목
+      properties:
+        author:
+          description: 기사 작성자입니다. Benzinga 기자, 뉴스 데스크 애널리스트 또는 benzinga.com 기고자일 수 있습니다
+          example: Benzinga Newsdesk
+          type: string
+        body:
+          description: 기사 내용입니다. 이 필드에는 HTML 및 HTML로 인코딩된 문자가 포함될 수 있습니다
+          type: string
+        channels:
+          description: |-
+            기사와 관련된 주제 또는 카테고리입니다. 채널에는 하위 채널이 있을 수 있으며, 각 하위 채널도
+            별도 항목으로 나열됩니다. Why is it Moving(WIIM) 데이터의 경우 채널로 'WIIM'을 사용하세요
+          items:
+            $ref: "#/components/schemas/format.ChannelTag"
+          type: array
+        created:
+          description: >-
+            기사가 생성된 시점입니다. 시간대는 GMT-4(EDT)입니다. 이 타임스탬프는 변경되지 않습니다. 형식: RFC 2822
+            /
+
+            RFC 1123
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+        id:
+          description: 기사의 고유 식별자입니다. 이 식별자는 benzinga.com의 url 경로에서도 확인할 수 있습니다
+          example: 123456
+          type: integer
+        image:
+          description: 기사에 대표 이미지가 있는 경우 해당 이미지입니다. Benzinga Pro 헤드라인에는 대표 이미지가 포함되지 않습니다
+          items:
+            $ref: "#/components/schemas/format.Image"
+          type: array
+        importance_rank:
+          description: 기사의 중요도 등급입니다. 1(낮음)부터 5(높음)까지이며, 설정하지 않으면 기본값은 1입니다
+          example: 1
+          type: integer
+        original_id:
+          description: 참조 기사 또는 관련 기사인 경우 원본 기사의 ID
+          type: integer
+        stocks:
+          description: |-
+            기사 본문에 나오는 주식 심볼입니다. 기사에서 명시적으로 언급하지 않는 한
+            경쟁사 심볼은 표시되지 않습니다.
+          items:
+            $ref: "#/components/schemas/format.Stock"
+          type: array
+        tags:
+          description: |-
+            채널이나 카테고리는 아니지만 애널리스트 이름, 법안,
+            제품, 정치인, 유명인, 주가 움직임 등 반복적으로 등장하는 주제를 나타내는 추가 태그입니다.
+          items:
+            $ref: "#/components/schemas/format.ChannelTag"
+          type: array
+        teaser:
+          description: |-
+            콘텐츠 출처에 따라 다릅니다. 전체 기사의 경우 첫 문장을 최대 256자까지 제공하며, Pro 헤드라인의 경우
+            추가 맥락을 제공합니다. 이 필드에는 HTML 및 HTML로 인코딩된 문자가 포함될 수 있습니다.
+          type: string
+        title:
+          description: 기사의 헤드라인입니다. 일반 텍스트만 포함됩니다.
+          example: Apple Announces New iPhone
+          type: string
+        updated:
+          description: |-
+            기사의 최종 업데이트 타임스탬프입니다. 시간대는 GMT-4 (EDT)입니다. 이 타임스탬프는
+            한 번 또는 여러 번 변경될 수 있습니다. 형식: RFC 2822 / RFC 1123
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+        url:
+          description: benzinga.com에 게시된 기사의 url입니다.
+          example: https://www.benzinga.com/news/123456
+          type: string
+      type: object
+    api.NewsRemovedItem:
+      description: ID와 업데이트 타임스탬프를 포함한 삭제된 뉴스 기사 정보
+      properties:
+        id:
+          description: 삭제된 뉴스 콘텐츠의 ID
+          example: 123456
+          type: integer
+        updated:
+          description: "기사 삭제 시점의 타임스탬프입니다. 형식: RFC 2822 / RFC 1123"
+          example: Wed, 17 May 2017 14:20:15 -0400
+          type: string
+      type: object
+    format.ChannelTag:
+      description: 채널 또는 태그 이름
+      properties:
+        name:
+          description: 채널 또는 태그의 이름
+          example: Technology
+          type: string
+      type: object
+    format.Image:
+      description: 크기와 URL을 포함한 기사 이미지 정보
+      properties:
+        alt:
+          description: 접근성을 위해 이미지를 설명하는 대체 텍스트
+          example: Apple logo on a storefront
+          type: string
+        size:
+          description: 이미지 크기(thumb, small, large)
+          example: large
+          type: string
+        url:
+          description: 이미지의 URL
+          example: https://cdn.benzinga.com/files/images/story/2024/example.jpg
+          type: string
+      type: object
+    format.Stock:
+      description: 티커 심볼 및 식별자가 포함된 주식 정보
+      properties:
+        cusip:
+          description: CUSIP 식별자(라이선스 계약 필요)
+          example: "037833100"
+          type: string
+        exchange:
+          description: 주식이 거래되는 거래소
+          example: NASDAQ
+          type: string
+        gics:
+          description: GICS 산업 분류
+          example: Semiconductors & Semiconductor Equipment
+          type: string
+        gics_code:
+          description: GICS 산업 분류 코드
+          example: "45301020"
+          type: string
+        isin:
+          description: 국제증권식별번호(ISIN)
+          example: US0378331005
+          type: string
+        name:
+          description: 주식 티커 심볼
+          example: AAPL
+          type: string
+        sector:
+          description: 시장 섹터 분류
+          example: Equity
+          type: string
+      type: object
+servers:
+  - url: https://api.benzinga.com
+    description: PROD
