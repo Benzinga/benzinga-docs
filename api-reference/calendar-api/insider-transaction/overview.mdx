@@ -15,3 +15,12 @@ Returns insider transaction filings, including stock purchases, sales, and optio
 ### [Get Insider Owner](/api-reference/calendar-api/insider-transaction/get-insider-transaction-owner)
 Returns information about insider owners.
 
+## Before You Use This Data
+
+### Use one view, not both
+`/filings` and `/transactions` return the same trades. `/filings` groups them under each filing, and `/transactions` lists them one by one. Use one view, or you'll count trades twice.
+
+### Corrected filings
+A `form_type` of `4/A` is a correction to an earlier Form 4. It has its own `accession_number`, and may include only the corrected trades.
+
+The original filing is still returned, and there is no field that links the two. To find the original, look for a Form 4 with the same `company_cik`, `insider_cik` and `date_transaction`.

@@ -18,3 +18,18 @@ Returns government official trades including transactions by members of Congress
 ### [Get Government Trade Reports](/api-reference/calendar-api/government-trades/get-government-trade-reports)
 Returns detailed government trade disclosure reports.
 
+## Before You Use This Data
+
+### Trades are reported late
+Members must report a trade within 30 days of learning about it, and no later than 45 days after it happens. Some reports arrive later. Use `transaction_date` for when the trade happened and `report_date` for when it was reported.
+
+### Amounts are usually ranges
+`amount` is usually a range, such as `$1,001 - $15,000`, because members report ranges instead of exact figures.
+
+### Corrected reports
+Members can file a corrected version of a report. Corrected versions have an `amendment_number` of 1 or higher.
+
+- **Government Trades** returns only trades from the current version of a report.
+- **Government Trade Reports** also returns versions that were replaced. To keep only current reports:
+  1. If a `report_id` appears more than once, keep the one with the newest `updated`.
+  2. Then keep only reports where `latest` is `true`.

@@ -3238,92 +3238,124 @@ components:
     api.SwaggerGovtTradeReport:
       properties:
         amendment_number:
+          description: 'Amendment number. 0 is the original report; 1 or higher is a corrected version'
           example: 0
           type: integer
         disclosure_url:
-          example: https://disclosurespreview.house.gov/ld/ldxmlrelease/2024/RR/123456.xml
+          description: 'Link to the original disclosure'
+          example: https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20034706.pdf
           type: string
         filer_info:
           $ref: '#/components/schemas/api.SwaggerGovtTradeReportFilerInfo'
         id:
-          example: 60a7f5e8e4b0f5a3c8e9f5c4
+          description: 'Unique identifier for the report record. Can be empty; use `report_id` to identify a report'
+          example: 68cc031aa486df019ef3cb54
           type: string
         latest:
+          description: 'Whether this is the current version of the report. false means a corrected version replaced it'
           example: true
           type: boolean
         report_date:
-          example: '2024-01-09'
+          description: 'Date the report was filed'
+          example: '2026-06-12'
           type: string
         report_id:
-          example: RPT-2024-5678
+          description: 'Identifier of the report. The same report can be returned more than once; keep the one with the newest `updated`'
+          example: '20034706'
           type: string
         transactions:
+          description: 'Trades listed in the report'
           items:
             $ref: '#/components/schemas/api.SwaggerGovtTradeReportTransaction'
           type: array
         updated:
-          example: 1704819600
+          description: 'Unix timestamp (UTC) of the last update'
+          example: 1781528570
           type: integer
       type: object
     api.SwaggerGovtTradeReportFilerInfo:
+      description: Member of Congress who filed the report
       properties:
         chamber:
+          description: 'Chamber of Congress (House or Senate)'
           example: House
           type: string
         committees:
+          description: 'Committees the member sits on. Each key is a committee name and each value is a list of its subcommittees'
           additionalProperties:
-            type: string
+            items:
+              type: string
+            type: array
+          example:
+            Committee on House Administration:
+              - Elections
           type: object
         display_name:
-          example: Pelosi, Nancy
+          description: 'Name to show for the member'
+          example: Julie Johnson
           type: string
         district:
-          example: '11'
+          description: 'Congressional district number. Empty for senators'
+          example: '32'
           type: string
         headshot:
-          example: https://example.com/headshots/pelosi.jpg
+          description: 'Link to the member''s photo'
+          example: https://clerk.house.gov/content/assets/img/members/J000310.jpg
           type: string
         id:
-          example: 60a7f5e8e4b0f5a3c8e9f5c3
+          description: 'Unique identifier for the filer record'
+          example: 6778260cd80c5daf69482e11
           type: string
         leadership_positions:
+          description: 'Leadership positions held. Often empty'
           example:
-            - Speaker Emerita
+            - Budget - Chair
           items:
             type: string
           type: array
         member_id:
-          example: P000197
+          description: 'Official Congress (Bioguide) ID of the member'
+          example: J000310
           type: string
         member_name:
-          example: Nancy Pelosi
+          description: 'Full name of the member'
+          example: Julie Johnson
           type: string
         party:
-          example: Democrat
+          description: 'Political party: D (Democrat), R (Republican) or I (Independent)'
+          example: D
           type: string
         state:
-          example: CA
+          description: 'Two-letter code of the state the member represents'
+          example: TX
           type: string
         status:
-          example: Active
+          description: 'Whether the person is a current or former member (Member or Former Member)'
+          example: Member
           type: string
         updated:
-          example: 1704819600
+          description: 'Unix timestamp (UTC) of the last update'
+          example: 1781528560
           type: integer
         website:
-          example: https://pelosi.house.gov
+          description: 'Link to the member''s website. Often empty'
+          example: ''
           type: string
       type: object
     api.SwaggerGovtTradeReportSecurity:
+      description: Asset that was traded
       properties:
         name:
-          example: Apple Inc. - Common Stock
+          description: 'Name of the asset'
+          example: Abbott Laboratories
           type: string
         ticker:
-          example: AAPL
+          description: 'Stock ticker symbol. Empty when the asset has none or it is not known'
+          example: ABT
           type: string
         type:
-          example: Stock
+          description: 'Type of asset, for example STOCK, STOCK OPTION, MUNICIPAL SECURITY, CORPORATE BOND, ETF or OTHER. Can be empty'
+          example: STOCK
           type: string
       type: object
     api.SwaggerGovtTrade:
@@ -3331,95 +3363,123 @@ components:
         filer_info:
           $ref: '#/components/schemas/api.SwaggerGovtTradeReportFilerInfo'
         amendment_number:
+          description: 'Amendment number. 0 is the original report; 1 or higher is a corrected version'
           example: 0
           type: integer
         amount:
+          description: 'Value of the trade. Usually a range, not an exact amount'
           example: "$1,001 - $15,000"
           type: string
         chamber:
+          description: 'Chamber of Congress (House or Senate)'
           example: House
           type: string
         description:
-          example: Professionally Managed Account.
+          description: 'Extra details from the report. Often empty'
+          example: ''
           type: string
         disclosure_url:
-          example: https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20036884.pdf
+          description: 'Link to the original disclosure'
+          example: https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20034706.pdf
           type: string
         id:
-          example: 6b294dcf570490ec5513b278
+          description: 'Unique identifier for the trade record'
+          example: 6a2ff7fa4de33e76b7e75308
           type: string
         notification_date:
-          example: '2026-11-19'
+          description: 'Date the member was notified of the trade. House only; not returned for Senate trades'
+          example: '2026-06-03'
           type: string
         ownership:
-          example: SP
+          description: 'Who owns the asset: Self, SP (spouse), JT (joint) or DC (dependent child). Empty when the report does not say'
+          example: JT
           type: string
         report_date:
-          example: '2026-12-18'
+          description: 'Date the report was filed. Trades are usually reported weeks after they happen'
+          example: '2026-06-12'
           type: string
         report_id:
-          example: '20036884'
+          description: 'Identifier of the report this trade belongs to'
+          example: '20034706'
           type: string
         security:
           $ref: '#/components/schemas/api.SwaggerGovtTradeReportSecurity'
         transaction_date:
-          example: '2026-11-19'
+          description: 'Date the trade happened'
+          example: '2026-05-12'
           type: string
         transaction_id:
-          example: 3c00bd140f511ee9c5ee7df503fe83a98a5ba702
+          description: 'Transaction identifier'
+          example: 78dce3b01cc8e6033fdbbf9643c0cd3414a04f8f
           type: string
         transaction_type:
-          example: P
+          description: 'Type of trade: P (purchase), S (sale), S (Partial) (partial sale) or E (exchange)'
+          example: S
           type: string
         updated:
-          example: 1797869007
+          description: 'Unix timestamp (UTC) of the last update'
+          example: 1781528569
           type: integer
       type: object
     api.SwaggerGovtTradeReportTransaction:
       properties:
         amendment_number:
+          description: 'Amendment number. 0 is the original report; 1 or higher is a corrected version'
           example: 0
           type: integer
         amount:
-          example: $15,001 - $50,000
+          description: 'Value of the trade. Usually a range, not an exact amount'
+          example: "$1,001 - $15,000"
           type: string
         chamber:
-          example: Senate
+          description: 'Chamber of Congress (House or Senate)'
+          example: Housee
           type: string
         description:
-          example: Common Stock
+          description: 'Extra details from the report. Often empty'
+          example: ''
           type: string
         disclosure_url:
-          example: https://disclosurespreview.house.gov/ld/ldxmlrelease/2024/RR/123456.xml
+          description: 'Link to the original disclosure'
+          example: https://disclosures-clerk.house.gov/public_disc/ptr-pdfs/2026/20034706.pdf
           type: string
         id:
-          example: 60a7f5e8e4b0f5a3c8e9f5c5
+          description: 'Unique identifier for the trade record'
+          example: 6a2ff7fa4de33e76b7e75308
           type: string
         notification_date:
-          example: '2024-01-15'
+          description: 'Date the member was notified of the trade. House only; not returned for Senate trades'
+          example: '2026-06-03'
           type: string
         ownership:
-          example: Joint
+          description: 'Who owns the asset: Self, SP (spouse), JT (joint) or DC (dependent child). Empty when the report does not say'
+          example: JT
           type: string
         report_date:
-          example: '2024-01-09'
+          description: 'Date the report was filed. Trades are usually reported weeks after they happen'
+          example: '2026-06-12'
           type: string
         report_id:
-          example: RPT-2024-5678
+          description: 'Identifier of the report this trade belongs to'
+          example: '20034706'
           type: string
         security:
           $ref: '#/components/schemas/api.SwaggerGovtTradeReportSecurity'
         transaction_date:
-          example: '2024-01-05'
+          description: 'Date the trade happened'
+          example: '2026-05-12'
           type: string
         transaction_id:
-          example: TXN-2024-001234
+          description: 'Transaction identifier'
+          example: 78dce3b01cc8e6033fdbbf9643c0cd3414a04f8f
           type: string
         transaction_type:
-          example: Purchase
+          description: 'Type of trade: P (purchase), S (sale), S (Partial) (partial sale) or E (exchange)'
+          example: S
           type: string
         updated:
-          example: 1704819600
+          description: 'Unix timestamp (UTC) of the last update'
+          example: 1781528569
           type: integer
       type: object
     gitlab_benzinga_io_benzinga_bzgo_pkg_models_calendar-api.Acquisition:
@@ -5980,17 +6040,20 @@ components:
           example: '150.25'
           type: string
         date_deemed_execution:
-          description: Date the transaction was deemed executed
+          description: Date the transaction was deemed executed. Null when the filing does not give one
           example: '2024-01-09T00:00:00Z'
           type: string
+          nullable: true
         date_exercisable:
-          description: Date when derivative securities become exercisable
+          description: Date when derivative securities become exercisable. Null when the filing does not give one
           example: '2024-01-09T00:00:00Z'
           type: string
+          nullable: true
         date_expiration:
-          description: Expiration date for derivative securities
+          description: Expiration date for derivative securities. Null when the filing does not give one
           example: '2025-01-09T00:00:00Z'
           type: string
+          nullable: true
         date_transaction:
           description: Date the transaction occurred
           example: '2024-01-09T00:00:00Z'
