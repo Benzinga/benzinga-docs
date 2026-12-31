@@ -3,6 +3,10 @@ title: "Insider Transaction"
 openapi: /openapi/calendar-api.spec.yml GET /api/v1/sec/insider_transactions/{view_type}
 ---
 
+<Note>
+  `/filings` and `/transactions` return the same trades, so use only one of them. Corrected filings (`4/A`) are returned alongside the original. See [Before You Use This Data](/api-reference/calendar-api/insider-transaction/overview#before-you-use-this-data).
+</Note>
+
 <ResponseExample>
 ```json Response (200 OK)
 {

@@ -3,6 +3,10 @@ title: "Government Trade Reports"
 openapi: /openapi/calendar-api.spec.yml GET /api/v1/gov/usa/congress/trades/reports
 ---
 
+<Note>
+  This endpoint also returns reports that were later corrected. To avoid counting trades twice, see [Corrected reports](/api-reference/calendar-api/government-trades/overview#corrected-reports).
+</Note>
+
 <ResponseExample>
     ```json Response (200 OK)
     {
